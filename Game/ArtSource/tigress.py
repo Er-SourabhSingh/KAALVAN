@@ -1,12 +1,18 @@
-"""Builds the grey tigress: body, skeleton and walk (SPEC-20, R-20.10).
+"""Builds the tigress: body, face, skeleton, walk, coat (SPEC-20, R-20.10 and R-20.11).
 
-Run:  blender -b --factory-startup -P tigress.py -- <output folder> [render]
+Run:  blender -b --factory-startup -P tigress.py -- <output folder> [paint]
+Pictures: see tigress_preview.py
 
 Side-view coordinates used below: f = forward, l = left, u = up, in metres.
 Blender and the FBX exporter expect the animal to look along -Y, so P() converts.
 """
 import bpy, bmesh, sys, os, math, json
+import numpy as np
 from mathutils import Vector, Matrix
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tigress_face as face
+import tigress_coat as coat
 
 ARGS = sys.argv[sys.argv.index('--') + 1:]
 OUT = os.path.abspath(ARGS[0]); os.makedirs(OUT, exist_ok=True)
@@ -101,6 +107,11 @@ def H(a, l, u):
     c, s = math.cos(HEAD_PITCH), math.sin(HEAD_PITCH)
     return P(HEAD_O[0] + a * c - u * s, l, HEAD_O[1] + a * s + u * c)
 
+def to_head(co):
+    """Armature space to head space (a = towards the nose, l, u), for one point or an array of points."""
+    c, s = math.cos(HEAD_PITCH), math.sin(HEAD_PITCH); f, u = -co[..., 1] - HEAD_O[0], co[..., 2] - HEAD_O[1]
+    return np.stack([f * c + u * s, co[..., 0], -f * s + u * c], -1) / HEAD_SIZE
+
 def build_body():
     X, Z = Vector((1, 0, 0)), Vector((0, 0, 1)); bm = bmesh.new()
     loft(bm, [(P(f, 0, u), X, Z, w, hu, hd) for f, u, w, hu, hd in [
@@ -115,15 +126,14 @@ def build_body():
     hu = (H(0, 0, 1) - H(0, 0, 0))
     loft(bm, [(H(a, 0, u), X, hu.normalized(), w * HEAD_SIZE, t * HEAD_SIZE, b * HEAD_SIZE) for a, u, w, t, b in [
         (-.06, 0, .080, .070, .075), (-.02, 0, .118, .098, .105), (.04, .002, .138, .110, .122), (.10, .000, .138, .110, .126),
-        (.150, -.006, .118, .098, .122), (.190, -.016, .092, .080, .108), (.225, -.024, .078, .066, .096),
-        (.262, -.028, .074, .058, .090), (.290, -.032, .064, .048, .078), (.306, -.032, .040, .032, .050)]])
+        (.150, -.006, .118, .098, .122), (.190, -.016, .092, .080, .108), (.225, -.024, .080, .074, .098),
+        (.262, -.028, .078, .067, .092), (.288, -.032, .068, .056, .080), (.303, -.032, .044, .040, .056)]])
     for s in (1, -1):
         ball(bm, H(.060, s * .088, -.045), (.085, .062, .090))            # cheek ruff
-        ball(bm, H(.262, s * .036, -.044), (.048, .044, .042))            # whisker pad
-        ball(bm, H(.140, s * .048, .046), (.070, .040, .036))             # brow
-        ball(bm, H(.268, 0, -.004), (.040, .030, .024))                   # nose
-        loft(bm, [(H(.012 - .006 * i, s * (.092 + .006 * i), .070 + .013 * i), X, H(1, 0, 0) - H(0, 0, 0), w, .030, .024)
-                  for i, w in enumerate((.050, .050, .047, .040, .028, .012))])  # round ear
+        ball(bm, H(.250, s * .036, -.040), (.052, .046, .040))            # whisker pad
+        ball(bm, H(.128, s * .050, .052), (.062, .040, .034))             # brow
+        ball(bm, H(.266, 0, .000), (.044, .029, .028))                   # nose
+        ball(bm, H(.242, 0, -.084), (.052, .044, .032))                   # chin
         limb(bm, [(.24, .078, .77, .10, .050), (.31, .098, .72, .135, .070), (.38, .118, .65, .130, .082), (.33, .130, .56, .115, .080),
                   (.240, .133, .47, .086, .068), (.238, .132, .38, .072, .062), (.253, .127, .28, .058, .055),
                   (.268, .122, .19, .052, .052), (.283, .120, .12, .049, .053), (.305, .120, .06, .050, .058)], s)
@@ -144,19 +154,21 @@ def build_body():
         m = ob.modifiers.new('m', kind)
         for k, v in kw.items(): setattr(m, k, v)
         bpy.ops.object.modifier_apply(modifier='m')
-    apply('REMESH', mode='VOXEL', voxel_size=.0085)
-    apply('SMOOTH', factor=.5, iterations=14)
+    apply('REMESH', mode='VOXEL', voxel_size=.0065)
+    apply('SMOOTH', factor=.5, iterations=18)
+    face.sculpt(ob, to_head)
     # An even mesh bends cleanly at the wrists; long thin triangles would wrinkle there.
-    fine = ob.copy(); fine.data = ob.data.copy(); bpy.context.collection.objects.link(fine)
-    size = .0200
+    fine = ob.copy(); fine.data = ob.data.copy(); bpy.context.collection.objects.link(fine); fine.name = 'TigressFine'
+    size = .0225
     while True:
         keep = ob.data.copy(); apply('REMESH', mode='VOXEL', voxel_size=size)
+        face.refine_head(ob, to_head)
         ob.data.calc_loop_triangles()
-        if len(ob.data.loop_triangles) <= MAX_TRIS - 200: break
+        if len(ob.data.loop_triangles) <= MAX_TRIS - 1100: break
         ob.data = keep; size *= 1.02
-    apply('SHRINKWRAP', target=fine); bpy.data.objects.remove(fine)
+    apply('SHRINKWRAP', target=fine); fine.hide_render = True
     for p in ob.data.polygons: p.use_smooth = True
-    return ob
+    return ob, fine
 
 # ---------------------------------------------------------------- walk
 def two_bone(a, c, la, lb, bend):
@@ -260,7 +272,7 @@ def measure(rig):
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene; scene.render.fps = FPS; scene.frame_start, scene.frame_end = 0, FRAMES - 1
-rig = build_armature(); body = build_body()
+rig = build_armature(); (body, fine) = build_body()
 bpy.ops.object.select_all(action='DESELECT'); body.select_set(True); rig.select_set(True); bpy.context.view_layer.objects.active = rig
 bpy.ops.object.parent_set(type='ARMATURE_AUTO')
 unweighted = sum(1 for v in body.data.vertices if not v.groups)
@@ -274,8 +286,9 @@ bpy.ops.object.vertex_group_limit_total(group_select_mode='ALL', limit=4)
 bpy.ops.object.vertex_group_normalize_all(group_select_mode='ALL', lock_active=False)
 bpy.ops.object.mode_set(mode='OBJECT')
 unweighted = sum(1 for v in body.data.vertices if not v.groups)
-bpy.context.view_layer.objects.active = rig
 bpy.ops.object.mode_set(mode='OBJECT')
+face.add_parts(body, H)
+bpy.context.view_layer.objects.active = rig
 over = animate(rig)
 body.data.calc_loop_triangles()
 bb = [v.co for v in body.data.vertices]
@@ -285,35 +298,8 @@ report = dict(triangles=len(body.data.loop_triangles), vertices=len(bb), unweigh
 print('REPORT', json.dumps(report)); json.dump(report, open(os.path.join(OUT, 'tigress_report.json'), 'w'), indent=1)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'tigress.blend'), check_existing=False)
 
-# ---------------------------------------------------------------- preview
-if 'render' in ARGS or 'stills' in ARGS:
-    me = bpy.data.meshes.new('Ground'); bm = bmesh.new()
-    mats = []
-    for n, c in (('a', (.30, .32, .27, 1)), ('b', (.36, .38, .32, 1)), ('fur', (.56, .55, .52, 1))):
-        m = bpy.data.materials.new(n); m.diffuse_color = c; mats.append(m)
-    for i in range(-24, 40):
-        for j in range(-8, 9):
-            q = [bm.verts.new(P(.25 * (i + a), .25 * (j + b), 0)) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))]
-            bm.faces.new(q).material_index = (i + j) % 2
-    bm.to_mesh(me); g = bpy.data.objects.new('Ground', me); scene.collection.objects.link(g)
-    me.materials.append(mats[0]); me.materials.append(mats[1]); body.data.materials.append(mats[2])
-    cam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam')); scene.collection.objects.link(cam); scene.camera = cam
-    def look(frm, to):
-        cam.location = frm; cam.rotation_euler = (to - frm).to_track_quat('-Z', 'Y').to_euler()
-    scene.render.engine = 'BLENDER_WORKBENCH'; sh = scene.display.shading
-    sh.light = 'STUDIO'; sh.color_type = 'MATERIAL'; sh.show_shadows = True; sh.shadow_intensity = .45; sh.show_cavity = True; sh.cavity_type = 'WORLD'
-    scene.display.light_direction = (-.35, .45, .82)
-    sh.background_type = 'VIEWPORT'; sh.background_color = (.62, .66, .66)
-    scene.render.resolution_x, scene.render.resolution_y = 960, 540; scene.render.image_settings.file_format = 'PNG'
-    side = (P(-.15, 6.0, .75), P(-.15, 0, .50)); front = (P(3.6, 2.6, 1.3), P(-.05, 0, .50))
-    if 'stills' in ARGS:
-        cam.data.lens = 85
-        for name, view, fr in (('side0', side, 0), ('side9', side, 9), ('side18', side, 18), ('side27', side, 27), ('front0', front, 4), ('back', (P(-4, 2.4, 1.4), P(-.2, 0, .5)), 14)):
-            scene.frame_set(fr); look(*view); scene.render.filepath = os.path.join(OUT, f'still_{name}.png'); bpy.ops.render.render(write_still=True)
-    if 'render' in ARGS:
-        cam.data.lens = 70; N = FRAMES * 3
-        for i in (range(N) if "side" in ARGS else range(N, 2 * N) if "front" in ARGS else range(2 * N)):
-            view = side if i < N else front; k = i % N
-            scene.frame_set(k % FRAMES); step = P(SPEED * k / FPS, 0, 0)
-            rig.location = step; look(view[0] + step, view[1] + step)
-            scene.render.filepath = os.path.join(OUT, 'frames', f'{i:04d}.png'); bpy.ops.render.render(write_still=True)
+# ---------------------------------------------------------------- coat
+if "paint" in ARGS:
+    scene["head"] = [HEAD_O[0], HEAD_O[1], HEAD_PITCH, HEAD_SIZE]; scene["walk"] = [FPS, FRAMES, SPEED]
+    coat.paint(body, fine, to_head, FORE, HIND, SPINE, OUT)
+    bpy.data.objects.remove(fine); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "tigress.blend"), check_existing=False)
