@@ -55,7 +55,7 @@ Ammunition is counted one by one. There is no refill at checkpoints beyond what 
 - With no cartridges left, village work is always open, so nobody gets stuck.
 - No real-money purchases.
 
-**Bait:** we read "bet" as *bait*. We propose using only an animal the predator has already killed. No live animal is tied up. *Owner to confirm.*
+**Bait** (*chara*) is an animal the predator has already killed. No live animal is tied up.
 
 **Climbing and machan**
 

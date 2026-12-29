@@ -41,7 +41,7 @@ Stage = roadmap stage. Everything is planned as free or self-made, except where 
 | Corbett, body and clothes | 1 | MakeHuman, own clothes in Blender | Mixamo body with own clothes |
 | Village man and woman, 5 heads, 4 outfits | 2–4 | Same | Fewer variations |
 | Tahsildar, companion, headman, silent woman | 2–5 | Same with own face | Reuse faces |
-| **Tigress** | 2 | **No accepted source** | D-22 |
+| **Tigress** | 2 | Own, in Blender (D-22) | Simpler style |
 | Barking deer | 1 | Sketchfab, Asset Store | Own model from a goat-like base |
 | Ghooral | 5 | Own | Edited goat |
 | Leopard | 4 | Shares the tiger skeleton | Tracks only |
@@ -91,11 +91,11 @@ The search on 29 December 2026 found **no free tiger that is realistic, rigged, 
 
 | Way | Cost | Time |
 |---|---|---|
-| Buy one with suitable animation | About US$40, owner's approval needed | 10 h to adapt |
-| Make it in Blender | Free | 80–150 h for a beginner, uncertain result |
-| Simpler painted style for the whole game | Free | Changes the owner's wish for realism |
+| **Make it in Blender (chosen, D-22)** | Free | 80–150 h, uncertain result |
+| Buy one with suitable animation | About US$40 | Rejected by the owner |
+| Simpler painted style for the whole game | Free | Fallback if ours does not look right |
 
-**Recommendation:** search 8 more hours, then buy if nothing passes. It is the one place where money helps most.
+**Order of work:** skeleton and walk first, in grey. If the walk looks alive, add the body, then fur texture. The owner judges after each step. References: photographs with usable rights, never traced from a paid model.
 
 ## 5. Asset Register
 

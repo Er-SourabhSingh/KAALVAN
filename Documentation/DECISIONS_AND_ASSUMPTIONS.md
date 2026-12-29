@@ -10,17 +10,17 @@ The project is now **KAALVAN: The Champawat Man-Eater**, set in 1907. These come
 |---|---|---|
 | D-15 | Kumaon, about 1907. Corbett is the player. The whole first chapter is told. Replaces D-02 | `Approved` by the brief |
 | D-16 | Main map 5 × 5 km around Champawat. Places too far away get their own small maps. Replaces D-03 | `Approved` by the brief |
+| D-17 | No multiplayer. Replaces D-04 and D-07 | `Approved` by owner |
+| D-19 | Counted cartridges. Village work earns cartridges, guns and bait, only in free roaming, marked as fiction. The tigress never brings payment. No real money | `Approved` by owner |
+| D-20 | "Bet" means **bait** (*chara*). Our detail, that it is only an animal the predator already killed, was shown to the owner without objection | `Approved` by owner |
+| D-21 | Tree lookout in M07; machan only in free roaming, marked as fiction | `Approved` by owner |
+| D-22 | The tigress is **made by ourselves, free**, in Blender. Nothing is bought | `Approved` by owner |
 
 ### Waiting for the owner's answer
 
 | ID | Question | Our proposal | Needed before |
 |---|---|---|---|
-| D-17 | Multiplayer? | Remove it: the true story has one hunter. Replaces D-04 | Stage 1 |
 | D-18 | "Dies only with a proper head or heart hit" | Yes, for every animal. A bad hit wounds; the player must follow and finish. The last hunt keeps the historical order of shots, ending with the shoulder (heart-area) shot | Stage 2 |
-| D-19 | Counted cartridges; tasks to buy cartridges and guns | Yes, only in free roaming, marked as fiction. The tigress never brings payment, because Corbett refused rewards. No real money | Stage 6 |
-| D-20 | Does **"bet" mean bait**? | We read it as bait, and use only animals already killed by the predator | Stage 6 |
-| D-21 | Climbing and machan | Tree lookout in M07; machan only in free roaming, because the chapter has none | Stage 3 |
-| D-22 | The tigress model | Search 8 more hours, then buy one (about US$40) if nothing free passes | Stage 2 |
 | D-23 | Build in stages | Approve stages 0–2 now; decide on the rest after them | Stage 0 |
 | D-24 | How realistic? | Movement, light and sound first; judged on one finished corner. Refines D-10 | Stage 1 |
 | D-25 | Languages | English text first, Hindi after the rendering test, Kumaoni voices by volunteers | Stage 4 |
@@ -38,7 +38,7 @@ The project is now **KAALVAN: The Champawat Man-Eater**, set in 1907. These come
 
 ## B. Earlier decisions
 
-**Still valid:** D-01, D-05 to D-09, D-11, D-12, D-13. **Changed:** D-02, D-03 are `Replaced` by D-15, D-16. D-04 and D-07 fall away if D-17 is approved. D-10 is refined by D-24. D-14 continues in D-26. Where old text below mentions M1–M12, the new stages in the roadmap apply.
+**Still valid:** D-01, D-05, D-06, D-08, D-09, D-11, D-12, D-13. **Changed:** D-02, D-03 are `Replaced` by D-15, D-16. D-04 and D-07 are `Replaced` by D-17. D-10 is refined by D-24. D-14 continues in D-26. Where old text below mentions M1–M12, the new stages in the roadmap apply.
 
 **Owner's answers, 29 December 2026:**
 
@@ -47,10 +47,10 @@ The project is now **KAALVAN: The Champawat Man-Eater**, set in 1907. These come
 | D-01 | `Approved` | Unity 6.7 LTS. Do not fall back to 6.3 merely from fear of bugs; only for a confirmed blocker |
 | D-02 | `Replaced` by D-15 | 1974 stays. Jim Corbett is historical inspiration only and never appears as a character |
 | D-03 | `Replaced` by D-16 | 2 × 2 km is a long-term target, not final. First prototype is 300–500 m; we start with 300 m |
-| D-04 | `Approved` | Single-player first, multiplayer after release |
+| D-04 | `Replaced` by D-17 | Single-player first, multiplayer after release |
 | D-09 | `Approved` | Budget is zero, self-funded. The Play fee needs a separate yes later |
 | D-13 | `Approved`, check open | The game is called **KAALVAN**. A name search is still needed before going public |
-| D-05 to D-08, D-10 to D-12, D-14 | `Proposed` | Not answered yet; used as working defaults |
+| D-05, D-06, D-08, D-10 to D-12, D-14 | `Proposed` | Not answered yet; used as working defaults |
 
 ## Decisions that shape the whole project
 
@@ -69,7 +69,7 @@ The brief wants both classic hunting and modern conservation. The mid-1970s hold
 ### D-03 (replaced) World size: 2 km × 2 km, built in stages
 Prototype 300 × 300 m → tile C2 at 0.5 × 0.5 km → first playable 1 × 1 km → full Region 1 at 2 × 2 km. Crossing 2 km on foot at a jog takes about ten minutes. For one beginner, a dense small world is achievable; a large empty one is neither fun nor fast on a phone.
 
-### D-04 Release 1 is single-player; multiplayer follows as an update
+### D-04 (replaced) Release 1 is single-player; multiplayer follows as an update
 Multiplayer is the riskiest part of the plan and the largest single estimate. The milestone numbers stay as in the brief, but we propose this order: M1–M9 → M11 → M12 (release) → M10.
 - The code is prepared for multiplayer from the start (see architecture §15).
 - **Alternative:** keep the brief's order, which delays release by about 200 hours before contingency.
@@ -95,7 +95,7 @@ No gore, no trophy scenes, no reward for needless killing. Google Play generally
 | ID | Decision | Easy to change later? |
 |---|---|---|
 | D-06 | One UI system: uGUI with TextMeshPro | Hard after M3; Hindi spike first (D-12) |
-| D-07 | Multiplayer: Netcode for GameObjects, player-hosted, 2–4 players, via Unity Relay and Lobby | Yes, until M10 |
+| D-07 | (replaced by D-17) Multiplayer: Netcode for GameObjects, player-hosted, 2–4 players, via Unity Relay and Lobby | Yes, until M10 |
 | D-08 | Unity project lives in `c:\KAALVAN\Game\`, separate from `Documentation\` | Hard after M1 |
 | D-11 | Animal AI: hand-written state machine | Medium |
 | D-12 | English first; Hindi text only after a rendering spike in M3 | Yes |
@@ -122,10 +122,10 @@ No gore, no trophy scenes, no reward for needless killing. Google Play generally
 | Q-01 | **Answered:** i5-8350U (4 cores), 16 GB RAM, Intel UHD 620, 256 GB SSD with 66 GB free. Usable but slow | n/a |
 | Q-02 | **Answered:** Galaxy S24 Ultra, 12 GB RAM, Android 17. A top-level phone, so it cannot prove the 4 GB baseline (D-05). **Not a testing phone** (owner, 2026-12-29): never install builds on it. Use the emulator until a test phone exists | n/a |
 | Q-03 | Hours per week after 30 December? | Roadmap dates |
-| Q-08 | Can a cheaper phone (about 4 GB RAM) be borrowed for testing? | Stage 1 |
+| Q-08 | Owner has a phone and wants to install the game on it (2026-12-29). **Which model?** If it is the S24 Ultra, the earlier "never install" rule must be lifted by the owner | Stage 1 |
 | Q-04 | Main decisions answered; the remaining ones are defaults | SPEC-01 approval |
 | Q-05 | Is Hindi needed at first release, or later? | M3 |
-| Q-06 | If no acceptable free tiger exists: buy one, learn to make one, or accept a simpler style? | M5 |
+| Q-06 | **Answered:** make the tiger ourselves (D-22) | n/a |
 | Q-07 | Is this a commercial product, a portfolio piece or a hobby? | M9 |
 
 ## External facts checked on 29 December 2026

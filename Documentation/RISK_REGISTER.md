@@ -10,7 +10,7 @@ A realistic 5 × 5 km historical world for a phone, made by one beginner without
 |---|---|---|---|---|---|---|
 | RSK-30 | Scope too large | 5 | 5 | 25 | Stages that stand alone; stop at 150% | Stage 1 over 225 hours |
 | RSK-31 | "Realistic" cannot be reached for free | 4 | 5 | 20 | Quality corner first; movement, light, sound before detail | Owner dislikes the corner |
-| RSK-32 | No usable tiger model | 4 | 5 | 20 | 8-hour search, then D-22 | Search ends empty |
+| RSK-32 | Our own tiger does not look real | 4 | 5 | 20 | Grey walk first; owner judges each step; simpler style as fallback | Walk still looks stiff after 30 hours |
 | RSK-33 | Too slow on a 4 GB phone | 4 | 5 | 20 | `ANDROID_OPTIMIZATION.md`; 6 GB fallback | Over 28 ms in an empty forest |
 | RSK-34 | No test phone | 4 | 4 | 16 | Borrow one (T-2010) | None by the end of stage 1 |
 | RSK-35 | Time or motivation runs out | 4 | 5 | 20 | A playable result each stage | Two weeks without progress |
