@@ -1,0 +1,7 @@
+{
+  "name": "Kaalvan.App",
+  "rootNamespace": "Kaalvan.App",
+  "references": ["Kaalvan.Core", "Kaalvan.Data", "Kaalvan.Gameplay", "Kaalvan.UI"],
+  "includePlatforms": [],
+  "autoReferenced": true
+}

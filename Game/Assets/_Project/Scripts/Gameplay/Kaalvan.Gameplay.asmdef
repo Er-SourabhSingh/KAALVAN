@@ -1,0 +1,7 @@
+{
+  "name": "Kaalvan.Gameplay",
+  "rootNamespace": "Kaalvan.Gameplay",
+  "references": ["Kaalvan.Core", "Kaalvan.Data", "Unity.InputSystem"],
+  "includePlatforms": [],
+  "autoReferenced": true
+}

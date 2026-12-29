@@ -1,0 +1,7 @@
+{
+  "name": "Kaalvan.Data",
+  "rootNamespace": "Kaalvan.Data",
+  "references": ["Kaalvan.Core"],
+  "includePlatforms": [],
+  "autoReferenced": true
+}

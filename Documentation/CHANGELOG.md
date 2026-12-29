@@ -1,0 +1,15 @@
+# Changelog
+
+Changes to the game and its documents. Versions: `0.<milestone>.<fix>` before release, `1.0.0` at release.
+
+## [Unreleased]
+
+### Added
+- 2026-12-29: Planning documents, specification-driven process, and specs for M1–M12.
+- 2026-12-29: SPEC-00, a two-day prototype.
+- 2026-12-29: Prototype code: player, touch controls, forest, deer, footprints, mission, automatic setup and build script. Not yet run in Unity.
+
+### Changed
+- 2026-12-29: Title is now KAALVAN. Owner's decisions D-01 to D-04, D-09 and D-13 recorded. First prototype reduced to 300 m.
+
+No playable version exists.

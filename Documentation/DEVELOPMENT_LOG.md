@@ -1,0 +1,40 @@
+# Development Log
+
+One entry per working session, newest first: what was done, what was learned, what is next, hours spent.
+
+## 2026-12-29: Planning
+
+**Done**
+- Checked the workspace: `c:\KAALVAN` was empty and not a Git repository.
+- Adopted specification-driven development at the owner's request.
+- Researched Unity versions, Google Play rules and asset licences; sources are in `DECISIONS_AND_ASSUMPTIONS.md`.
+- Wrote the planning documents and 12 specs.
+
+**Learned**
+- Unity 6.7 LTS is only weeks old, so M1 includes a real-phone check and a fallback.
+- No suitable free tiger was found in a first search; this is the largest asset risk.
+
+**Not done**
+- No Unity installation and no assets.
+- Asset sources marked "No" in the inventory were not verified.
+
+**Later the same day**
+- Owner gave PC and phone details and approved the main decisions, with a limit of two days for a first result.
+- Checked the PC: 66 GB free; Git, Git LFS and Java present; Unity, Blender and Android tools not installed.
+- Wrote SPEC-00.
+
+**Prototype code (after approval of SPEC-00)**
+- Wrote all prototype scripts and `Game/Tools/build.ps1`. Unity is not installed, so they have **not** run in the engine.
+- Pre-check outside Unity: scripts compile, and the logic tests pass. Editor scripts were checked for syntax only. UI, input and URP parts were compiled against small stand-ins, so errors there are still possible.
+- Found and fixed: a class name clash (`Compass`, now `Bearing`), and half of each footprint facing the ground.
+- Package versions in `manifest.json` are guesses until Unity 6.7 resolves them.
+
+**Shortcuts to replace later**
+- Own simple camera instead of Cinemachine (M2); own steering instead of NavMesh (M5); old UI Text instead of TextMeshPro (M3).
+- The world is built from simple shapes at start; one scene instead of Boot + World.
+- Target API is "highest installed", not fixed to 36.
+
+**Next**
+- Owner installs Unity; then run the build script and fix what appears.
+
+**Hours:** not recorded
