@@ -27,3 +27,4 @@ Thumbs.db
 /Game/ArtSource/*.blend
 /Game/ArtSource/*.blend1
 __pycache__/
+/Game/.utmp/
