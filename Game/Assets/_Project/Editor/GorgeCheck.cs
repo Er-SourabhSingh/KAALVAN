@@ -89,7 +89,7 @@ namespace Kaalvan.Editor
             if (_game == null)
             {
                 _game = UnityEngine.Object.FindAnyObjectByType<GorgeBootstrap>();
-                if (_game == null || _game.Tigress == null) { _game = null; return; }
+                if (_game == null || !_game.Ready) { _game = null; return; }
             }
             if (_wait-- > 0 || Time.time < _until) return;
             _wait = 5; // a few frames, so plants and camera settle

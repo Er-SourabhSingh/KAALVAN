@@ -31,7 +31,8 @@ namespace Kaalvan.Gameplay.Gorge
 
         public int DrawnLastFrame { get; private set; }
 
-        public void Initialise(Land land, PlantSet set, QualityProfile quality, Camera view, float reach, int seed)
+        /// <summary>Works in small parts and gives back how much is done, 0 to 1, after each.</summary>
+        public IEnumerable<float> Initialise(Land land, PlantSet set, QualityProfile quality, Camera view, float reach, int seed)
         {
             _set = set;
             _camera = view;
@@ -40,7 +41,11 @@ namespace Kaalvan.Gameplay.Gorge
                 for (int l = 0; l < 3; l++) _wanted[p, l] = new List<Cell>();
             int count = Mathf.CeilToInt(reach / CellSize);
             for (int j = -count; j < count; j++)
-                for (int i = -count; i < count; i++) _cells.Add(Fill(land, i, j, seed));
+                for (int i = -count; i < count; i++)
+                {
+                    _cells.Add(Fill(land, i, j, seed));
+                    yield return _cells.Count / (4f * count * count);
+                }
             SetQuality(quality);
         }
 

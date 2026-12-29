@@ -14,6 +14,8 @@ A bug becomes `Verified` only after a retest recorded in the execution report.
 | BUG-0003 | Whole emulator froze about 90 s after the game started with Vulkan (seen once) | Major | Medium | Workaround: `-force-gles30`. Cause suspected to be the Intel UHD 620 driver, not proven | 0.0.1 emulator |
 | BUG-0004 | The joystick is invisible until touched | Minor | Medium | Fixed in code, retest pending | 0.0.1 |
 | BUG-0005 | First Editor picture has wrong colours; later ones, and the emulator, are correct | Minor | Low | New | Editor |
+| BUG-0006 | Gorge app does not start in the emulator. Vulkan: "Unable to initialize the Unity Engine Graphics API". OpenGL: `SIGILL` in `Loading.Preload` (seen once) | Major | High | Open. The emulator's ARM translation is suspected, not proven; needs a real phone | Gorge, first build |
+| BUG-0007 | The gorge was built in one step, so a touch while loading could make Android close the app | Major | High | Fixed in code: work is split into parts of about 30 ms, with a loading screen. Not checked on a phone | Gorge, first build |
 
 ## Template
 

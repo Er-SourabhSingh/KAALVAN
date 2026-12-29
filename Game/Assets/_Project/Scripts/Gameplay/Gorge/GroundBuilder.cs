@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -12,15 +13,18 @@ namespace Kaalvan.Gameplay.Gorge
         public static readonly int[] Steps = { 1, 2, 5 };
         private static readonly float[] ScreenSizes = { 0.75f, 0.3f, 0f };
 
-        public static Transform Build(Land land, Material material, Transform parent)
+        /// <summary>Works in small parts and gives back how much is done, 0 to 1, after each.</summary>
+        public static IEnumerable<float> Build(Land land, Material material, Transform parent)
         {
             var root = new GameObject("Ground").transform;
             root.SetParent(parent, false);
             for (int j = -PiecesEachWay; j < PiecesEachWay; j++)
                 for (int i = -PiecesEachWay; i < PiecesEachWay; i++)
+                {
                     Piece(land, material, root, i * PieceSize, j * PieceSize);
+                    yield return ((j + PiecesEachWay) * 2f * PiecesEachWay + i + PiecesEachWay + 1) / (4f * PiecesEachWay * PiecesEachWay);
+                }
             Far(land, material, root);
-            return root;
         }
 
         private static void Piece(Land land, Material material, Transform root, float west, float south)

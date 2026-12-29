@@ -30,6 +30,8 @@ Add one row per execution. Never edit old rows; a retest is a new row.
 | 2026-12-29 | `tigress.py` | Development PC, Blender 4.5.10 | R-20.10 | Partial | 11,676 triangles; planted feet slip under 0.1 cm; footfall order left hind, left fore, right hind, right fore. Owner has not judged the walk yet | AI |
 | 2026-12-29 | Editor | Development PC | EditMode suite; R-20.01, R-20.02 | Passed | 34 of 34. 20 points within 1 m of the source; neighbour pieces share edges; skirt deeper than the largest crack | AI |
 | 2026-12-29 | Editor | Development PC | R-20.03, R-20.04, R-20.07, R-20.11 | Partial | `GorgeCheck`: starts, 21 m walked in 6 s, no errors; Low and High pictures differ; heart rate rises near the tigress. Sound not listened to; Medium not photographed; owner has not judged. `Evidence/2026-12-29/gorge-*.jpg` | AI |
+| 2026-12-29 | Gorge APK, first build | Emulator, Android 14 | Start of the gorge | Failed | BUG-0006. The scene was never reached | AI |
+| 2026-12-29 | Editor | Development PC | EditMode suite and `GorgeCheck` after the loading change | Passed | 34 of 34; 0 errors; built in 12.5 s on the PC. The second APK was built but not run anywhere | AI |
 
 ## Performance history
 

@@ -12,7 +12,7 @@ One entry per working session, newest first: what was done, what was learned, wh
 **Known gaps**
 - The person is still the prototype placeholder. The tigress turns at the trail ends without an animation, and her feet do not adapt to bumps.
 - No water, birds, steps or forest sound yet. Trees change shape suddenly between detail levels.
-- Far hills have no single trees. Speed on a phone is unknown.
+- Far hills have no single trees. Speed on a phone is unknown. The app does not start in the emulator (BUG-0006), so it has not run on Android at all yet.
 
 **Next**
 - Owner judges face, fur and the gorge. Then the phone test, Corbett (T-2104) and barking deer (T-2105).

@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Collections.Generic;
 using Kaalvan.Data;
 using Kaalvan.Gameplay.Fear;
 using Kaalvan.Gameplay.Gorge;
@@ -35,22 +37,42 @@ namespace Kaalvan.App
         public Land Land { get; private set; }
         public Transform Tigress { get; private set; }
         public Transform Player => _player.transform;
+        public bool Ready { get; private set; }
         public int PlantsDrawn => _field.DrawnLastFrame;
 
-        private void Start()
+        private IEnumerator Start()
         {
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            float began = Time.realtimeSinceStartup;
+            LoadingScreen screen = LoadingScreen.Show();
+            yield return null;
             Land = new Land(landData.bytes);
             Transform world = new GameObject("World").transform;
-            GroundBuilder.Build(Land, ground, world);
+            yield return InParts(GroundBuilder.Build(Land, ground, world), screen, 0f, 0.6f);
             _field = new GameObject("Plants").AddComponent<PlantField>();
-            _field.Initialise(Land, plants, levels[0], view, PlantReach, 1907);
+            yield return InParts(_field.Initialise(Land, plants, levels[0], view, PlantReach, 1907), screen, 0.6f, 1f);
             AddTigress();
             Physics.SyncTransforms();
             AddPlayer();
             _fear = new FearModel(fearConfig);
             _heart = gameObject.AddComponent<HeartSound>();
             SetLevel(FirstLevel());
+            screen.Close();
+            Ready = true;
+            Debug.Log($"The gorge was built in {Time.realtimeSinceStartup - began:0.0} s.");
+        }
+
+        /// <summary>Gives the phone a frame after every 30 ms of work. Android closes an app that does not answer a touch for 5 seconds.</summary>
+        private static IEnumerator InParts(IEnumerable<float> work, LoadingScreen screen, float from, float to)
+        {
+            float started = Time.realtimeSinceStartup;
+            foreach (float done in work)
+            {
+                if (Time.realtimeSinceStartup - started < 0.03f) continue;
+                screen.Report(Mathf.Lerp(from, to, done));
+                yield return null;
+                started = Time.realtimeSinceStartup;
+            }
         }
 
         /// <summary>A phone with little memory starts on Low. The player can change it.</summary>
