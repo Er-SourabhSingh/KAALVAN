@@ -34,7 +34,8 @@ Results: `Not Run`, `Passed`, `Failed`, `Blocked`, `Not Applicable`.
 | ID | Role | Device | Status |
 |---|---|---|---|
 | DEV-1 | Baseline phone (≈ 4 GB) | Not available (Q-08) | Needed by M4 |
-| DEV-2 | Capable phone | Galaxy S24 Ultra, 12 GB, Android 17 | Available; used for SPEC-00 to M3 |
+| DEV-2 | Capable phone | Galaxy S24 Ultra, 12 GB, Android 17 | Not for testing (owner, 2026-12-29) |
+| DEV-0 | Android emulator | On the development PC | To be installed; functional tests only, never performance |
 | DEV-3 | Different GPU family | Friend's phone | Needed by M8 |
 | DEV-4, 5 | Android 10; newest Android | Friends or Play tools | Needed by M12 |
 

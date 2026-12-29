@@ -10,6 +10,7 @@ Changes to the game and its documents. Versions: `0.<milestone>.<fix>` before re
 - 2026-12-29: Prototype code: player, touch controls, forest, deer, footprints, mission, automatic setup and build script. Not yet run in Unity.
 
 ### Changed
+- 2026-12-29: Prototype testing moved to the Android emulator; the build script ignores real phones.
 - 2026-12-29: Title is now KAALVAN. Owner's decisions D-01 to D-04, D-09 and D-13 recorded. First prototype reduced to 300 m.
 
 No playable version exists.

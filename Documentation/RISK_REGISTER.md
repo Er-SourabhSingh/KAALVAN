@@ -33,7 +33,7 @@ For one beginner at zero cost, the **complete** brief (four regions, realistic g
 | RSK-21 | Free online limits exceeded or changed | 2 | 3 | 6 | Recheck at M10; usage alerts; no card registered without approval | Usage at 50% |
 | RSK-22 | Culture or history portrayed badly | 2 | 4 | 8 | Fictional places; local reader; fact check | Reader feedback |
 | RSK-23 | Git LFS free storage full | 3 | 2 | 6 | Keep source art outside Git; check limits in M1 | Push rejected |
-| RSK-25 | Only test phone is a top model, so slowness on cheap phones stays hidden | 4 | 4 | 16 | Borrow a 4 GB phone by M4 (Q-08); keep the budgets; do not claim baseline support untested | No DEV-1 at M4 |
+| RSK-25 | No test phone: speed, heat, battery and real touch stay unknown | 4 | 4 | 16 | Borrow a 4 GB phone by M4 (Q-08); keep the budgets; do not claim baseline support untested | No DEV-1 at M4 |
 | RSK-24 | Cheating or modified saves | 3 | 1 | 3 | Accepted for single-player; host checks in co-op | n/a |
 
 ## Go / no-go gates

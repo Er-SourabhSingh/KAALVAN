@@ -6,7 +6,7 @@ Type: F functional, N negative, P performance, A Android. Where: PC, Phone, Auto
 
 ## M0: Two-day prototype
 
-`TC-00.01` to `TC-00.10` follow the acceptance criteria in SPEC-00 one to one, and are run on the S24 Ultra. Negative case `TC-00.20`: press Home while moving, then return; expected: no stuck input or crash.
+`TC-00.01` to `TC-00.10` follow the acceptance criteria in SPEC-00 one to one, and are run in the Android emulator (TC-00.08 is Blocked until there is a test phone). Negative case `TC-00.20`: press Home while moving, then return; expected: no stuck input or crash.
 
 ## M1: Foundation
 

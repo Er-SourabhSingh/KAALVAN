@@ -1,4 +1,5 @@
-# Sets up, tests, builds and installs the prototype. Run from any folder:
+# Sets up, tests and builds the prototype, then installs it on a running Android emulator.
+# It never installs on a real phone. Run from any folder:
 #   powershell -ExecutionPolicy Bypass -File c:\KAALVAN\Game\Tools\build.ps1
 # Options: -SkipTests  -NoInstall
 param([switch]$SkipTests, [switch]$NoInstall)
@@ -44,10 +45,11 @@ Write-Host ("APK: {0} ({1:0} MB)" -f $apk, ((Get-Item $apk).Length / 1MB))
 if ($NoInstall) { return }
 
 $adb = Join-Path $android 'SDK\platform-tools\adb.exe'
-if (-not (Test-Path $adb)) { Write-Host 'adb not found. Copy the APK to the phone by hand.'; return }
-$devices = @(& $adb devices | Select-Object -Skip 1 | Where-Object { $_ -match "\tdevice$" })
-if ($devices.Count -eq 0) { Write-Host 'No phone found. Connect it, allow USB debugging, and run again with -SkipTests.'; return }
-& $adb install -r $apk
-if ($LASTEXITCODE -ne 0) { throw 'Installation on the phone failed.' }
-& $adb shell monkey -p com.kaalvan.prototype -c android.intent.category.LAUNCHER 1 | Out-Null
-Write-Host 'Started on the phone.'
+if (-not (Test-Path $adb)) { Write-Host 'adb not found. The APK was not installed.'; return }
+$devices = @(& $adb devices | Select-Object -Skip 1 | Where-Object { $_ -match "^emulator-\d+\tdevice$" })
+if ($devices.Count -eq 0) { Write-Host 'No running emulator found. Start one and run again with -SkipTests. Real phones are ignored on purpose.'; return }
+$serial = ($devices[0] -split "\t")[0]
+& $adb -s $serial install -r $apk
+if ($LASTEXITCODE -ne 0) { throw 'Installation on the emulator failed.' }
+& $adb -s $serial shell monkey -p com.kaalvan.prototype -c android.intent.category.LAUNCHER 1 | Out-Null
+Write-Host "Started on $serial."
