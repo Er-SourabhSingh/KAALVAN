@@ -31,7 +31,7 @@ Approved spec → grey shapes → rules and tests → animation → art → soun
 
 | Gate | After | Question | If no |
 |---|---|---|---|
-| G1 | 1 | Does it look believable at 30 FPS on a 4 GB phone? | Simpler style or 6 GB minimum |
+| G1 | 1 | Does it look believable at 30 FPS on a 4 GB phone? | Fewer plants, shorter view, smaller textures; then simpler style |
 | G2 | 1 | Does our own tiger walk look alive in grey? | Simplify the style (D-22) |
 | G3 | 2 | Do testers feel fear and understand the shots? | Fix before new content |
 | G4 | 3 | Can a stranger follow the trail without help? | Fix tracking |

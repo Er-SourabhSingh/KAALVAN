@@ -18,7 +18,7 @@ Status: `Todo`, `Blocked`, `In Progress`, `In Review`, `Done`. The 1974 list is 
 
 | ID | Task | Who | Status |
 |---|---|---|---|
-| T-2010 | Owner names the phone model for testing | Owner | In Progress |
+| T-2010 | Borrow a 4 GB and a 6–8 GB phone for testing | Owner | Todo |
 | T-2011 | Find a Kumaoni reader and a history reader | Owner | Todo |
 | T-2012 | Ask a museum or collector about the .500 rifle | Owner, text by assistant | Todo |
 | T-2013 | Search archives for photographs of 1900–1915 with usable rights | Assistant | Blocked by T-2007 |

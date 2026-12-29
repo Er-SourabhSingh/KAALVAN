@@ -4,15 +4,19 @@
 
 ## 1. Target
 
-| | Baseline ("Low") | High |
-|---|---|---|
-| Phone | 4 GB RAM, 64-bit, Android 10 | 8 GB or more |
-| FPS | 30 steady | 60 where stable |
-| Resolution scale | 0.70 | 1.0 |
-| Game memory | Under 1.4 GB | Under 2.5 GB |
-| Download | Under 1 GB | Same |
+| | Low | Medium | High |
+|---|---|---|---|
+| Phone | 4 GB RAM, 64-bit, Android 10 | 6–8 GB | 12 GB, such as the S24 Ultra |
+| FPS | 30 steady | 30 steady | 60 where stable |
+| Resolution scale | 0.70 | 0.85 | 1.0 |
+| Game memory | Under 1.4 GB | Under 2.0 GB | Under 2.5 GB |
+| Trees, grass, shadows | Short distance, few | Medium | Far, dense |
+| Textures | Half size | 1024 | 1024, few 2048 |
+| Download | Under 1 GB | Same | Same |
 
-4 GB may prove too little for a realistic 5 × 5 km world. The test corner at stage 1 decides; the fallback is a 6 GB minimum.
+**Owner's requirement (2026-12-29): the game must run on low-RAM and medium phones, not only on the S24 Ultra.** So everything is designed for Low first and then improved upwards. Story, missions, animals that matter and hit rules are the same on all three. The game picks a level at first start; the player can change it.
+
+If Low is too slow, we reduce plants, view distance and texture size. We do not raise the minimum RAM without asking the owner. Phones with less than 4 GB are not planned.
 
 ## 2. Where time goes (33 ms per frame, aim for 25 ms)
 
@@ -63,4 +67,4 @@ ARM64, IL2CPP, API 29 or later, Vulkan with OpenGL ES 3 as backup, 16 KB pages, 
 | Before each new area | Empty area first, then with plants, then animals |
 | Before release | 30 minutes, battery and heat, two phone brands |
 
-**A phone is needed for this.** Without a test phone (Q-08) stage 1 can be built but not approved.
+**A phone is needed for this.** The S24 Ultra proves only High. Low and Medium need real phones too (Q-08), or stage 1 cannot be approved.

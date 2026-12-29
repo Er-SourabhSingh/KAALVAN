@@ -120,9 +120,9 @@ No gore, no trophy scenes, no reward for needless killing. Google Play generally
 | ID | Question | Needed before |
 |---|---|---|
 | Q-01 | **Answered:** i5-8350U (4 cores), 16 GB RAM, Intel UHD 620, 256 GB SSD with 66 GB free. Usable but slow | n/a |
-| Q-02 | **Answered:** Galaxy S24 Ultra, 12 GB RAM, Android 17. A top-level phone, so it cannot prove the 4 GB baseline (D-05). **Not a testing phone** (owner, 2026-12-29): never install builds on it. Use the emulator until a test phone exists | n/a |
+| Q-02 | **Answered:** Galaxy S24 Ultra, 12 GB RAM, Android 17. A top-level phone, so it cannot prove the 4 GB baseline (D-05). **Is a testing phone now** (owner, later on 2026-12-29; this lifts the earlier "never install" rule) | n/a |
 | Q-03 | Hours per week after 30 December? | Roadmap dates |
-| Q-08 | Owner has a phone and wants to install the game on it (2026-12-29). **Which model?** If it is the S24 Ultra, the earlier "never install" rule must be lifted by the owner | Stage 1 |
+| Q-08 | A low-RAM (4 GB) and a medium phone (6–8 GB) are needed, because the game must run on them (owner, 2026-12-29). Can they be borrowed? | Gate G1 |
 | Q-04 | Main decisions answered; the remaining ones are defaults | SPEC-01 approval |
 | Q-05 | Is Hindi needed at first release, or later? | M3 |
 | Q-06 | **Answered:** make the tiger ourselves (D-22) | n/a |
