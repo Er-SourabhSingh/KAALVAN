@@ -26,6 +26,8 @@ Add one row per execution. Never edit old rows; a retest is a new row.
 | 2026-12-29 | 0.0.1 emulator APK, OpenGL ES | Emulator, Android 14 | TC-00.02 | Partial | Joystick moves the player; Pause and Resume work. Run, Jump, camera drag and several fingers not tested. `Evidence/2026-12-29/emulator-joystick.png` | AI |
 | 2026-12-29 | Editor | Development PC | TC-00.04, TC-00.07 | Partial | Herd visible and calm at 18.6 m; objective text changes. Player was placed there by a script. `Evidence/2026-12-29/editor-herd.png` | AI |
 | 2026-12-29 | any | n/a | TC-00.08 | Blocked | No test phone. The emulator gave about 3 FPS while paused, which says nothing about a phone | AI |
+| 2026-12-29 | Editor | Development PC | TC-21.01, TC-21.02 | Passed | Heartbeat rules, 9 automatic tests; whole EditMode suite 28 of 28. Not yet heard or felt in the game | AI |
+| 2026-12-29 | `tigress.py` | Development PC, Blender 4.5.10 | R-20.10 | Partial | 11,676 triangles; planted feet slip under 0.1 cm; footfall order left hind, left fore, right hind, right fore. Owner has not judged the walk yet | AI |
 
 ## Performance history
 

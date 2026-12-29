@@ -9,6 +9,7 @@ Status order: `Draft` → `In Review` → `Approved` → `In Progress` → `Veri
 | Spec | Feature | Detail | Status |
 |---|---|---|---|
 | [SPEC-00](SPEC-00_Two_Day_Prototype.md) | Two-day prototype | Full | In Progress |
+| [SPEC-20](SPEC-20_Stage1_The_Proof.md) | Stage 1: the proof | Full | In Progress |
 | [SPEC-01](SPEC-01_Project_Foundation.md) | Project foundation | Full | Superseded |
 | [SPEC-02](SPEC-02_Player_Foundation.md) | Player | Full | Superseded |
 | [SPEC-03](SPEC-03_Mobile_Controls.md) | Mobile controls | Full | Superseded |

@@ -1,6 +1,6 @@
 # Development Roadmap
 
-**Nothing here starts before the owner approves the planning.** The 1974 roadmap is in `Archive_1974/`.
+**Stages 0 to 2 were approved by the owner on 2026-12-29.** The 1974 roadmap is in `Archive_1974/`.
 
 ## 1. Honest size
 

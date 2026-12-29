@@ -15,13 +15,13 @@ The project is now **KAALVAN: The Champawat Man-Eater**, set in 1907. These come
 | D-20 | "Bet" means **bait** (*chara*). Our detail, that it is only an animal the predator already killed, was shown to the owner without objection | `Approved` by owner |
 | D-21 | Tree lookout in M07; machan only in free roaming, marked as fiction | `Approved` by owner |
 | D-22 | The tigress is **made by ourselves, free**, in Blender. Nothing is bought | `Approved` by owner |
+| D-23 | Stages 0 to 2 are approved; the rest is decided after them | `Approved` by owner, 2026-12-29 |
 
 ### Waiting for the owner's answer
 
 | ID | Question | Our proposal | Needed before |
 |---|---|---|---|
 | D-18 | "Dies only with a proper head or heart hit" | Yes, for every animal. A bad hit wounds; the player must follow and finish. The last hunt keeps the historical order of shots, ending with the shoulder (heart-area) shot | Stage 2 |
-| D-23 | Build in stages | Approve stages 0–2 now; decide on the rest after them | Stage 0 |
 | D-24 | How realistic? | Movement, light and sound first; judged on one finished corner. Refines D-10 | Stage 1 |
 | D-25 | Languages | English text first, Hindi after the rendering test, Kumaoni voices by volunteers | Stage 4 |
 | D-26 | Sensitive content | No bodies in detail, no smoking, content warning. Teen rating | Stage 2 |

@@ -4,6 +4,9 @@ Changes to the game and its documents. Versions: `0.<milestone>.<fix>` before re
 
 ## [Unreleased]
 
+### Stage 1
+- 2026-12-29: Stages 0 to 2 approved. SPEC-20 written. Grey tigress with walk, made by script. Heartbeat rules with tests. Not connected to the game yet.
+
 ### Changed direction
 - 2026-12-29: Owner decided: no multiplayer, own tiger model, bait, supply post and machan as fiction.
 - 2026-12-29: The game is now "The Champawat Man-Eater", set in 1907. New research, story, world (5 × 5 km, nine maps), wildlife, equipment, audio, UI, technical, risk and test documents. The 1974 documents moved to `Archive_1974/`. No game code changed for this.

@@ -2,6 +2,16 @@
 
 One entry per working session, newest first: what was done, what was learned, what is next, hours spent.
 
+## 2026-12-29: Stage 1 begins
+
+**Done**
+- Blender 4.5.10 LTS installed for this user, checksum verified.
+- Grey tigress in three rounds: first looked like a hyena; shorter muzzle, round ears, thicker legs and an even mesh fixed it.
+- Heartbeat rules and 9 tests; all 28 tests pass.
+
+**Next**
+- Owner judges the walk. Then the ground of G3 (T-2101) and the prototype on the S24 Ultra.
+
 ## 2026-12-29: Planning the 1907 game
 
 **Done**

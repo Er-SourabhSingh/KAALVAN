@@ -21,3 +21,8 @@ Thumbs.db
 # Secrets: never commit signing keys
 *.keystore
 *.jks
+
+# Made again by the scripts in ArtSource
+/Game/Previews/
+/Game/ArtSource/*.blend
+/Game/ArtSource/*.blend1

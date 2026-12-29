@@ -12,7 +12,7 @@ Status: `Todo`, `Blocked`, `In Progress`, `In Review`, `Done`. The 1974 list is 
 | T-2004 | World, grid, 9 maps, terrain | In Review | Owner accepts |
 | T-2005 | Wildlife, characters, equipment, art, audio | In Review | Owner accepts |
 | T-2006 | UI, technical, Android, tests, risks, roadmap | In Review | Owner accepts |
-| T-2007 | Owner answers the open decisions (D-18, D-23 to D-26) and approves stages 0 to 2 | In Progress | D-17, D-19 to D-22 answered on 2026-12-29 |
+| T-2007 | Owner approves stages 0 to 2 | Done | Approved 2026-12-29. D-18, D-24 to D-26 use our proposals until answered |
 
 ## Stage 0 (after approval)
 
@@ -21,11 +21,11 @@ Status: `Todo`, `Blocked`, `In Progress`, `In Review`, `Done`. The 1974 list is 
 | T-2010 | Borrow a 4 GB and a 6–8 GB phone for testing | Owner | Todo |
 | T-2011 | Find a Kumaoni reader and a history reader | Owner | Todo |
 | T-2012 | Ask a museum or collector about the .500 rifle | Owner, text by assistant | Todo |
-| T-2013 | Search archives for photographs of 1900–1915 with usable rights | Assistant | Blocked by T-2007 |
-| T-2014 | Tiger in Blender: skeleton and grey walk | Assistant, owner judges | Blocked by T-2007 |
-| T-2015 | Check single sound files and licences for priority 1 | Assistant | Blocked by T-2007 |
-| T-2016 | Write specs for stage 1 | Assistant | Blocked by T-2007 |
-| T-2017 | Reuse review of prototype code; retest BUG-0002 and BUG-0004 | Assistant | Blocked by T-2007 |
+| T-2013 | Search archives for photographs of 1900–1915 with usable rights | Assistant | Todo |
+| T-2014 | Tiger in Blender: skeleton and grey walk | Assistant, owner judges | In Review |
+| T-2015 | Check single sound files and licences for priority 1 | Assistant | Todo |
+| T-2016 | Write spec for stage 1 (SPEC-20) | Assistant | Done |
+| T-2017 | Reuse review of prototype code; retest BUG-0002 and BUG-0004 | Assistant | Todo |
 
 ## Stage 1: the proof
 
@@ -36,10 +36,10 @@ Status: `Todo`, `Blocked`, `In Progress`, `In Review`, `Done`. The 1974 list is 
 | T-2103 | Light and fog for afternoon | T-2102 | 10 |
 | T-2104 | Corbett body, clothes, walk, run, crouch | T-2016 | 30 |
 | T-2105 | Barking deer: model, animation, senses | T-2016 | 25 |
-| T-2106 | Steps, ambience, breath, heartbeat | T-2015 | 15 |
+| T-2106 | Steps, ambience, breath, heartbeat (heartbeat rules written; sounds not started) | T-2015 | 15 |
 | T-2107 | Phone measurement and gate G1 | T-2010, all above | 18 |
 
-All `Blocked`. Later stages get tasks when their spec is written.
+T-2107 is `Blocked` until low and medium phones exist; the others are `Todo`. Later stages get tasks when their spec is written.
 
 ## Idea backlog
 
