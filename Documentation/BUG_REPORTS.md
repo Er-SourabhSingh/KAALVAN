@@ -1,6 +1,6 @@
 # Bug Reports
 
-**No bugs recorded, because nothing has been built or tested yet.** Severity and priority are defined in `TEST_PLAN.md` §8.
+Severity and priority are defined in `TEST_PLAN.md` §8.
 
 Status: `New` → `Confirmed` → `In Progress` → `Fixed` → `Verified`; or `Won't Fix`, `Duplicate`, `Cannot Reproduce`.
 A bug becomes `Verified` only after a retest recorded in the execution report.
@@ -9,7 +9,11 @@ A bug becomes `Verified` only after a retest recorded in the execution report.
 
 | ID | Title | Severity | Priority | Status | Found in |
 |---|---|---|---|---|---|
-| *(none)* | | | | | |
+| BUG-0001 | Development build crashes at start in the emulator (`SIGILL`, thread `Profiler.Dispat`) | Major | Medium | Fixed for the emulator: it uses a build without the profiler. Not checked on a phone | 0.0.1 development |
+| BUG-0002 | `SphereCollider` is stripped from the build: 87 errors in the log at start, no visible effect | Minor | Medium | Fixed in code (`link.xml`), retest pending | 0.0.1 emulator |
+| BUG-0003 | Whole emulator froze about 90 s after the game started with Vulkan (seen once) | Major | Medium | Workaround: `-force-gles30`. Cause suspected to be the Intel UHD 620 driver, not proven | 0.0.1 emulator |
+| BUG-0004 | The joystick is invisible until touched | Minor | Medium | Fixed in code, retest pending | 0.0.1 |
+| BUG-0005 | First Editor picture has wrong colours; later ones, and the emulator, are correct | Minor | Low | New | Editor |
 
 ## Template
 

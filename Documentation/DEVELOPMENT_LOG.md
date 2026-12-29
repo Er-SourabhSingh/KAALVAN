@@ -2,6 +2,21 @@
 
 One entry per working session, newest first: what was done, what was learned, what is next, hours spent.
 
+## 2026-12-29: First run in Unity and in the emulator
+
+**Done**
+- Installed Unity 6000.7.1f1 with Android tools, and the Android emulator (Android 14, `kaalvan`).
+- The project opens, 19 of 19 tests pass, the APK builds (about 25 to 29 minutes) and runs in the emulator.
+- Added `PlayCheck`, which plays the scene on the PC and saves pictures in `Logs/PlayCheck`.
+- Removed packages Unity had added by itself, including Analytics and In-App Purchasing.
+
+**Learned**
+- Unity 6.7 no longer builds for x86-64 Android. The emulator translates the ARM64 APK, which is slow.
+- See BUG-0001 to BUG-0005.
+
+**Next**
+- Rebuild, retest BUG-0002 and BUG-0004, then play the whole mission.
+
 ## 2026-12-29: Planning
 
 **Done**

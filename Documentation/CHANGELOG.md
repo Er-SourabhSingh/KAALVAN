@@ -7,10 +7,13 @@ Changes to the game and its documents. Versions: `0.<milestone>.<fix>` before re
 ### Added
 - 2026-12-29: Planning documents, specification-driven process, and specs for M1–M12.
 - 2026-12-29: SPEC-00, a two-day prototype.
-- 2026-12-29: Prototype code: player, touch controls, forest, deer, footprints, mission, automatic setup and build script. Not yet run in Unity.
+- 2026-12-29: Prototype code: player, touch controls, forest, deer, footprints, mission, automatic setup and build script..
+
+### Fixed
+- 2026-12-29: Joystick is now visible before it is touched; colliders are no longer removed from the build. Retest pending.
 
 ### Changed
 - 2026-12-29: Prototype testing moved to the Android emulator; the build script ignores real phones.
 - 2026-12-29: Title is now KAALVAN. Owner's decisions D-01 to D-04, D-09 and D-13 recorded. First prototype reduced to 300 m.
 
-No playable version exists.
+A first playable prototype (0.0.1) exists. It runs in the Editor and, slowly, in the emulator.

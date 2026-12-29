@@ -9,9 +9,16 @@ namespace Kaalvan.Editor
     public static class AndroidBuilder
     {
         public const string Output = "Builds/KAALVAN-prototype.apk";
+        public const string EmulatorOutput = "Builds/KAALVAN-emulator.apk";
 
         [MenuItem("KAALVAN/2. Build Android APK (development)")]
-        public static void BuildDevelopment()
+        public static void BuildDevelopment() => Build(Output, BuildOptions.Development);
+
+        /// <summary>The development build's profiler thread crashes in the PC emulator, so this one leaves it out.</summary>
+        [MenuItem("KAALVAN/3. Build Android APK (for the emulator)")]
+        public static void BuildEmulator() => Build(EmulatorOutput, BuildOptions.None);
+
+        private static void Build(string output, BuildOptions options)
         {
             if (!File.Exists(ProjectSetup.ScenePath)) ProjectSetup.Run();
             Directory.CreateDirectory("Builds");
@@ -19,14 +26,14 @@ namespace Kaalvan.Editor
             BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = new[] { ProjectSetup.ScenePath },
-                locationPathName = Output,
+                locationPathName = output,
                 target = BuildTarget.Android,
                 targetGroup = BuildTargetGroup.Android,
-                options = BuildOptions.Development
+                options = options
             });
             if (report.summary.result != BuildResult.Succeeded)
                 throw new BuildFailedException($"Android build failed with {report.summary.totalErrors} errors.");
-            Debug.Log($"APK ready: {Path.GetFullPath(Output)} ({report.summary.totalTime.TotalMinutes:0.0} min)");
+            Debug.Log($"APK ready: {Path.GetFullPath(output)} ({report.summary.totalTime.TotalMinutes:0.0} min)");
         }
     }
 }

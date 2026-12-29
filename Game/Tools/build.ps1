@@ -38,9 +38,9 @@ if (-not $SkipTests) {
     [xml]$results = Get-Content "$logs\test-results.xml"
     Write-Host "Tests: $($results.'test-run'.passed) passed, $($results.'test-run'.failed) failed"
 }
-Invoke-Unity 'build' '-quit -buildTarget Android -executeMethod Kaalvan.Editor.AndroidBuilder.BuildDevelopment'
+Invoke-Unity 'build' '-quit -buildTarget Android -executeMethod Kaalvan.Editor.AndroidBuilder.BuildEmulator'
 
-$apk = Join-Path $project 'Builds\KAALVAN-prototype.apk'
+$apk = Join-Path $project 'Builds\KAALVAN-emulator.apk'
 Write-Host ("APK: {0} ({1:0} MB)" -f $apk, ((Get-Item $apk).Length / 1MB))
 if ($NoInstall) { return }
 
@@ -51,5 +51,6 @@ if ($devices.Count -eq 0) { Write-Host 'No running emulator found. Start one and
 $serial = ($devices[0] -split "\t")[0]
 & $adb -s $serial install -r $apk
 if ($LASTEXITCODE -ne 0) { throw 'Installation on the emulator failed.' }
-& $adb -s $serial shell monkey -p com.kaalvan.prototype -c android.intent.category.LAUNCHER 1 | Out-Null
+# Vulkan freezes the emulator on this PC (BUG-0003), so OpenGL ES is used there.
+& $adb -s $serial shell am start -n com.kaalvan.prototype/com.unity3d.player.UnityPlayerGameActivity -e unity -force-gles30 | Out-Null
 Write-Host "Started on $serial."

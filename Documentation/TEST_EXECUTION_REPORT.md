@@ -1,8 +1,8 @@
 # Test Execution Report
 
-**No test has been executed. No build exists.** (29 December 2026)
+**First builds and tests: 29 December 2026.** No SPEC-00 test case has passed completely yet. Rows marked "Partial" cover only what the note says.
 
-Scripts were compiled and their logic tests run **outside Unity**, with stand-ins for Unity's own classes. That found and fixed two errors, but it is a pre-check, not an executed test case, so nothing below is counted as passed.
+The 19 automatic EditMode tests passed inside Unity 6000.7.1f1.
 
 ## Summary
 
@@ -20,7 +20,12 @@ Add one row per execution. Never edit old rows; a retest is a new row.
 
 | Date | Build | Device | Test case | Result | Notes / evidence | Tester |
 |---|---|---|---|---|---|---|
-| *(none)* | | | | | | |
+| 2026-12-29 | Editor | Development PC | EditMode suite | Passed | 19 of 19 | AI |
+| 2026-12-29 | 0.0.1 development APK | Emulator, Android 14 | TC-00.01 | Failed | Crash at start, BUG-0001 | AI |
+| 2026-12-29 | 0.0.1 emulator APK, OpenGL ES | Emulator, Android 14 | TC-00.01 | Partial | Installs, starts, shows the forest. The 10-minute run was not done. `Evidence/2026-12-29/emulator-start.png` | AI |
+| 2026-12-29 | 0.0.1 emulator APK, OpenGL ES | Emulator, Android 14 | TC-00.02 | Partial | Joystick moves the player; Pause and Resume work. Run, Jump, camera drag and several fingers not tested. `Evidence/2026-12-29/emulator-joystick.png` | AI |
+| 2026-12-29 | Editor | Development PC | TC-00.04, TC-00.07 | Partial | Herd visible and calm at 18.6 m; objective text changes. Player was placed there by a script. `Evidence/2026-12-29/editor-herd.png` | AI |
+| 2026-12-29 | any | n/a | TC-00.08 | Blocked | No test phone. The emulator gave about 3 FPS while paused, which says nothing about a phone | AI |
 
 ## Performance history
 

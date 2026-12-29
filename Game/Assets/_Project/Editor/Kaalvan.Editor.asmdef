@@ -1,7 +1,7 @@
 {
   "name": "Kaalvan.Editor",
   "rootNamespace": "Kaalvan.Editor",
-  "references": ["Kaalvan.Core", "Kaalvan.Data", "Kaalvan.App", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
+  "references": ["Kaalvan.Core", "Kaalvan.Data", "Kaalvan.App", "Kaalvan.Gameplay", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
   "includePlatforms": ["Editor"],
   "autoReferenced": true
 }

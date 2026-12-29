@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3501e4ff3a49c04ab7d8d4a0b8f2713, type: 3}
+  m_Name: Chital
+  m_EditorClassIdentifier: Kaalvan.Data::Kaalvan.Data.DeerConfig
+  walkSpeed: 1.2
+  fleeSpeed: 11
+  fleeDistance: 80
+  herdRadius: 9
+  herdSize: 5
+  sightRange: 35
+  sightAngle: 300
+  hearingFactor: 2
+  stillFactor: 0.08
+  walkFactor: 0.4
+  jogFactor: 1.1
+  runFactor: 2
+  calmRate: 0.12
+  alertLevel: 0.4
+  heardBase: 0.1
+  heardByDistance: 0.25
+  personalDistance: 6
+  recoverSeconds: 12
