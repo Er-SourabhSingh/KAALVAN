@@ -2,6 +2,22 @@
 
 One entry per working session, newest first: what was done, what was learned, what is next, hours spent.
 
+## 2026-12-29: Planning the 1907 game
+
+**Done**
+- Read the whole chapter and two gazetteers in scans; listed 47 events; gave each a mission.
+- Made nine maps from real ground heights.
+- Wrote or replaced all planning documents.
+- Rebuilt the prototype APK with the fixes for BUG-0002 and BUG-0004; **not installed or retested yet**.
+
+**Learned**
+- The chapter has no machan and no gun shop, so both belong in free roaming, marked as fiction.
+- Chital never lived in the hills; the prototype deer must be replaced.
+- The exact places of Pali, Dudpokra and the gorge are not proven.
+
+**Next**
+- Owner reads the plan and answers D-17 to D-26. No implementation before that.
+
 ## 2026-12-29: First run in Unity and in the emulator
 
 **Done**

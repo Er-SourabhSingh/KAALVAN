@@ -1,6 +1,6 @@
 # Asset Inventory
 
-**No asset has been downloaded.** "Candidate" means a place to look, not an approved choice.
+**No outside art, sound or model has been downloaded.** "First source" means a place to look, not an approved choice. The only outside data so far are ground heights and place positions (section 5). Sounds are listed in `AUDIO_ASSET_INVENTORY.md`.
 
 ## 1. Rules
 
@@ -32,83 +32,76 @@
 
 ## 3. Required assets
 
-Need: **R** required, **O** optional. Every item is planned as **free**; exceptions are marked. Impact = effect on phone performance.
+Stage = roadmap stage. Everything is planned as free or self-made, except where marked.
 
-### Characters and animals
+### People and animals
 
-| Item | Need | First source | Impact | Budget (LOD0) | If unavailable |
-|---|---|---|---|---|---|
-| Arjun, Meera | R | MakeHuman or Mixamo + Blender clothes | High | 12k triangles, 1024 texture ×2 | One body, two outfits |
-| 6 main NPCs | R (M8) | Same base bodies | Medium | 6k each | Reuse with other clothes and hair |
-| Villagers | O | Same | Medium | 3k each | Fewer people |
-| Chital deer | R (M5) | Asset Store, Sketchfab | Medium | 5k | Any deer, retextured |
-| **Bengal tiger** | R (M5) | **No accepted source yet** | Medium | 9k | See section 4 |
-| Boar, langur, leopard | O | Same | Medium | 5k | Leave out |
+| Asset | Stage | First source | If unavailable |
+|---|---|---|---|
+| Corbett, body and clothes | 1 | MakeHuman, own clothes in Blender | Mixamo body with own clothes |
+| Village man and woman, 5 heads, 4 outfits | 2–4 | Same | Fewer variations |
+| Tahsildar, companion, headman, silent woman | 2–5 | Same with own face | Reuse faces |
+| **Tigress** | 2 | **No accepted source** | D-22 |
+| Barking deer | 1 | Sketchfab, Asset Store | Own model from a goat-like base |
+| Ghooral | 5 | Own | Edited goat |
+| Leopard | 4 | Shares the tiger skeleton | Tracks only |
+| Sambar, wild pig, bear, langur, rhesus | 6 | Per item | Sound and signs only |
+| Kalij, vulture, small birds | 2–6 | Own, simple | Sound only |
+| Cow, calf, goat, dog, pony | 4 | Quaternius as placeholders | Fewer |
 
-### Animations
+### Animation
 
-| Item | Need | Source | Impact | Replacement |
-|---|---|---|---|---|
-| Human: idle, walk, jog, run, jump, crouch, land | R | Mixamo | Low | Quaternius CC0 library |
-| Human: interact, kneel, aim, drink, hurt | R | Mixamo | Low | One generic "use" |
-| Deer: idle, graze, walk, run, alert | R | With model | Low | Animate in Blender |
-| Tiger: idle, walk, run, stalk, attack, rest | R | With model | Low | Walk slowed for stalk |
-| Tiger limp | R (M8) | Blender edit of walk | Low | Show through prints and sound |
+| Asset | Stage | Source |
+|---|---|---|
+| Walk, run, crouch, kneel, climb, aim | 1–2 | Mixamo; own corrections |
+| Loading each rifle | 2 | Own |
+| Drum, rope, sickle, carrying | 2–5 | Own |
+| Tigress set (list in wildlife database) | 2 | With the model, or own |
 
-### Environment
+### Land and buildings
 
-| Item | Need | Source | Impact | Budget | Replacement |
-|---|---|---|---|---|---|
-| Trees: sal, oak, pine (2–3 each) | R | Asset Store; Blender | **Very high** | 4k / 1.5k / 400 / billboard | Similar broadleaf trees |
-| Grass, ferns, bushes (6) | R | Asset Store, Poly Haven | **Very high** | 50–300 | Fewer types |
-| Rocks (6), cliffs (3) | R | Poly Haven, reduced | Medium | 300–2k | Rotate and scale fewer |
-| Terrain textures (max 6 in a tile) | R | Poly Haven | Medium | 1024 | ambientCG |
-| River water shader | R | Own shader | High | n/a | Flat animated texture |
-| Sky | R | Poly Haven, own gradient | Low | 1024–2048 | Unity sky |
-| Village kit (~15 parts) | R (M8) | Own, in Blender | Medium | 200–1k each | Free rural kit |
-| Ranger post | R | Village kit | Low | 3k | Village house |
-| Props (~25): pot, fire, fence, tent, trap | R | Poly Haven, own | Low | 100–800 | Reduce number |
+| Asset | Stage | Source |
+|---|---|---|
+| Banj oak (3), rhododendron, chir pine (3), deodar | 1–4 | Own in Blender from real photographs; Asset Store |
+| Fern, bracken, ringal, nettle, blackthorn, grass | 1–2 | Own cards from own photographs |
+| Rocks, ground and bark textures | 1 | Poly Haven (CC0) |
+| Village house kit, fort, temples, bungalow | 4–5 | Own in Blender |
+| Water | 2 | Own simple shader |
 
-### Equipment
+### Equipment and props
 
-| Item | Need | Source | Impact | Replacement |
-|---|---|---|---|---|
-| Torch, canteen, knife, binoculars, camera, rope | R | Poly Haven, Sketchfab | Low | Icon only |
-| Bolt-action rifle (generic, no brand) | R | Sketchfab, own | Low | Simple own model |
-| Dart gun | R (M8) | Edited rifle | Low | Same model, other colour |
+| Asset | Stage | Source |
+|---|---|---|
+| .500 double, shotgun, cartridges | 2 | Own model from reference photographs |
+| Martini-Henry | 5 | Own; check Sketchfab |
+| .275 Rigby | 5 | Own |
+| Drums, pots, torches, sickle, beads, lantern, camp kit | 2–5 | Own, Poly Haven |
+| Machan parts | 6 | Own |
 
-### Audio
+### Interface
 
-| Item | Need | Source | Impact | Replacement |
-|---|---|---|---|---|
-| Forest day and night, wind, river, rain | R | Freesound CC0 | Low | Own recordings |
-| Footsteps ×4 surfaces | R | Freesound, Kenney | Low | 2 surfaces |
-| Tiger growl, roar, moan | R | Freesound CC0/CC-BY | Low | Edited big-cat sounds |
-| Chital alarm, langur call, birds | R | Freesound; field archives are often NC | Low | Similar species |
-| Rifle, dart, fire, UI | R | Freesound, Kenney | Low | n/a |
-| Music: menu, tension, calm, 3 endings | O | CC0/CC-BY composers | Low | Ambience only |
-
-### UI
-
-| Item | Need | Source | Impact | Replacement |
-|---|---|---|---|---|
-| Icons (~50) | R | Kenney, own | Low | Text labels |
-| Paper textures, frames | R | Own | Low | Flat colour |
-| Fonts | R | Google Fonts | Low | TextMeshPro default |
+| Asset | Stage | Source |
+|---|---|---|
+| Paper, pencil icons, animal sketches | 1–6 | Own |
+| Fonts with Latin and Devanagari | 1 | Google Fonts (check OFL) |
 
 ## 4. The tiger problem
 
-The tiger is the centre of the game. A first search on 29 December 2026 found **no free tiger that is realistic, rigged, fully animated and clearly licensed**. Most were paid, with examples around US$12–40. One free "CC-BY" file came from a reupload-style page with unclear origin, so it is not accepted under rule 6.
+The search on 29 December 2026 found **no free tiger that is realistic, rigged, fully animated and clearly licensed**. Paid ones were seen at about US$12–40. One free "CC-BY" file and one free white tiger had unclear origin or licence, so they are not accepted.
 
-Plan:
-1. M5 logic is built with a placeholder animal. **AI work is not blocked.**
-2. Spend at most 8 hours on a careful search of Sketchfab and the Asset Store.
-3. If nothing passes, the owner decides Q-06: buy (needs approval), learn to make one (roughly 60–100 hours for a beginner), or choose a simpler art style.
+| Way | Cost | Time |
+|---|---|---|
+| Buy one with suitable animation | About US$40, owner's approval needed | 10 h to adapt |
+| Make it in Blender | Free | 80–150 h for a beginner, uncertain result |
+| Simpler painted style for the whole game | Free | Changes the owner's wish for realism |
+
+**Recommendation:** search 8 more hours, then buy if nothing passes. It is the one place where money helps most.
 
 ## 5. Asset Register
 
 | ID | Asset | Author | URL | Licence | Checked on | Credit text | Used in |
 |---|---|---|---|---|---|---|---|
-| *(none yet)* | | | | | | | |
+| AST-001 | Ground heights, 5 × 5 km | Mapzen / AWS Terrain Tiles and its data providers | [Registry](https://registry.opendata.aws/terrain-tiles/) | Open data, attribution; **read the full source list before release** | 2026-12-29 | To be copied from the source list | `Maps/` |
+| AST-002 | Village positions | OpenStreetMap contributors | [Copyright](https://www.openstreetmap.org/copyright) | ODbL, attribution | 2026-12-29 | © OpenStreetMap contributors | `Maps/` |
 
 The in-game Credits screen is made from this table.

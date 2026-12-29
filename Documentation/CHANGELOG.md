@@ -4,10 +4,13 @@ Changes to the game and its documents. Versions: `0.<milestone>.<fix>` before re
 
 ## [Unreleased]
 
+### Changed direction
+- 2026-12-29: The game is now "The Champawat Man-Eater", set in 1907. New research, story, world (5 × 5 km, nine maps), wildlife, equipment, audio, UI, technical, risk and test documents. The 1974 documents moved to `Archive_1974/`. No game code changed for this.
+
 ### Added
 - 2026-12-29: Planning documents, specification-driven process, and specs for M1–M12.
 - 2026-12-29: SPEC-00, a two-day prototype.
-- 2026-12-29: Prototype code: player, touch controls, forest, deer, footprints, mission, automatic setup and build script..
+- 2026-12-29: Prototype code: player, touch controls, forest, deer, footprints, mission, automatic setup and build script.
 
 ### Fixed
 - 2026-12-29: Joystick is now visible before it is touched; colliders are no longer removed from the build. Retest pending.

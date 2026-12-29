@@ -1,92 +1,43 @@
 # Development Roadmap
 
-## 1. Estimates
+**Nothing here starts before the owner approves the planning.** The 1974 roadmap is in `Archive_1974/`.
 
-These are planning guesses, not measurements. They include Unity Editor work, learning by doing and testing, at A-01's 15 hours per week. We correct them after M2 with real data.
+## 1. Honest size
 
-| Milestone | Hours | Result you can hold |
-|---|---|---|
-| M1 Foundation | 20 | An empty scene running on your phone |
-| M2 Player | 40 | A character walking, running and jumping |
-| M3 Mobile controls | 40 | Full touch control |
-| M4 Forest | 90 | A forest that looks good and runs well |
-| M5 Wildlife | 120 | Living deer and a dangerous tiger |
-| M6 Tracking | 60 | Follow an animal by its signs |
-| M7 Survival | 80 | Camps, backpack and needs |
-| M8 Story | 120 | **First playable: Chapter 1** |
-| M9 Characters | 50 | Arjun or Meera, customised |
-| M11 Optimisation | 80 | Smooth on the baseline phone |
-| M12 Release | 60 | On Google Play |
-| **Subtotal, systems** | **760** | |
-| M10 Multiplayer | 200 | Co-op update |
+The full brief is work for a team over years. For one beginner without budget it is only possible in stages where **each stage is a finished, playable result**.
 
-**The 760 hours do not include all Region 1 content.** The other 12 map tiles and Chapters 2–6 are estimated at a further **400–600 hours**, between M9 and M11. They need their own content spec after gate G4.
-
-| Target | Hours | With 40% reserve | At 15 h/week |
+| Stage | Content | Hours (guess) | At 15 h/week |
 |---|---|---|---|
-| First playable (M1–M8) | 570 | about 800 | about 53 weeks |
-| Release 1 with full story | 1,160–1,360 | about 1,620–1,900 | about 2–2.5 years |
-| Release 1 as "Chapter 1" only | 760 | about 1,060 | about 71 weeks |
+| 0. Approval | Decisions answered, sources and test phone found | 20 | 2 weeks |
+| **1. The proof** | One 100 × 100 m corner in final quality: 1 person, 1 deer, sound, heartbeat, 30 FPS | 150 | 10 weeks |
+| **2. The last stand** | F3–G4 (1 × 1 km), M11 with tigress and three cartridges | 350 | 23 weeks |
+| 3. The blood trail | M10, tracking, companion, save | 250 | 17 weeks |
+| 4. Champawat | M08, M09, M12, village, crowd, dialogue | 450 | 30 weeks |
+| 5. Pali | M00–M07, M13 | 450 | 30 weeks |
+| 6. Free roaming | Whole map, wildlife, climbing, machan, village work | 500 | 33 weeks |
+| 7. Release | Phones, languages, testers, store | 200 | 13 weeks |
+| **Total** | | **about 2,370** | **about 3 years** |
 
-**Recommendation:** decide between "Chapter 1 release" and "full story" at gate G4, using real speed and player feedback.
+These are guesses by the assistant, not measurements. Add 40% for surprises: about **4¼ years** at this pace. After stage 1 we replace them with real speed.
 
-## 1a. Two-day prototype (29–30 December)
+**Recommendation:** approve stages 0 to 2 now. Stage 2 can be shown to people as a short, complete experience. Decide on the rest with that result in hand.
 
-SPEC-00 comes before M1. It tests tracking with simple shapes in a 300 m forest. Its scripts may shorten M1–M3, M5 and M6, but each milestone still needs its own tests. The estimates above are not reduced until we have results.
+Climbing and machan come late because the chapter does not need them. If the owner wants them early, a simple tree lookout can move to stage 3 (about 25 hours).
 
-## 2. Order
+## 2. Order inside each stage
+Approved spec → grey shapes → rules and tests → animation → art → sound → phone test → owner plays → commit and tag.
 
-```
-M1 → M2 → M3 → M4 → M5 → M6 → M7 → M8 ──G4──→ M9 → [Region 1 content] → M11 → M12 → M10
-      │         └ G2: look + speed                                          release   co-op
-      └ G1
-```
+## 3. Gates
 
-M10 moves after release under D-04. If D-04 is rejected, it returns to its place after M9.
+| Gate | After | Question | If no |
+|---|---|---|---|
+| G1 | 1 | Does it look believable at 30 FPS on a 4 GB phone? | Simpler style or 6 GB minimum |
+| G2 | 1 | Is there a usable tiger model? | Buy, learn or simplify (D-22) |
+| G3 | 2 | Do testers feel fear and understand the shots? | Fix before new content |
+| G4 | 3 | Can a stranger follow the trail without help? | Fix tracking |
+| G5 | 5 | Is the whole story good and correct? | Reader's corrections first |
 
-**Phase 2 (visual design)** overlaps: wireframes before M3, forest beauty corner at the start of M4, tiger and deer before M5, characters before M9.
+Stop and reduce scope at 150% of a stage's estimate.
 
-## 3. Milestone rules
-
-- Each milestone starts with an approved spec and ends with the Definition of Done.
-- Only one milestone is active at a time.
-- Each one ends with an APK on the phone and a Git tag.
-- The last 20% of the time is for fixing and testing, never new features.
-- At 150% of the estimate we stop and reduce scope together.
-
-## 4. Milestones
-
-| M | Entry condition | Exit in one sentence |
-|---|---|---|
-| 1 | D-01 to D-14 answered; Q-01, Q-02 known | Repeatable build starts on the phone and is in Git |
-| 2 | M1 closed | Player moves without falling through or getting stuck on the test course |
-| 3 | M2 closed; HUD wireframe approved | The game is playable by touch on 5 screen sizes |
-| 4 | M3 closed; environment assets licensed | Tile C2 holds 30 FPS for 30 minutes |
-| 5 | G2 passed | Both species sense, react and move believably |
-| 6 | M5 closed | A tester follows a 300 m trail without help |
-| 7 | M6 closed | A player survives 2 game days with camp and backpack |
-| 8 | M7 closed; Chapter 1 text approved | Chapter 1 can be finished, saved and loaded |
-| 9 | G4 passed | Character choice is kept through save and load |
-| 10 | G5 passed | Two phones finish mission 1.2 together over mobile data |
-| 11 | Content complete | Every budget in architecture §18 is met |
-| 12 | M11 closed | The signed build is accepted by Google Play |
-
-## 5. Release preparation (start early)
-
-| When | What |
-|---|---|
-| M8 | Title and trademark check; list 15–20 possible testers |
-| M9 | Create the Play developer account (fee needs approval) |
-| M11 | Privacy policy, data safety form, content rating answers |
-| M12 | Closed test: at least 12 testers for 14 continuous days, then production request |
-
-## 6. Learning path for the owner
-
-| Before | Learn |
-|---|---|
-| M1 | Unity Hub, Editor windows, Git basics |
-| M2 | GameObject, component, prefab, Inspector; reading simple C# |
-| M4 | Terrain tools, LOD, Profiler |
-| M5 | Animator, NavMesh |
-| M8 | ScriptableObjects, prefab variants |
-| Art tasks | Blender: import, scale, reduce, export |
+## 4. What the prototype gives us
+Player movement, touch input, camera, simple deer, footprints, mission steps and the build script can be reused after review. Its looks, its deer species and its story are replaced.

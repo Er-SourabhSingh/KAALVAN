@@ -1,13 +1,52 @@
 # Decisions, Assumptions and Open Questions
 
 Status values: `Proposed` (waiting for owner), `Approved`, `Rejected`, `Replaced`.
+
+## A. The new game (owner's brief of 29 December 2026)
+
+The project is now **KAALVAN: The Champawat Man-Eater**, set in 1907. These come directly from the owner:
+
+| ID | Decision | Status |
+|---|---|---|
+| D-15 | Kumaon, about 1907. Corbett is the player. The whole first chapter is told. Replaces D-02 | `Approved` by the brief |
+| D-16 | Main map 5 × 5 km around Champawat. Places too far away get their own small maps. Replaces D-03 | `Approved` by the brief |
+
+### Waiting for the owner's answer
+
+| ID | Question | Our proposal | Needed before |
+|---|---|---|---|
+| D-17 | Multiplayer? | Remove it: the true story has one hunter. Replaces D-04 | Stage 1 |
+| D-18 | "Dies only with a proper head or heart hit" | Yes, for every animal. A bad hit wounds; the player must follow and finish. The last hunt keeps the historical order of shots, ending with the shoulder (heart-area) shot | Stage 2 |
+| D-19 | Counted cartridges; tasks to buy cartridges and guns | Yes, only in free roaming, marked as fiction. The tigress never brings payment, because Corbett refused rewards. No real money | Stage 6 |
+| D-20 | Does **"bet" mean bait**? | We read it as bait, and use only animals already killed by the predator | Stage 6 |
+| D-21 | Climbing and machan | Tree lookout in M07; machan only in free roaming, because the chapter has none | Stage 3 |
+| D-22 | The tigress model | Search 8 more hours, then buy one (about US$40) if nothing free passes | Stage 2 |
+| D-23 | Build in stages | Approve stages 0–2 now; decide on the rest after them | Stage 0 |
+| D-24 | How realistic? | Movement, light and sound first; judged on one finished corner. Refines D-10 | Stage 1 |
+| D-25 | Languages | English text first, Hindi after the rendering test, Kumaoni voices by volunteers | Stage 4 |
+| D-26 | Sensitive content | No bodies in detail, no smoking, content warning. Teen rating | Stage 2 |
+
+### Our assumptions about the history
+
+| ID | Assumption | If wrong |
+|---|---|---|
+| A-10 | Pali about 27 May, the beat about 5 June 1907 | Moon, crops and dates change |
+| A-11 | Dudpokra lies near H10, the last village is Pungar, the gorge is at G3 | Places move; the land itself stays |
+| A-12 | Forest in 1907 followed height and slope as in the gazetteer | Repaint the cover |
+| A-13 | The Tahsildar's office could supply cartridges to villagers for work | Remains fiction |
+| A-14 | Facts and events may be used; words may not | Legal check before release |
+
+## B. Earlier decisions
+
+**Still valid:** D-01, D-05 to D-09, D-11, D-12, D-13. **Changed:** D-02, D-03 are `Replaced` by D-15, D-16. D-04 and D-07 fall away if D-17 is approved. D-10 is refined by D-24. D-14 continues in D-26. Where old text below mentions M1–M12, the new stages in the roadmap apply.
+
 **Owner's answers, 29 December 2026:**
 
 | ID | Status | Owner's instruction |
 |---|---|---|
 | D-01 | `Approved` | Unity 6.7 LTS. Do not fall back to 6.3 merely from fear of bugs; only for a confirmed blocker |
-| D-02 | `Approved` with change | 1974 stays. Jim Corbett is historical inspiration only and never appears as a character |
-| D-03 | `Approved` with change | 2 × 2 km is a long-term target, not final. First prototype is 300–500 m; we start with 300 m |
+| D-02 | `Replaced` by D-15 | 1974 stays. Jim Corbett is historical inspiration only and never appears as a character |
+| D-03 | `Replaced` by D-16 | 2 × 2 km is a long-term target, not final. First prototype is 300–500 m; we start with 300 m |
 | D-04 | `Approved` | Single-player first, multiplayer after release |
 | D-09 | `Approved` | Budget is zero, self-funded. The Play fee needs a separate yes later |
 | D-13 | `Approved`, check open | The game is called **KAALVAN**. A name search is still needed before going public |
@@ -21,13 +60,13 @@ Unity 6.7 LTS was released on 9 December 2026 with two years of support. Unity 6
 - **Control:** Milestone 1 is a build test on a real phone. If a confirmed blocker appears there, we fall back to 6.3 LTS before any game content exists.
 - We do not move to Unity 7 during development.
 
-### D-02 Setting: 1974, a fictional valley in Kumaon
+### D-02 (replaced) Setting: 1974, a fictional valley in Kumaon
 The brief wants both classic hunting and modern conservation. The mid-1970s hold both: India's Wildlife (Protection) Act dates from 1972 and Project Tiger from 1973. Old hunters must become protectors. That *is* the story.
 - Allows rifles, tranquilliser darts, film cameras and plaster casts. No mobile phones, drones or GPS, which would ruin tracking.
 - **Alternatives:** 1930s (closer to Corbett, but rescue options become unbelievable) or present day (technology weakens tracking).
 - Historical details must be fact-checked before release.
 
-### D-03 World size: 2 km × 2 km, built in stages
+### D-03 (replaced) World size: 2 km × 2 km, built in stages
 Prototype 300 × 300 m → tile C2 at 0.5 × 0.5 km → first playable 1 × 1 km → full Region 1 at 2 × 2 km. Crossing 2 km on foot at a jog takes about ten minutes. For one beginner, a dense small world is achievable; a large empty one is neither fun nor fast on a phone.
 
 ### D-04 Release 1 is single-player; multiplayer follows as an update
@@ -42,7 +81,7 @@ Android 10 (API 29), 64-bit ARM, 4 GB RAM, OpenGL ES 3.2 or Vulkan. Target API f
 Publishing on Google Play needs a developer account, reported as a one-time US$25. Development and direct APK sharing cost nothing. The most likely reason to spend money is a realistic animated tiger (RSK-04).
 
 ### D-10 Visual target: "grounded realism"
-Realistic proportions, colours, light and animal movement, with modest polygon counts and texture sizes. Not console-quality. See `ART_DIRECTION.md`.
+Realistic proportions, colours, light and animal movement, with modest polygon counts and texture sizes. Not console-quality. See `ENVIRONMENT_ART_DESIGN.md`.
 
 ### D-13 Title: KAALVAN (search still needed)
 The original title was "Wilderness: The Hunter".
@@ -83,7 +122,7 @@ No gore, no trophy scenes, no reward for needless killing. Google Play generally
 | Q-01 | **Answered:** i5-8350U (4 cores), 16 GB RAM, Intel UHD 620, 256 GB SSD with 66 GB free. Usable but slow | n/a |
 | Q-02 | **Answered:** Galaxy S24 Ultra, 12 GB RAM, Android 17. A top-level phone, so it cannot prove the 4 GB baseline (D-05). **Not a testing phone** (owner, 2026-12-29): never install builds on it. Use the emulator until a test phone exists | n/a |
 | Q-03 | Hours per week after 30 December? | Roadmap dates |
-| Q-08 | Can a cheaper phone (about 4 GB RAM) be borrowed for testing? | M4 |
+| Q-08 | Can a cheaper phone (about 4 GB RAM) be borrowed for testing? | Stage 1 |
 | Q-04 | Main decisions answered; the remaining ones are defaults | SPEC-01 approval |
 | Q-05 | Is Hindi needed at first release, or later? | M3 |
 | Q-06 | If no acceptable free tiger exists: buy one, learn to make one, or accept a simpler style? | M5 |

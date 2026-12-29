@@ -1,47 +1,37 @@
 # Risk Register
 
-P = probability, I = impact (1 low to 5 high). Score = P × I. Reviewed at the end of every milestone.
+P = probability, I = impact, 1 to 5. Score = P × I. Reviewed after every stage. RSK numbers continue from the 1974 list in `Archive_1974/`.
 
 ## Overall feasibility
 
-For one beginner at zero cost, the **complete** brief (four regions, realistic graphics, story and online co-op) is not realistic as a first release. A **single, dense region with a finished story and offline play** is difficult but possible over a long period. The plan is built so that stopping after M8 still leaves a small complete game.
-
-## Risks
+A realistic 5 × 5 km historical world for a phone, made by one beginner without money, is **not realistic as one project**. A short, polished version of the last hunt (stages 1 and 2) is difficult but possible. Everything after that depends on real speed.
 
 | ID | Risk | P | I | Score | Mitigation | Warning sign |
 |---|---|---|---|---|---|---|
-| RSK-01 | **Scope too large** | 5 | 5 | 25 | One region; "Not in Release 1" list; go/no-go gates; new ideas go to a backlog | A milestone passes 150% of its estimate |
-| RSK-02 | **Motivation or time runs out** | 4 | 5 | 20 | Playable result every milestone; small tasks; honest dates | Two weeks without progress |
-| RSK-03 | **Too slow on phones**, especially forest and grass | 4 | 5 | 20 | Budgets from day one; phone test every milestone; M4 beauty corner decides density | Over 28 ms in an empty forest |
-| RSK-04 | **No realistic free tiger** | 4 | 4 | 16 | Placeholder first; 8-hour search; owner decision Q-06 | Search ends without result |
-| RSK-05 | Multiplayer much harder than expected | 4 | 4 | 16 | After release (D-04); 2–4 players; host authority; network-ready structure | Prototype not stable in 40 hours |
-| RSK-06 | PC too weak for Unity (i5-8350U, UHD 620, about 11 of 16 GB RAM in use) | 4 | 4 | 16 | Close other apps; judge visuals on the phone; small scenes; low editor quality | Import or Play takes minutes |
-| RSK-07 | Phone heats up and slows down | 4 | 3 | 12 | 25 ms target; 30 FPS cap; 30-minute test | FPS falls after 10 minutes |
-| RSK-08 | Asset licence problem | 3 | 4 | 12 | Register, saved licence, origin check | An asset with no row |
-| RSK-09 | Bugs in new Unity 6.7 | 3 | 4 | 12 | M1 build test; fallback to 6.3; update only between milestones | Crash without our code |
-| RSK-10 | Mixed free assets look inconsistent | 4 | 3 | 12 | Art rules; colour correction; few sources | Beauty corner looks patched together |
-| RSK-11 | Wildlife feels stupid or unfair | 3 | 4 | 12 | Two species first; debug view of senses; player tests | Testers say "it cheated" |
-| RSK-12 | Save lost or damaged | 2 | 5 | 10 | Safe write, backup, checksum, version upgrades, tests | Any failed save test |
-| RSK-13 | Game title conflict | 3 | 3 | 9 | Search before going public; "Kaalvan" as alternative | Similar store listing |
-| RSK-14 | Code written by AI is not understood by the owner | 4 | 3 | 12 | Small tasks; plain explanations; owner explains each system back before closing | Owner cannot find where to change something |
-| RSK-15 | Google Play rules change or delay release | 3 | 3 | 9 | Recheck in M11; recruit 15–20 testers early (12 needed for 14 days) | Policy email |
-| RSK-16 | Rejection over animal violence | 2 | 4 | 8 | No gore, no reward for killing; honest rating form | Review feedback |
-| RSK-17 | Works on one phone, fails on others | 3 | 4 | 12 | Vulkan with fallback; friends' phones; Play pre-launch report | Graphics errors on one chip family |
-| RSK-18 | Work lost (disk failure, mistake) | 2 | 5 | 10 | Private remote Git from M1; push after each session; Git LFS | Unpushed work older than a day |
-| RSK-19 | Signing key lost or leaked | 1 | 5 | 5 | Two backups; never in Git; Play App Signing | n/a |
-| RSK-20 | Hindi text shown incorrectly | 4 | 2 | 8 | M3 spike before choosing | Joined letters broken |
-| RSK-21 | Free online limits exceeded or changed | 2 | 3 | 6 | Recheck at M10; usage alerts; no card registered without approval | Usage at 50% |
-| RSK-22 | Culture or history portrayed badly | 2 | 4 | 8 | Fictional places; local reader; fact check | Reader feedback |
-| RSK-23 | Git LFS free storage full | 3 | 2 | 6 | Keep source art outside Git; check limits in M1 | Push rejected |
-| RSK-25 | No test phone: speed, heat, battery and real touch stay unknown | 4 | 4 | 16 | Borrow a 4 GB phone by M4 (Q-08); keep the budgets; do not claim baseline support untested | No DEV-1 at M4 |
-| RSK-24 | Cheating or modified saves | 3 | 1 | 3 | Accepted for single-player; host checks in co-op | n/a |
+| RSK-30 | Scope too large | 5 | 5 | 25 | Stages that stand alone; stop at 150% | Stage 1 over 225 hours |
+| RSK-31 | "Realistic" cannot be reached for free | 4 | 5 | 20 | Quality corner first; movement, light, sound before detail | Owner dislikes the corner |
+| RSK-32 | No usable tiger model | 4 | 5 | 20 | 8-hour search, then D-22 | Search ends empty |
+| RSK-33 | Too slow on a 4 GB phone | 4 | 5 | 20 | `ANDROID_OPTIMIZATION.md`; 6 GB fallback | Over 28 ms in an empty forest |
+| RSK-34 | No test phone | 4 | 4 | 16 | Borrow one (T-2010) | None by the end of stage 1 |
+| RSK-35 | Time or motivation runs out | 4 | 5 | 20 | A playable result each stage | Two weeks without progress |
+| RSK-36 | Development PC too weak (i5-8350U, UHD 620) | 4 | 4 | 16 | Work on four squares at a time; low editor quality | Editor runs out of memory |
+| RSK-37 | Invented detail presented as fact | 3 | 5 | 15 | Labels V, S, R, F; "What is true" page | A claim without a source |
+| RSK-38 | Copyright in the USA | 2 | 5 | 10 | Facts only, original words; legal check before release | Text close to the book |
+| RSK-39 | Victims or villagers shown without respect | 3 | 5 | 15 | Kumaoni reader; no bodies in detail; the community may have living relatives | Reader objects |
+| RSK-40 | Store rejects violence | 2 | 4 | 8 | No gore, no reward for the tigress, honest rating form | Review message |
+| RSK-41 | Gives the idea that hunting tigers is good | 3 | 4 | 12 | No trophy pose; epilogue on tigers since; village work never pays per kill | Tester feedback |
+| RSK-42 | Animal sounds without usable licence | 4 | 3 | 12 | Ask recordists; own recordings; fewer species | Priority 1 list unfilled |
+| RSK-43 | Animals behave stupidly | 3 | 4 | 12 | Few species, debug view, testers | "It cheated" |
+| RSK-44 | Crowd of 298 too heavy | 4 | 3 | 12 | 25 real people, rest far figures and sound | FPS falls on the ridge |
+| RSK-45 | Shop and machan weaken the history | 3 | 3 | 9 | Only in free roaming; marked as fiction | Players believe them real |
+| RSK-46 | Wrong place for Dudpokra, Pali or the gorge | 4 | 2 | 8 | Marked as hypothesis; local help | Local correction |
+| RSK-47 | Hindi or Kumaoni text drawn wrongly | 4 | 3 | 12 | Rendering test in stage 1 | Broken letters |
+| RSK-48 | Asset licence problem | 3 | 4 | 12 | Register with saved licence | Asset without a row |
+| RSK-49 | Bugs in new Unity 6.7 | 3 | 3 | 9 | Update only between stages | Crash without our code |
+| RSK-50 | Work lost: Git exists only on this PC | 3 | 5 | 15 | Private remote repository, owner's approval needed | Disk error |
+| RSK-51 | Save damaged | 2 | 5 | 10 | Safe write, backup, tests | Failed save test |
+| RSK-52 | Owner does not understand the code | 4 | 3 | 12 | Small tasks, plain explanations | Cannot find where to change something |
+| RSK-53 | Distress for sensitive players | 3 | 3 | 9 | Warning at start, softer imagery, heartbeat off | Tester stops |
+| RSK-54 | Google Play rules change | 3 | 3 | 9 | Recheck in stage 7; 12 testers for 14 days | Policy email |
 
-## Go / no-go gates
-
-| Gate | When | Question | If no |
-|---|---|---|---|
-| G1 | End of M1 | Does a build run on the phone, and does the PC cope? | Unity 6.3 or hardware decision |
-| G2 | Early M4 | Does the beauty corner hold 30 FPS and look acceptable? | Lower density or simpler style |
-| G3 | End of M5 | Are deer and tiger believable? | Fix before any new species |
-| G4 | End of M8 | Does the first playable pass its player test (GDD §20)? | Fix the core; no new content |
-| G5 | Before M10 | Is single-player stable, and do players want co-op? | Skip multiplayer |
+Gates are in `DEVELOPMENT_ROADMAP.md` section 3.
