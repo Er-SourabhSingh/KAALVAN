@@ -4,7 +4,12 @@ Models here are made by scripts, so every change can be repeated. Tool: Blender 
 
 | Script | Makes |
 |---|---|
-| `tigress.py` | Grey tigress: body, 31 bones, walk. Add `stills` for pictures or `render` for video frames |
+| `tigress.py` | Grey tigress: body, 31 bones, walk. Add `stills` for pictures, `render` for video frames, or `paint` for the coloured tigress (writes `tigress.blend`) |
+| `tigress_face.py`, `tigress_coat.py` | Face parts; stripes, normals and hair pictures. Used by `tigress.py` |
+| `tigress_preview.py` | Pictures and video of the coloured tigress |
+| `tigress_export.py` | Writes the tigress into the Unity project |
+| `nature.py` | `cards` first, then `oak`, `pine`, `grass`, `rocks`. Rocks and fern come from Poly Haven (CC0) and must be downloaded first |
+| `gorge_data.mjs` | Packs the real heights and the main stream for the game. Run with Node |
 
 ```
 blender.exe -b --factory-startup -P tigress.py -- <output folder> stills

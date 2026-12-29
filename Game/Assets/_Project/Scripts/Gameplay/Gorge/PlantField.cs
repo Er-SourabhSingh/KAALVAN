@@ -1,0 +1,188 @@
+using System.Collections.Generic;
+using Kaalvan.Data;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Kaalvan.Gameplay.Gorge
+{
+    /// <summary>
+    /// Draws thousands of plants without one object for each. The land is cut into cells;
+    /// a cell far away uses simpler shapes, and a cell behind the camera is skipped.
+    /// </summary>
+    public sealed class PlantField : MonoBehaviour
+    {
+        private const float CellSize = 20f;
+        private const int BatchLimit = 500;
+
+        private sealed class Cell
+        {
+            public Vector3 centre;
+            public Bounds bounds;
+            public List<Matrix4x4>[] places; // for each plant
+        }
+
+        private readonly List<Cell> _cells = new List<Cell>();
+        private readonly Plane[] _view = new Plane[6];
+        private readonly Matrix4x4[] _batch = new Matrix4x4[BatchLimit];
+        private PlantSet _set;
+        private QualityProfile _quality;
+        private Camera _camera;
+        private List<Cell>[,] _wanted;
+
+        public int DrawnLastFrame { get; private set; }
+
+        public void Initialise(Land land, PlantSet set, QualityProfile quality, Camera view, float reach, int seed)
+        {
+            _set = set;
+            _camera = view;
+            _wanted = new List<Cell>[set.plants.Length, 3];
+            for (int p = 0; p < set.plants.Length; p++)
+                for (int l = 0; l < 3; l++) _wanted[p, l] = new List<Cell>();
+            int count = Mathf.CeilToInt(reach / CellSize);
+            for (int j = -count; j < count; j++)
+                for (int i = -count; i < count; i++) _cells.Add(Fill(land, i, j, seed));
+            SetQuality(quality);
+        }
+
+        public void SetQuality(QualityProfile quality) => _quality = quality;
+
+        /// <summary>The same seed always gives the same forest, on every quality level.</summary>
+        private Cell Fill(Land land, int i, int j, int seed)
+        {
+            var random = new System.Random(seed * 73856093 ^ i * 19349663 ^ j * 83492791);
+            float Range(float a, float b) => a + (b - a) * (float)random.NextDouble();
+            float west = i * CellSize, south = j * CellSize;
+            var cell = new Cell { places = new List<Matrix4x4>[_set.plants.Length] };
+            float middleX = west + CellSize / 2f, middleZ = south + CellSize / 2f;
+            cell.centre = land.Point(middleX, middleZ);
+            bool walked = Mathf.Max(Mathf.Abs(middleX), Mathf.Abs(middleZ)) < 130f;
+            float low = float.MaxValue, high = float.MinValue;
+
+            for (int p = 0; p < _set.plants.Length; p++)
+            {
+                PlantSet.Plant plant = _set.plants[p];
+                var list = cell.places[p] = new List<Matrix4x4>();
+                // Far cells need only what can be seen from far away.
+                if (plant.kind != PlantSet.Kind.Tree && !walked) continue;
+                float expected = plant.per100 * CellSize * CellSize / 100f;
+                int tries = Mathf.FloorToInt(expected + (float)random.NextDouble());
+                for (int n = 0; n < tries; n++)
+                {
+                    float x = west + Range(0f, CellSize), z = south + Range(0f, CellSize);
+                    float chance = Range(0f, 1f), turn = Range(0f, 360f), size = Range(plant.scale.x, plant.scale.y);
+                    if (chance > Vector4.Dot(GroundCover.At(land, x, z), plant.likes)) continue;
+                    float free = plant.kind == PlantSet.Kind.Grass ? 0.55f : plant.kind == PlantSet.Kind.Small ? 0.9f : 1.7f + plant.solid;
+                    if (land.DistanceToTrail(x, z, out _) < free) continue;
+                    Vector3 point = land.Point(x, z);
+                    Vector3 up = Vector3.Slerp(Vector3.up, land.Normal(x, z), plant.lean);
+                    Quaternion rotation = Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(0f, turn, 0f);
+                    list.Add(Matrix4x4.TRS(point - up * plant.sink * size, rotation, Vector3.one * size));
+                    low = Mathf.Min(low, point.y);
+                    high = Mathf.Max(high, point.y);
+                    if (walked && plant.solid > 0f) Block(plant, point, rotation, size);
+                }
+            }
+            if (low > high) low = high = cell.centre.y;
+            cell.bounds = new Bounds(new Vector3(middleX, (low + high) / 2f + 9f, middleZ), new Vector3(CellSize + 10f, high - low + 26f, CellSize + 10f));
+            return cell;
+        }
+
+        private void Block(PlantSet.Plant plant, Vector3 point, Quaternion rotation, float size)
+        {
+            var body = new GameObject(plant.name);
+            body.transform.SetParent(transform, false);
+            body.transform.SetPositionAndRotation(point, rotation);
+            if (plant.kind == PlantSet.Kind.Tree)
+            {
+                var trunk = body.AddComponent<CapsuleCollider>();
+                trunk.radius = plant.solid * size;
+                trunk.height = 8f;
+                trunk.center = Vector3.up * 3.5f;
+                return;
+            }
+            body.transform.position = point - rotation * Vector3.up * plant.sink * size;
+            body.transform.localScale = Vector3.one * size;
+            var rock = body.AddComponent<MeshCollider>();
+            rock.sharedMesh = plant.levels[plant.levels.Length - 1].mesh;
+        }
+
+        private void LateUpdate()
+        {
+            if (_quality == null) return;
+            foreach (List<Cell> list in _wanted) list.Clear();
+            GeometryUtility.CalculateFrustumPlanes(_camera, _view);
+            Vector3 eye = _camera.transform.position;
+            foreach (Cell cell in _cells)
+            {
+                Vector3 gap = cell.centre - eye;
+                gap.y = 0f;
+                float distance = Mathf.Max(0f, gap.magnitude - CellSize * 0.5f);
+                if (distance > _quality.treeFar) continue;
+                bool seen = GeometryUtility.TestPlanesAABB(_view, cell.bounds);
+                // A tree behind the player still throws its shadow in front.
+                if (!seen && distance > 12f) continue;
+                for (int p = 0; p < _set.plants.Length; p++)
+                {
+                    if (cell.places[p].Count == 0) continue;
+                    int level = LevelFor(_set.plants[p], distance);
+                    if (level >= 0) _wanted[p, level].Add(cell);
+                }
+            }
+            DrawnLastFrame = 0;
+            for (int p = 0; p < _set.plants.Length; p++)
+                for (int l = 0; l < _set.plants[p].levels.Length; l++) Draw(_set.plants[p], l, _wanted[p, l], eye);
+        }
+
+        private int LevelFor(PlantSet.Plant plant, float distance)
+        {
+            int last = plant.levels.Length - 1;
+            switch (plant.kind)
+            {
+                case PlantSet.Kind.Tree:
+                    return Mathf.Min(last, distance < _quality.treeNear ? 0 : distance < _quality.treeMiddle ? 1 : 2);
+                case PlantSet.Kind.Grass:
+                    return distance < _quality.grassDistance ? 0 : -1;
+                case PlantSet.Kind.Small:
+                    return distance < 8f ? 0 : distance < _quality.grassDistance * 1.3f ? last : -1;
+                default:
+                    return distance < 18f ? 0 : distance < 120f ? last : -1;
+            }
+        }
+
+        private void Draw(PlantSet.Plant plant, int level, List<Cell> cells, Vector3 eye)
+        {
+            if (cells.Count == 0) return;
+            PlantSet.Level shape = plant.levels[level];
+            bool grass = plant.kind == PlantSet.Kind.Grass;
+            int p = System.Array.IndexOf(_set.plants, plant), used = 0;
+            foreach (Cell cell in cells)
+            {
+                List<Matrix4x4> places = cell.places[p];
+                int count = grass ? Mathf.CeilToInt(places.Count * _quality.grassDensity) : places.Count;
+                for (int i = 0; i < count; i++)
+                {
+                    _batch[used++] = places[i];
+                    if (used < BatchLimit) continue;
+                    Send(shape, used, eye, grass || level == 2);
+                    used = 0;
+                }
+            }
+            if (used > 0) Send(shape, used, eye, grass || level == 2);
+        }
+
+        private void Send(PlantSet.Level shape, int count, Vector3 eye, bool noShadow)
+        {
+            DrawnLastFrame += count;
+            for (int m = 0; m < shape.materials.Length; m++)
+            {
+                var how = new RenderParams(shape.materials[m])
+                {
+                    worldBounds = new Bounds(eye, Vector3.one * 1000f),
+                    shadowCastingMode = noShadow ? ShadowCastingMode.Off : ShadowCastingMode.On,
+                    receiveShadows = true
+                };
+                Graphics.RenderMeshInstanced(how, shape.mesh, m, _batch, count);
+            }
+        }
+    }
+}

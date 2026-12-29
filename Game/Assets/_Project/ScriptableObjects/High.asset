@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86251159dad97c34c9166f4e80c59c88, type: 3}
+  m_Name: High
+  m_EditorClassIdentifier: Kaalvan.Data::Kaalvan.Data.QualityProfile
+  pipeline: {fileID: 11400000, guid: f12db20f1a805614db85698e06b75bfc, type: 2}
+  framesPerSecond: 60
+  grassDensity: 1
+  grassDistance: 48
+  treeNear: 24
+  treeMiddle: 75
+  treeFar: 270
+  furLayers: 10
+  groundBumps: 1
+  textureDrop: 0
+  groundDetail: 2

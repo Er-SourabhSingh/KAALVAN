@@ -1,0 +1,364 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 664d153113b01984f8761c24cf783d83, type: 3}
+  m_Name: GorgePlants
+  m_EditorClassIdentifier: Kaalvan.Gameplay::Kaalvan.Gameplay.Gorge.PlantSet
+  plants:
+  - name: Oak 0
+    kind: 0
+    levels:
+    - mesh: {fileID: -5339332863167558709, guid: 9bc91747234f456468cb1af0544725cd, type: 3}
+      materials:
+      - {fileID: 2100000, guid: ede60702215c9844a9138e7a4ba7ebac, type: 2}
+      - {fileID: 2100000, guid: d874e201df013c142bdfe12b3ff04e84, type: 2}
+    - mesh: {fileID: 5821595783737673664, guid: 9bc91747234f456468cb1af0544725cd, type: 3}
+      materials:
+      - {fileID: 2100000, guid: ede60702215c9844a9138e7a4ba7ebac, type: 2}
+      - {fileID: 2100000, guid: d874e201df013c142bdfe12b3ff04e84, type: 2}
+    - mesh: {fileID: 1518647973490149100, guid: 9bc91747234f456468cb1af0544725cd, type: 3}
+      materials:
+      - {fileID: 2100000, guid: c4348132b5c0040428d9810bece9947c, type: 2}
+    per100: 0.95
+    likes: {x: 1, y: 0.1, z: 0, w: 0.12}
+    scale: {x: 0.75, y: 1.2}
+    lean: 0.1
+    sink: 0.25
+    solid: 0.32
+  - name: Oak 1
+    kind: 0
+    levels:
+    - mesh: {fileID: 3293625749618531974, guid: f1150efc5a7749c499c4a5b8819048d0, type: 3}
+      materials:
+      - {fileID: 2100000, guid: ede60702215c9844a9138e7a4ba7ebac, type: 2}
+      - {fileID: 2100000, guid: d874e201df013c142bdfe12b3ff04e84, type: 2}
+    - mesh: {fileID: 9155988852062297402, guid: f1150efc5a7749c499c4a5b8819048d0, type: 3}
+      materials:
+      - {fileID: 2100000, guid: ede60702215c9844a9138e7a4ba7ebac, type: 2}
+      - {fileID: 2100000, guid: d874e201df013c142bdfe12b3ff04e84, type: 2}
+    - mesh: {fileID: 3279753353581372485, guid: f1150efc5a7749c499c4a5b8819048d0, type: 3}
+      materials:
+      - {fileID: 2100000, guid: c4348132b5c0040428d9810bece9947c, type: 2}
+    per100: 0.95
+    likes: {x: 1, y: 0.1, z: 0, w: 0.12}
+    scale: {x: 0.75, y: 1.2}
+    lean: 0.1
+    sink: 0.25
+    solid: 0.32
+  - name: Oak 2
+    kind: 0
+    levels:
+    - mesh: {fileID: 1986879456020741886, guid: 7fd242a49b5921b4796e7473000c6f0f, type: 3}
+      materials:
+      - {fileID: 2100000, guid: ede60702215c9844a9138e7a4ba7ebac, type: 2}
+      - {fileID: 2100000, guid: d874e201df013c142bdfe12b3ff04e84, type: 2}
+    - mesh: {fileID: 7990254101286664334, guid: 7fd242a49b5921b4796e7473000c6f0f, type: 3}
+      materials:
+      - {fileID: 2100000, guid: ede60702215c9844a9138e7a4ba7ebac, type: 2}
+      - {fileID: 2100000, guid: d874e201df013c142bdfe12b3ff04e84, type: 2}
+    - mesh: {fileID: -7101317894417626846, guid: 7fd242a49b5921b4796e7473000c6f0f, type: 3}
+      materials:
+      - {fileID: 2100000, guid: c4348132b5c0040428d9810bece9947c, type: 2}
+    per100: 0.95
+    likes: {x: 1, y: 0.1, z: 0, w: 0.12}
+    scale: {x: 0.75, y: 1.2}
+    lean: 0.1
+    sink: 0.25
+    solid: 0.32
+  - name: Pine 0
+    kind: 0
+    levels:
+    - mesh: {fileID: -3197441439402691085, guid: 385e92cbc85ec034faaf06231df166c4, type: 3}
+      materials:
+      - {fileID: 2100000, guid: cf7bbef45b9a06e4a8f299dcc74cac55, type: 2}
+      - {fileID: 2100000, guid: 3bc4fe2b71f19f147843b93d853d2b6d, type: 2}
+    - mesh: {fileID: 5336288633725708289, guid: 385e92cbc85ec034faaf06231df166c4, type: 3}
+      materials:
+      - {fileID: 2100000, guid: cf7bbef45b9a06e4a8f299dcc74cac55, type: 2}
+      - {fileID: 2100000, guid: 3bc4fe2b71f19f147843b93d853d2b6d, type: 2}
+    - mesh: {fileID: -9034771902001576303, guid: 385e92cbc85ec034faaf06231df166c4, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 4eee916c8c87ce04aa2a63423c49b9fc, type: 2}
+    per100: 0.7
+    likes: {x: 0.1, y: 0.8, z: 0, w: 0.05}
+    scale: {x: 0.7, y: 1.15}
+    lean: 0.05
+    sink: 0.25
+    solid: 0.34
+  - name: Pine 1
+    kind: 0
+    levels:
+    - mesh: {fileID: 1324337213077188431, guid: e90e35d57347f16428333072930880bd, type: 3}
+      materials:
+      - {fileID: 2100000, guid: cf7bbef45b9a06e4a8f299dcc74cac55, type: 2}
+      - {fileID: 2100000, guid: 3bc4fe2b71f19f147843b93d853d2b6d, type: 2}
+    - mesh: {fileID: -4676232255829677126, guid: e90e35d57347f16428333072930880bd, type: 3}
+      materials:
+      - {fileID: 2100000, guid: cf7bbef45b9a06e4a8f299dcc74cac55, type: 2}
+      - {fileID: 2100000, guid: 3bc4fe2b71f19f147843b93d853d2b6d, type: 2}
+    - mesh: {fileID: -6321560931105645733, guid: e90e35d57347f16428333072930880bd, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 4eee916c8c87ce04aa2a63423c49b9fc, type: 2}
+    per100: 0.7
+    likes: {x: 0.1, y: 0.8, z: 0, w: 0.05}
+    scale: {x: 0.7, y: 1.15}
+    lean: 0.05
+    sink: 0.25
+    solid: 0.34
+  - name: Tall grass
+    kind: 1
+    levels:
+    - mesh: {fileID: 4563844333300959113, guid: 5ddccb58bd9fb7345912611b73082c3b, type: 3}
+      materials:
+      - {fileID: 2100000, guid: a4bcf159a51f5604ba70c751a7a75608, type: 2}
+    per100: 190
+    likes: {x: 0.07, y: 1, z: 0, w: 0.1}
+    scale: {x: 0.7, y: 1.35}
+    lean: 0.5
+    sink: 0.02
+    solid: 0
+  - name: Short grass
+    kind: 1
+    levels:
+    - mesh: {fileID: 938629756252155228, guid: 78b95bb7c2c07924eb41226ef78967dc, type: 3}
+      materials:
+      - {fileID: 2100000, guid: a4bcf159a51f5604ba70c751a7a75608, type: 2}
+    per100: 170
+    likes: {x: 0.28, y: 1, z: 0.12, w: 0.15}
+    scale: {x: 0.6, y: 1.3}
+    lean: 0.7
+    sink: 0.02
+    solid: 0
+  - name: Fern 0
+    kind: 2
+    levels:
+    - mesh: {fileID: 5810002564382076624, guid: a46d435d6dca8a1408b02b6f0aaf4c5c, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 08d92c09658cd624a8c93261537b19bc, type: 2}
+    - mesh: {fileID: -285540674934870042, guid: a46d435d6dca8a1408b02b6f0aaf4c5c, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 08d92c09658cd624a8c93261537b19bc, type: 2}
+    per100: 9
+    likes: {x: 1, y: 0.05, z: 0, w: 0.5}
+    scale: {x: 0.7, y: 1.3}
+    lean: 0.5
+    sink: 0.02
+    solid: 0
+  - name: Fern 1
+    kind: 2
+    levels:
+    - mesh: {fileID: 4996243864062186219, guid: e0ef30bc0975a0d4192611f2f8904a00, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 08d92c09658cd624a8c93261537b19bc, type: 2}
+    - mesh: {fileID: 6522565615468189380, guid: e0ef30bc0975a0d4192611f2f8904a00, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 08d92c09658cd624a8c93261537b19bc, type: 2}
+    per100: 9
+    likes: {x: 1, y: 0.05, z: 0, w: 0.5}
+    scale: {x: 0.7, y: 1.3}
+    lean: 0.5
+    sink: 0.02
+    solid: 0
+  - name: Fern 2
+    kind: 2
+    levels:
+    - mesh: {fileID: 5446983277155471604, guid: af7f424e08c682840ab5ea0da922481e, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 08d92c09658cd624a8c93261537b19bc, type: 2}
+    - mesh: {fileID: -5488407967053819205, guid: af7f424e08c682840ab5ea0da922481e, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 08d92c09658cd624a8c93261537b19bc, type: 2}
+    per100: 9
+    likes: {x: 1, y: 0.05, z: 0, w: 0.5}
+    scale: {x: 0.7, y: 1.3}
+    lean: 0.5
+    sink: 0.02
+    solid: 0
+  - name: Fern 3
+    kind: 2
+    levels:
+    - mesh: {fileID: -1881657240914502171, guid: ef480e5983a29f8489d2911c06d69fbe, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 08d92c09658cd624a8c93261537b19bc, type: 2}
+    - mesh: {fileID: -2354075931823196680, guid: ef480e5983a29f8489d2911c06d69fbe, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 08d92c09658cd624a8c93261537b19bc, type: 2}
+    per100: 9
+    likes: {x: 1, y: 0.05, z: 0, w: 0.5}
+    scale: {x: 0.7, y: 1.3}
+    lean: 0.5
+    sink: 0.02
+    solid: 0
+  - name: Mossy rock 0
+    kind: 3
+    levels:
+    - mesh: {fileID: -8395468251171176370, guid: 3be95c24a2246714fbe7ef42ac6f4bf6, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 3329a5ed57594934eadec6ea29e61548, type: 2}
+    - mesh: {fileID: -5789826100853075164, guid: 3be95c24a2246714fbe7ef42ac6f4bf6, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 3329a5ed57594934eadec6ea29e61548, type: 2}
+    per100: 0.75
+    likes: {x: 0.16, y: 0.12, z: 0, w: 1}
+    scale: {x: 0.4, y: 1.25}
+    lean: 0.8
+    sink: 0.3
+    solid: 0.9
+  - name: Mossy rock 1
+    kind: 3
+    levels:
+    - mesh: {fileID: -6731574860311754114, guid: a981aafcd6b0f464bbb12d51c3537f72, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 3329a5ed57594934eadec6ea29e61548, type: 2}
+    - mesh: {fileID: -7799976343350189681, guid: a981aafcd6b0f464bbb12d51c3537f72, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 3329a5ed57594934eadec6ea29e61548, type: 2}
+    per100: 0.75
+    likes: {x: 0.16, y: 0.12, z: 0, w: 1}
+    scale: {x: 0.4, y: 1.25}
+    lean: 0.8
+    sink: 0.3
+    solid: 0.9
+  - name: Mossy rock 2
+    kind: 3
+    levels:
+    - mesh: {fileID: 3944493177989249657, guid: a545e9a9cf63ccb4a96f2e9d68fae712, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 3329a5ed57594934eadec6ea29e61548, type: 2}
+    - mesh: {fileID: -7947017550572378204, guid: a545e9a9cf63ccb4a96f2e9d68fae712, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 3329a5ed57594934eadec6ea29e61548, type: 2}
+    per100: 0.75
+    likes: {x: 0.16, y: 0.12, z: 0, w: 1}
+    scale: {x: 0.4, y: 1.25}
+    lean: 0.8
+    sink: 0.3
+    solid: 0.9
+  - name: Mossy rock 3
+    kind: 3
+    levels:
+    - mesh: {fileID: -3205527549081682025, guid: d1feb877fea6cf44a8e410f27bd5fe82, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 3329a5ed57594934eadec6ea29e61548, type: 2}
+    - mesh: {fileID: 5919025926611287692, guid: d1feb877fea6cf44a8e410f27bd5fe82, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 3329a5ed57594934eadec6ea29e61548, type: 2}
+    per100: 0.75
+    likes: {x: 0.16, y: 0.12, z: 0, w: 1}
+    scale: {x: 0.4, y: 1.25}
+    lean: 0.8
+    sink: 0.3
+    solid: 0.9
+  - name: Mossy rock 4
+    kind: 3
+    levels:
+    - mesh: {fileID: 3415093124450295282, guid: 2cb77438e9a4bda49a0300d88bb013ab, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 3329a5ed57594934eadec6ea29e61548, type: 2}
+    - mesh: {fileID: -2703871519960041369, guid: 2cb77438e9a4bda49a0300d88bb013ab, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 3329a5ed57594934eadec6ea29e61548, type: 2}
+    per100: 0.75
+    likes: {x: 0.16, y: 0.12, z: 0, w: 1}
+    scale: {x: 0.4, y: 1.25}
+    lean: 0.8
+    sink: 0.3
+    solid: 0.9
+  - name: Mossy rock 5
+    kind: 3
+    levels:
+    - mesh: {fileID: -3993077672470334731, guid: 481aa5d467bf3e84895b17013d6a6d82, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 3329a5ed57594934eadec6ea29e61548, type: 2}
+    - mesh: {fileID: -1022199404390789749, guid: 481aa5d467bf3e84895b17013d6a6d82, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 3329a5ed57594934eadec6ea29e61548, type: 2}
+    per100: 0.75
+    likes: {x: 0.16, y: 0.12, z: 0, w: 1}
+    scale: {x: 0.4, y: 1.25}
+    lean: 0.8
+    sink: 0.3
+    solid: 0.9
+  - name: Boulder
+    kind: 3
+    levels:
+    - mesh: {fileID: 3264571853828235394, guid: b2f414ec61d41e343a319e772e198733, type: 3}
+      materials:
+      - {fileID: 2100000, guid: af7906757ae3ffe4e85376ac70e1bf9b, type: 2}
+    - mesh: {fileID: -7248710382730203809, guid: b2f414ec61d41e343a319e772e198733, type: 3}
+      materials:
+      - {fileID: 2100000, guid: af7906757ae3ffe4e85376ac70e1bf9b, type: 2}
+    per100: 1.1
+    likes: {x: 0.2, y: 0.25, z: 0, w: 1}
+    scale: {x: 0.4, y: 1.5}
+    lean: 0.8
+    sink: 0.2
+    solid: 0.7
+  - name: Stone
+    kind: 2
+    levels:
+    - mesh: {fileID: 6205681470668812349, guid: 744cb30e75f800440bde20703583d677, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 083f42874103572458c9f770c82cd26f, type: 2}
+    - mesh: {fileID: -7726641576690918912, guid: 744cb30e75f800440bde20703583d677, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 083f42874103572458c9f770c82cd26f, type: 2}
+    per100: 22
+    likes: {x: 0.25, y: 0.25, z: 0.8, w: 1}
+    scale: {x: 0.4, y: 1.3}
+    lean: 1
+    sink: 0.05
+    solid: 0
+  - name: Dead branch 0
+    kind: 2
+    levels:
+    - mesh: {fileID: -5348894605206266875, guid: 9c8ad18df11573340b62a8d8256f570f, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 33d20fb0b7900cd418bd9c07ca91c097, type: 2}
+    - mesh: {fileID: -6872950519642110700, guid: 9c8ad18df11573340b62a8d8256f570f, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 33d20fb0b7900cd418bd9c07ca91c097, type: 2}
+    per100: 2.2
+    likes: {x: 1, y: 0.15, z: 0, w: 0.3}
+    scale: {x: 0.7, y: 1.4}
+    lean: 1
+    sink: 0
+    solid: 0
+  - name: Dead branch 1
+    kind: 2
+    levels:
+    - mesh: {fileID: -2967875991014410035, guid: 8f331f106e5d9f6419a8ab06bd6c0392, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 33d20fb0b7900cd418bd9c07ca91c097, type: 2}
+    - mesh: {fileID: -2195051527738795264, guid: 8f331f106e5d9f6419a8ab06bd6c0392, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 33d20fb0b7900cd418bd9c07ca91c097, type: 2}
+    per100: 2.2
+    likes: {x: 1, y: 0.15, z: 0, w: 0.3}
+    scale: {x: 0.7, y: 1.4}
+    lean: 1
+    sink: 0
+    solid: 0
+  - name: Dead branch 2
+    kind: 2
+    levels:
+    - mesh: {fileID: 127387974952534428, guid: a1b3bf218f5404a49bc194173e7a0e07, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 33d20fb0b7900cd418bd9c07ca91c097, type: 2}
+    - mesh: {fileID: 2902546200030992970, guid: a1b3bf218f5404a49bc194173e7a0e07, type: 3}
+      materials:
+      - {fileID: 2100000, guid: 33d20fb0b7900cd418bd9c07ca91c097, type: 2}
+    per100: 2.2
+    likes: {x: 1, y: 0.15, z: 0, w: 0.3}
+    scale: {x: 0.7, y: 1.4}
+    lean: 1
+    sink: 0
+    solid: 0

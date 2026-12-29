@@ -6,6 +6,7 @@ Changes to the game and its documents. Versions: `0.<milestone>.<fix>` before re
 
 ### Stage 1
 - 2026-12-29: Stages 0 to 2 approved. SPEC-20 written. Grey tigress with walk, made by script. Heartbeat rules with tests. Not connected to the game yet.
+- 2026-12-29: Tigress face, stripes and fur. New scene `Gorge.unity`: real heights, own oak and pine, grass, fern, rocks, afternoon light, haze, three quality levels, tigress walking on an animal trail, heartbeat sound that follows her distance.
 
 ### Changed direction
 - 2026-12-29: Owner decided: no multiplayer, own tiger model, bait, supply post and machan as fiction.

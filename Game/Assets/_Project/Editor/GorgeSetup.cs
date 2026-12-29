@@ -1,0 +1,366 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Kaalvan.App;
+using Kaalvan.Data;
+using Kaalvan.Gameplay.Gorge;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace Kaalvan.Editor
+{
+    /// <summary>Imports the stage 1 art, creates its materials, quality levels and the Gorge scene. Safe to run again.</summary>
+    public static class GorgeSetup
+    {
+        private const string Root = "Assets/_Project/";
+        private const string Nature = Root + "Art/Nature/";
+        private const string Cat = Root + "Art/Animals/Tigress/";
+        private const string Haven = "Assets/ThirdParty/PolyHaven/";
+        private const string Materials = Root + "Art/Materials/Gorge/";
+        public const string ScenePath = Root + "Scenes/Gorge.unity";
+        private static readonly Color Haze = new Color(0.70f, 0.75f, 0.77f);
+
+        [MenuItem("KAALVAN/4. Set up the gorge")]
+        public static void Run()
+        {
+            Directory.CreateDirectory(Materials);
+            AssetDatabase.Refresh();
+            ImportPictures();
+            ImportModels();
+            QualityProfile[] levels = CreateLevels();
+            PlantSet plants = CreatePlants();
+            CreateScene(levels, plants);
+            AssetDatabase.SaveAssets();
+            Debug.Log("KAALVAN gorge setup finished.");
+        }
+
+        // ---------------------------------------------------------------- import
+
+        private static void ImportPictures()
+        {
+            foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { Root + "Art/Nature", Root + "Art/Animals", "Assets/ThirdParty/PolyHaven" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+                string name = Path.GetFileNameWithoutExtension(path);
+                bool bumps = name.Contains("_nor_gl") || name.EndsWith("_normal");
+                bool data = name.EndsWith("_fur") || name.Contains("_arm") || name.Contains("_rough");
+                bool leaves = path.StartsWith(Nature) || name.EndsWith("_cut");
+                importer.textureType = bumps ? TextureImporterType.NormalMap : TextureImporterType.Default;
+                importer.sRGBTexture = !bumps && !data;
+                importer.mipmapEnabled = true;
+                importer.ignoreMipmapLimit = false;
+                importer.anisoLevel = leaves ? 1 : 4;
+                importer.mipMapsPreserveCoverage = leaves;
+                importer.alphaTestReferenceValue = 0.4f;
+                importer.alphaIsTransparency = false;
+                importer.wrapMode = leaves ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
+                importer.maxTextureSize = 2048;
+                var phone = importer.GetPlatformTextureSettings("Android");
+                phone.overridden = true;
+                phone.maxTextureSize = 2048;
+                phone.format = path.StartsWith(Cat) || bumps ? TextureImporterFormat.ASTC_5x5 : TextureImporterFormat.ASTC_6x6;
+                importer.SetPlatformTextureSettings(phone);
+                if (EditorUtility.IsDirty(importer)) importer.SaveAndReimport();
+            }
+        }
+
+        private static void ImportModels()
+        {
+            foreach (string guid in AssetDatabase.FindAssets("t:Model", new[] { Root + "Art/Nature", Root + "Art/Animals", "Assets/ThirdParty/PolyHaven" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var importer = (ModelImporter)AssetImporter.GetAtPath(path);
+                bool animal = path.StartsWith(Cat);
+                importer.materialImportMode = ModelImporterMaterialImportMode.None;
+                importer.importCameras = importer.importLights = importer.importBlendShapes = false;
+                importer.importAnimation = animal;
+                importer.animationType = animal ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None;
+                importer.importNormals = ModelImporterNormals.Import;
+                importer.importTangents = ModelImporterTangents.CalculateMikk;
+                importer.isReadable = true; // the coat is rearranged, and rocks give colliders, while the game runs
+                importer.meshCompression = ModelImporterMeshCompression.Off;
+                if (animal)
+                {
+                    importer.optimizeGameObjects = false;
+                    ModelImporterClipAnimation[] clips = importer.defaultClipAnimations;
+                    foreach (ModelImporterClipAnimation clip in clips)
+                    {
+                        clip.name = "Walk";
+                        clip.loopTime = true;
+                    }
+                    importer.clipAnimations = clips;
+                }
+                if (EditorUtility.IsDirty(importer)) importer.SaveAndReimport();
+            }
+        }
+
+        // ---------------------------------------------------------------- quality
+
+        private static QualityProfile[] CreateLevels()
+        {
+            var low = Level("Low", 0.72f, 1, 28f, 1, 1024, false);
+            low.framesPerSecond = 30; low.grassDensity = 0.35f; low.grassDistance = 20f;
+            low.treeNear = 6f; low.treeMiddle = 26f; low.treeFar = 180f;
+            low.furLayers = 0; low.groundBumps = false; low.textureDrop = 1; low.groundDetail = 0.7f;
+
+            var medium = Level("Medium", 0.85f, 2, 45f, 2, 2048, false);
+            medium.framesPerSecond = 30; medium.grassDensity = 0.65f; medium.grassDistance = 32f;
+            medium.treeNear = 14f; medium.treeMiddle = 45f; medium.treeFar = 230f;
+            medium.furLayers = 5; medium.groundBumps = true; medium.textureDrop = 0; medium.groundDetail = 1.2f;
+
+            var high = Level("High", 1f, 4, 70f, 3, 2048, true);
+            high.framesPerSecond = 60; high.grassDensity = 1f; high.grassDistance = 48f;
+            high.treeNear = 24f; high.treeMiddle = 75f; high.treeFar = 270f;
+            high.furLayers = 10; high.groundBumps = true; high.textureDrop = 0; high.groundDetail = 2f;
+
+            var levels = new[] { low, medium, high };
+            foreach (QualityProfile level in levels) EditorUtility.SetDirty(level);
+
+            // Unity packs only the shaders of pipelines it finds here.
+            int current = QualitySettings.GetQualityLevel();
+            for (int i = 0; i < QualitySettings.names.Length; i++)
+            {
+                QualitySettings.SetQualityLevel(i, false);
+                QualitySettings.renderPipeline = levels[i < 2 ? 0 : i == 2 ? 1 : 2].pipeline;
+                QualitySettings.vSyncCount = 0;
+            }
+            QualitySettings.SetQualityLevel(current, false);
+            return levels;
+        }
+
+        private static QualityProfile Level(string name, float scale, int samples, float shadow, int cascades, int shadowSize, bool soft)
+        {
+            string path = Root + $"Settings/URP_{name}.asset";
+            var pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path);
+            if (pipeline == null)
+            {
+                var renderer = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(Root + "Settings/URP_Renderer.asset");
+                pipeline = UniversalRenderPipelineAsset.Create(renderer);
+                AssetDatabase.CreateAsset(pipeline, path);
+            }
+            pipeline.supportsHDR = false;
+            pipeline.renderScale = scale;
+            pipeline.msaaSampleCount = samples;
+            pipeline.shadowDistance = shadow;
+            pipeline.shadowCascadeCount = cascades;
+            pipeline.mainLightShadowmapResolution = shadowSize;
+            pipeline.useSRPBatcher = true;
+            var hidden = new SerializedObject(pipeline);
+            hidden.FindProperty("m_SoftShadowsSupported").boolValue = soft;
+            hidden.FindProperty("m_AdditionalLightsRenderingMode").intValue = 0;
+            hidden.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(pipeline);
+
+            QualityProfile profile = Data<QualityProfile>(name);
+            profile.pipeline = pipeline;
+            return profile;
+        }
+
+        // ---------------------------------------------------------------- plants
+
+        private static PlantSet CreatePlants()
+        {
+            Material oakBark = NatureMaterial("OakBark", Haven + "jolcham_oak_bark_01/jolcham_oak_bark_01_Diffuse.jpg", bumps: Haven + "jolcham_oak_bark_01/jolcham_oak_bark_01_nor_gl.jpg", wind: 0.12f);
+            Material pineBark = NatureMaterial("PineBark", Haven + "pine_bark/pine_bark_Diffuse.jpg", bumps: Haven + "pine_bark/pine_bark_nor_gl.jpg", wind: 0.12f);
+            Material oakLeaves = NatureMaterial("OakLeaves", Nature + "oak_leaves.png", clip: true, wind: 0.07f, through: 0.8f, tint: 1.45f);
+            Material pineNeedles = NatureMaterial("PineNeedles", Nature + "pine_needles.png", clip: true, wind: 0.09f, through: 0.35f, tint: 1.15f, warm: 0.97f);
+            Material oakFar = NatureMaterial("OakFar", Nature + "oak_far.png", clip: true, through: 0.4f, tint: 1.5f);
+            Material pineFar = NatureMaterial("PineFar", Nature + "pine_far.png", clip: true, through: 0.2f, tint: 1.15f, warm: 0.97f);
+            Material grass = NatureMaterial("GrassBlades", Nature + "grass_blades.png", clip: true, wind: 0.07f, through: 0.45f, tint: 1.05f, warm: 0.97f);
+            Material fern = NatureMaterial("Fern", Haven + "fern_02/fern_02_cut.png", clip: true, wind: 0.03f, through: 0.6f, tint: 0.95f);
+
+            var list = new List<PlantSet.Plant>();
+            PlantSet.Plant Add(string name, PlantSet.Kind kind, string path, float per100, Vector4 likes, float small, float large, float lean, float sink, float solid, params Material[][] looks)
+            {
+                Mesh[] meshes = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Mesh>().OrderBy(m => m.name).ToArray();
+                if (meshes.Length == 0) throw new BuildFailedException("No mesh in " + path);
+                var plant = new PlantSet.Plant
+                {
+                    name = name, kind = kind, per100 = per100, likes = likes, scale = new Vector2(small, large), lean = lean, sink = sink, solid = solid,
+                    levels = meshes.Select((m, i) => new PlantSet.Level { mesh = m, materials = looks[Mathf.Min(i, looks.Length - 1)] }).ToArray()
+                };
+                foreach (PlantSet.Level level in plant.levels)
+                    if (level.mesh.subMeshCount != level.materials.Length)
+                        throw new BuildFailedException($"{path}: {level.mesh.name} has {level.mesh.subMeshCount} parts but {level.materials.Length} materials.");
+                Debug.Log($"PLANT {name}: {string.Join(", ", meshes.Select(m => $"{m.name} {m.triangles.Length / 3} tris {m.bounds.size:0.00}"))}");
+                list.Add(plant);
+                return plant;
+            }
+
+            for (int i = 0; i < 3; i++)
+                Add("Oak " + i, PlantSet.Kind.Tree, Nature + $"oak{i}.fbx", 0.95f, new Vector4(1f, 0.10f, 0f, 0.12f), 0.75f, 1.2f, 0.1f, 0.25f, 0.32f,
+                    new[] { oakBark, oakLeaves }, new[] { oakBark, oakLeaves }, new[] { oakFar });
+            for (int i = 0; i < 2; i++)
+                Add("Pine " + i, PlantSet.Kind.Tree, Nature + $"pine{i}.fbx", 0.7f, new Vector4(0.10f, 0.8f, 0f, 0.05f), 0.7f, 1.15f, 0.05f, 0.25f, 0.34f,
+                    new[] { pineBark, pineNeedles }, new[] { pineBark, pineNeedles }, new[] { pineFar });
+            Add("Tall grass", PlantSet.Kind.Grass, Nature + "grass_tall.fbx", 190f, new Vector4(0.07f, 1f, 0f, 0.10f), 0.7f, 1.35f, 0.5f, 0.02f, 0f, new[] { grass });
+            Add("Short grass", PlantSet.Kind.Grass, Nature + "grass_short.fbx", 170f, new Vector4(0.28f, 1f, 0.12f, 0.15f), 0.6f, 1.3f, 0.7f, 0.02f, 0f, new[] { grass });
+            for (int i = 0; i < 4; i++)
+                Add("Fern " + i, PlantSet.Kind.Small, Haven + $"fern_02/fern_02_{i}.fbx", 9f, new Vector4(1f, 0.05f, 0f, 0.5f), 0.7f, 1.3f, 0.5f, 0.02f, 0f, new[] { fern });
+            Material moss = NatureMaterial("MossRock", Haven + "rock_moss_set_01/rock_moss_set_01_diff_1k.jpg", bumps: Haven + "rock_moss_set_01/rock_moss_set_01_nor_gl_1k.jpg", tint: 1.1f);
+            for (int i = 0; i < 6; i++)
+                Add("Mossy rock " + i, PlantSet.Kind.Rock, Haven + $"rock_moss_set_01/rock_moss_set_01_{i}.fbx", 0.75f, new Vector4(0.16f, 0.12f, 0f, 1f), 0.4f, 1.25f, 0.8f, 0.3f, 0.9f, new[] { moss });
+            Material boulder = NatureMaterial("Boulder", Haven + "boulder_01/boulder_01_diff_1k.jpg", bumps: Haven + "boulder_01/boulder_01_nor_gl_1k.jpg", tint: 0.8f, warm: 0.84f);
+            Add("Boulder", PlantSet.Kind.Rock, Haven + "boulder_01/boulder_01_0.fbx", 1.1f, new Vector4(0.2f, 0.25f, 0f, 1f), 0.4f, 1.5f, 0.8f, 0.2f, 0.7f, new[] { boulder });
+            Material stone = NatureMaterial("Stone", Haven + "rock_07/rock_07_diff_1k.jpg", bumps: Haven + "rock_07/rock_07_nor_gl_1k.jpg");
+            Add("Stone", PlantSet.Kind.Small, Haven + "rock_07/rock_07_0.fbx", 22f, new Vector4(0.25f, 0.25f, 0.8f, 1f), 0.4f, 1.3f, 1f, 0.05f, 0f, new[] { stone });
+            Material wood = NatureMaterial("DeadWood", Haven + "dry_branches_medium_01/dry_branches_medium_01_diff_1k.jpg", bumps: Haven + "dry_branches_medium_01/dry_branches_medium_01_nor_gl_1k.jpg");
+            for (int i = 0; i < 3; i++)
+                Add("Dead branch " + i, PlantSet.Kind.Small, Haven + $"dry_branches_medium_01/dry_branches_medium_01_{i}.fbx", 2.2f, new Vector4(1f, 0.15f, 0f, 0.3f), 0.7f, 1.4f, 1f, 0f, 0f, new[] { wood });
+
+            PlantSet set = Data<PlantSet>("GorgePlants");
+            set.plants = list.ToArray();
+            EditorUtility.SetDirty(set);
+            return set;
+        }
+
+        private static Material NatureMaterial(string name, string picture, string bumps = null, bool clip = false, float wind = 0f, float through = 0f, float tint = 1f, float warm = 1f)
+        {
+            Material m = Material(name, "Kaalvan/Nature");
+            m.SetTexture("_BaseMap", Picture(picture));
+            m.SetColor("_Tint", new Color(tint * warm, tint, tint / warm));
+            m.SetFloat("_Wind", wind);
+            m.SetFloat("_Through", through);
+            m.SetFloat("_Wrap", clip ? 0.45f : 0.15f);
+            m.SetFloat("_Cull", clip ? 0f : 2f);
+            Switch(m, "_CLIP", "_Clip", clip);
+            Switch(m, "_BUMPS", "_Bumps", bumps != null);
+            if (bumps != null) m.SetTexture("_NormalMap", Picture(bumps));
+            m.enableInstancing = true;
+            return m;
+        }
+
+        // ---------------------------------------------------------------- scene
+
+        private static void CreateScene(QualityProfile[] levels, PlantSet plants)
+        {
+            Material ground = Material("GorgeGround", "Kaalvan/Ground");
+            void Lay(string slot, string set, bool bumps)
+            {
+                ground.SetTexture("_" + slot, Picture(Haven + $"{set}/{set}_Diffuse.jpg"));
+                if (bumps) ground.SetTexture("_" + slot + "Bumps", Picture(Haven + $"{set}/{set}_nor_gl.jpg"));
+            }
+            Lay("Litter", "forest_leaves_03", true);
+            Lay("Grass", "withered_grass", false);
+            Lay("Soil", "brown_mud_leaves_01", true);
+            Lay("Rock", "mossy_rock", true);
+
+            Material skin = CatMaterial("TigressSkin", false, false), face = CatMaterial("TigressFace", false, true), fur = CatMaterial("TigressFur", true, false);
+            Material sky = Material("GorgeSky", "Kaalvan/Sky");
+            sky.SetTexture("_Noise", Picture(Haven + "mossy_rock/mossy_rock_Diffuse.jpg"));
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Exponential;
+            RenderSettings.fogDensity = 0.0011f;
+            RenderSettings.fogColor = Haze;
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.52f, 0.60f, 0.70f);
+            RenderSettings.ambientEquatorColor = new Color(0.43f, 0.44f, 0.40f);
+            RenderSettings.ambientGroundColor = new Color(0.17f, 0.14f, 0.10f);
+            RenderSettings.skybox = sky;
+
+            var sun = new GameObject("Sun").AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.color = new Color(1f, 0.92f, 0.78f);
+            sun.intensity = 2.1f;
+            sun.shadows = LightShadows.Soft;
+            sun.shadowStrength = 1f;
+            sun.shadowNormalBias = 0.6f;
+            // About half past two on an April afternoon: high in the south-west. The gorge side faces east.
+            sun.transform.rotation = Quaternion.Euler(51f, 62f, 0f);
+            RenderSettings.sun = sun;
+
+            var cameraObject = new GameObject("Main Camera") { tag = "MainCamera" };
+            var camera = cameraObject.AddComponent<Camera>();
+            camera.clearFlags = CameraClearFlags.Skybox;
+            camera.fieldOfView = 58f;
+            camera.nearClipPlane = 0.1f;
+            camera.farClipPlane = 2600f;
+            cameraObject.AddComponent<AudioListener>();
+
+            var bootstrap = new GameObject("GorgeBootstrap").AddComponent<GorgeBootstrap>();
+            var s = new SerializedObject(bootstrap);
+            void Set(string field, Object value)
+            {
+                if (value == null) throw new BuildFailedException("Missing: " + field);
+                s.FindProperty(field).objectReferenceValue = value;
+            }
+            Set("landData", AssetDatabase.LoadAssetAtPath<TextAsset>(Root + "Data/Land.bytes"));
+            Set("ground", ground);
+            Set("plants", plants);
+            Set("movement", Data<PlayerMovementConfig>("PlayerMovement"));
+            Set("placeholderColours", Data<ForestPalette>("ForestPalette"));
+            Set("fearConfig", Data<FearConfig>("Fear"));
+            Set("tigressModel", AssetDatabase.LoadAssetAtPath<GameObject>(Cat + "Tigress.fbx"));
+            Set("tigressWalk", AssetDatabase.LoadAllAssetsAtPath(Cat + "Tigress.fbx").OfType<AnimationClip>().First(c => !c.name.StartsWith("__")));
+            Set("skin", skin);
+            Set("face", face);
+            Set("fur", fur);
+            Set("view", camera);
+            SerializedProperty list = s.FindProperty("levels");
+            list.arraySize = levels.Length;
+            for (int i = 0; i < levels.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = levels[i];
+            s.ApplyModifiedPropertiesWithoutUndo();
+            EditorSceneManager.SaveScene(scene, ScenePath);
+        }
+
+        private static Material CatMaterial(string name, bool hair, bool twoSided)
+        {
+            Material m = Material(name, "Kaalvan/Fur");
+            m.SetTexture("_BaseMap", Picture(Cat + "tigress_albedo.png"));
+            m.SetTexture("_NormalMap", Picture(Cat + "tigress_normal.png"));
+            m.SetTexture("_FurMap", Picture(Cat + "tigress_fur.png"));
+            m.SetFloat("_Cull", twoSided ? 0f : 2f);
+            Switch(m, "_HAIR", "_Hair", hair);
+            return m;
+        }
+
+        // ---------------------------------------------------------------- helpers
+
+        private static void Switch(Material m, string keyword, string property, bool on)
+        {
+            m.SetFloat(property, on ? 1f : 0f);
+            if (on) m.EnableKeyword(keyword); else m.DisableKeyword(keyword);
+        }
+
+        private static Texture2D Picture(string path)
+        {
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (picture == null) throw new BuildFailedException("Missing picture: " + path);
+            return picture;
+        }
+
+        private static Material Material(string name, string shaderName)
+        {
+            Shader shader = Shader.Find(shaderName);
+            if (shader == null) throw new BuildFailedException(shaderName + " was not found.");
+            if (ShaderUtil.ShaderHasError(shader)) throw new BuildFailedException(shaderName + " has errors.");
+            string path = Materials + name + ".mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(shader);
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.shader = shader;
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        private static T Data<T>(string name) where T : ScriptableObject
+        {
+            string path = Root + "ScriptableObjects/" + name + ".asset";
+            var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (asset != null) return asset;
+            asset = ScriptableObject.CreateInstance<T>();
+            AssetDatabase.CreateAsset(asset, path);
+            return asset;
+        }
+    }
+}

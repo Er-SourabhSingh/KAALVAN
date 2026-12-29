@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: GorgeGround
+  m_Shader: {fileID: 4800000, guid: 56809f43c10aaf14c898b769c0bf7a06, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _Grass:
+        m_Texture: {fileID: 2800000, guid: e9e7287fa6dc78946bc773b1aca1fb4c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Litter:
+        m_Texture: {fileID: 2800000, guid: 607db20ddf9946d4cbe322992f0997b3, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _LitterBumps:
+        m_Texture: {fileID: 2800000, guid: 3a44922c78622fe4080126a88e1d0feb, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Rock:
+        m_Texture: {fileID: 2800000, guid: 2044c51558c207644b552a97e473577c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _RockBumps:
+        m_Texture: {fileID: 2800000, guid: 7c0ef04f40bea734688da2fd66dc74ba, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Soil:
+        m_Texture: {fileID: 2800000, guid: 2f738e859ab6b184680f14ee15b8bc6e, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SoilBumps:
+        m_Texture: {fileID: 2800000, guid: 50119c2bf5d34734290bbaafd833d719, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats: []
+    m_Colors:
+    - _Canopy: {r: 0.08499997, g: 0.11499997, b: 0.054999977, a: 1}
+    - _Size: {r: 2.2, g: 2, b: 2, a: 3}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

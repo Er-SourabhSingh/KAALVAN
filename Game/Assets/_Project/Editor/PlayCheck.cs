@@ -99,7 +99,7 @@ namespace Kaalvan.Editor
             Camera.main.GetComponent<FollowCamera>().Follow(player, yaw);
         }
 
-        private static void Capture(string name)
+        internal static void Capture(string name, string folder = Folder)
         {
             Camera camera = Camera.main;
             var target = new RenderTexture(1560, 720, 24);
@@ -117,7 +117,7 @@ namespace Kaalvan.Editor
             var picture = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
             picture.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
             RenderTexture.active = null;
-            File.WriteAllBytes($"{Folder}/{name}.png", picture.EncodeToPNG());
+            File.WriteAllBytes($"{folder}/{name}.png", picture.EncodeToPNG());
         }
 
         private static void Finish(int code, string message)

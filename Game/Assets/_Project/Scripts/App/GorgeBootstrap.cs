@@ -1,0 +1,123 @@
+using Kaalvan.Data;
+using Kaalvan.Gameplay.Fear;
+using Kaalvan.Gameplay.Gorge;
+using Kaalvan.Gameplay.Player;
+using Kaalvan.UI;
+using UnityEngine;
+
+namespace Kaalvan.App
+{
+    /// <summary>Builds the stage 1 proof (SPEC-20): the real gorge, its plants, the tigress and the player.</summary>
+    public sealed class GorgeBootstrap : MonoBehaviour
+    {
+        private const float PlantReach = 260f;
+
+        [SerializeField] private TextAsset landData;
+        [SerializeField] private Material ground;
+        [SerializeField] private PlantSet plants;
+        [SerializeField] private QualityProfile[] levels; // Low, Medium, High
+        [SerializeField] private PlayerMovementConfig movement;
+        [SerializeField] private ForestPalette placeholderColours;
+        [SerializeField] private FearConfig fearConfig;
+        [SerializeField] private GameObject tigressModel;
+        [SerializeField] private AnimationClip tigressWalk;
+        [SerializeField] private Material skin, face, fur;
+        [SerializeField] private Camera view;
+
+        private FearModel _fear;
+        private HeartSound _heart;
+        private PlantField _field;
+        private FurCoat _coat;
+        private GorgeHud _hud;
+        private PlayerMotor _player;
+        private int _level;
+
+        public Land Land { get; private set; }
+        public Transform Tigress { get; private set; }
+        public Transform Player => _player.transform;
+        public int PlantsDrawn => _field.DrawnLastFrame;
+
+        private void Start()
+        {
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            Land = new Land(landData.bytes);
+            Transform world = new GameObject("World").transform;
+            GroundBuilder.Build(Land, ground, world);
+            _field = new GameObject("Plants").AddComponent<PlantField>();
+            _field.Initialise(Land, plants, levels[0], view, PlantReach, 1907);
+            AddTigress();
+            Physics.SyncTransforms();
+            AddPlayer();
+            _fear = new FearModel(fearConfig);
+            _heart = gameObject.AddComponent<HeartSound>();
+            SetLevel(FirstLevel());
+        }
+
+        /// <summary>A phone with little memory starts on Low. The player can change it.</summary>
+        private int FirstLevel()
+        {
+            int memory = SystemInfo.systemMemorySize;
+            return memory < 5500 ? 0 : memory < 9500 ? 1 : 2;
+        }
+
+        public void SetLevel(int level)
+        {
+            _level = Mathf.Clamp(level, 0, levels.Length - 1);
+            QualityProfile q = levels[_level];
+            QualitySettings.renderPipeline = q.pipeline;
+            QualitySettings.globalTextureMipmapLimit = q.textureDrop;
+            QualitySettings.lodBias = q.groundDetail;
+            QualitySettings.anisotropicFiltering = _level == 2 ? AnisotropicFiltering.Enable : AnisotropicFiltering.Disable;
+            Application.targetFrameRate = q.framesPerSecond;
+            if (q.groundBumps) Shader.EnableKeyword("KAALVAN_GROUND_BUMPS");
+            else Shader.DisableKeyword("KAALVAN_GROUND_BUMPS");
+            _field.SetQuality(q);
+            _coat.SetLayers(q.furLayers);
+            _hud.ShowQuality(q.name);
+        }
+
+        private void AddTigress()
+        {
+            GameObject animal = Instantiate(tigressModel);
+            animal.name = "Tigress";
+            Tigress = animal.transform;
+            var body = animal.GetComponentInChildren<SkinnedMeshRenderer>();
+            _coat = animal.AddComponent<FurCoat>();
+            _coat.Initialise(body, skin, face, fur);
+            var play = animal.AddComponent<ClipPlayer>();
+            play.Play(tigressWalk);
+            animal.AddComponent<TrailWalker>().Initialise(Land, Land.Trail, 0.85f, Land.Trail.Count * 0.5f + 16f);
+        }
+
+        private void AddPlayer()
+        {
+            Vector3 start = Land.Trail[Land.Trail.Count / 2];
+            Vector3 ahead = Land.Trail[Land.Trail.Count / 2 + 6];
+            var player = new GameObject("Player");
+            player.transform.position = Land.Point(start.x, start.z) + Vector3.up * 0.2f;
+            player.AddComponent<CharacterController>();
+            _player = player.AddComponent<PlayerMotor>();
+            _player.Initialise(movement);
+            _player.FallLimit = -200f;
+            player.AddComponent<PlayerVisual>().Initialise(_player, placeholderColours);
+            var follow = view.gameObject.AddComponent<FollowCamera>();
+            follow.Follow(player.transform, Quaternion.LookRotation(ahead - start).eulerAngles.y);
+            var input = player.AddComponent<PlayerInputReader>();
+            player.AddComponent<PlayerController>().Initialise(input, _player, follow);
+
+            _hud = new GameObject("UI").AddComponent<GorgeHud>();
+            _hud.Initialise(input);
+            _hud.QualityAsked += () => SetLevel((_level + 1) % levels.Length);
+            _hud.MoreNumbers = () => $"heart {_fear.BeatsPerMinute:0}  plants {PlantsDrawn}";
+        }
+
+        private void Update()
+        {
+            if (_fear == null) return;
+            float distance = Vector3.Distance(Tigress.position, _player.Position);
+            float pressure = Mathf.InverseLerp(45f, 6f, distance);
+            int beats = _fear.Tick(Time.deltaTime, pressure, _player.CurrentSpeed < 0.2f);
+            if (beats > 0) _heart.Beat(_fear.HeartVolume);
+        }
+    }
+}

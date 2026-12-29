@@ -103,5 +103,18 @@ The search on 29 December 2026 found **no free tiger that is realistic, rigged, 
 |---|---|---|---|---|---|---|---|
 | AST-001 | Ground heights, 5 × 5 km | Mapzen / AWS Terrain Tiles and its data providers | [Registry](https://registry.opendata.aws/terrain-tiles/) | Open data, attribution; **read the full source list before release** | 2026-12-29 | To be copied from the source list | `Maps/` |
 | AST-002 | Village positions | OpenStreetMap contributors | [Copyright](https://www.openstreetmap.org/copyright) | ODbL, attribution | 2026-12-29 | © OpenStreetMap contributors | `Maps/` |
+| AST-003 | forest_leaves_03 | Rob Tuytel, Dimitrios Savva | [Poly Haven](https://polyhaven.com/a/forest_leaves_03) | [CC0](https://polyhaven.com/license) | 2026-12-29 | Not required; we thank Poly Haven and the author | Gorge ground, leaf litter |
+| AST-004 | withered_grass | Charlotte Baglioni | [Poly Haven](https://polyhaven.com/a/withered_grass) | [CC0](https://polyhaven.com/license) | 2026-12-29 | Not required; we thank Poly Haven and the author | Gorge ground, dry grass |
+| AST-005 | mossy_rock | Rob Tuytel | [Poly Haven](https://polyhaven.com/a/mossy_rock) | [CC0](https://polyhaven.com/license) | 2026-12-29 | Not required; we thank Poly Haven and the author | Gorge ground, rock; clouds in the sky |
+| AST-006 | brown_mud_leaves_01 | Rob Tuytel | [Poly Haven](https://polyhaven.com/a/brown_mud_leaves_01) | [CC0](https://polyhaven.com/license) | 2026-12-29 | Not required; we thank Poly Haven and the author | Gorge ground, soil |
+| AST-007 | jolcham_oak_bark_01 | Charlotte Baglioni | [Poly Haven](https://polyhaven.com/a/jolcham_oak_bark_01) | [CC0](https://polyhaven.com/license) | 2026-12-29 | Not required; we thank Poly Haven and the author | Oak bark |
+| AST-008 | pine_bark | Dimitrios Savva | [Poly Haven](https://polyhaven.com/a/pine_bark) | [CC0](https://polyhaven.com/license) | 2026-12-29 | Not required; we thank Poly Haven and the author | Pine bark |
+| AST-009 | fern_02 | Rob Tuytel, Rico Cilliers | [Poly Haven](https://polyhaven.com/a/fern_02) | [CC0](https://polyhaven.com/license) | 2026-12-29 | Not required; we thank Poly Haven and the author | Ferns. A look-alike, not a confirmed Himalayan species |
+| AST-010 | boulder_01 | Rico Cilliers | [Poly Haven](https://polyhaven.com/a/boulder_01) | [CC0](https://polyhaven.com/license) | 2026-12-29 | Not required; we thank Poly Haven and the author | Boulders |
+| AST-011 | rock_moss_set_01 | Kless Gyzen | [Poly Haven](https://polyhaven.com/a/rock_moss_set_01) | [CC0](https://polyhaven.com/license) | 2026-12-29 | Not required; we thank Poly Haven and the author | Mossy rocks |
+| AST-012 | rock_07 | Jenelle van Heerden | [Poly Haven](https://polyhaven.com/a/rock_07) | [CC0](https://polyhaven.com/license) | 2026-12-29 | Not required; we thank Poly Haven and the author | Stones |
+| AST-013 | dry_branches_medium_01 | Rico Cilliers | [Poly Haven](https://polyhaven.com/a/dry_branches_medium_01) | [CC0](https://polyhaven.com/license) | 2026-12-29 | Not required; we thank Poly Haven and the author | Dead branches |
+
+Made by us with scripts, no licence needed: tigress, banj oak, chir pine, grass, heartbeat sound.
 
 The in-game Credits screen is made from this table.

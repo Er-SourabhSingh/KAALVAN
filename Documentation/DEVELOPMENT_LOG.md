@@ -2,6 +2,21 @@
 
 One entry per working session, newest first: what was done, what was learned, what is next, hours spent.
 
+## 2026-12-29: The gorge can be walked
+
+**Done**
+- Owner approved the grey walk. Face, stripes and fur painted by script; video `Game/Previews/tigress_coat_01.mp4`.
+- Scene `Gorge.unity` with its own setup (`GorgeSetup`) and picture check (`GorgeCheck`). 34 of 34 tests pass.
+- An animal trail follows one height across the slope, because the real side is about 30 degrees steep.
+
+**Known gaps**
+- The person is still the prototype placeholder. The tigress turns at the trail ends without an animation, and her feet do not adapt to bumps.
+- No water, birds, steps or forest sound yet. Trees change shape suddenly between detail levels.
+- Far hills have no single trees. Speed on a phone is unknown.
+
+**Next**
+- Owner judges face, fur and the gorge. Then the phone test, Corbett (T-2104) and barking deer (T-2105).
+
 ## 2026-12-29: Stage 1 begins
 
 **Done**

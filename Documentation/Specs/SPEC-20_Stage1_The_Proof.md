@@ -25,6 +25,7 @@ One corner of the gorge (square G3) at final quality, with one person, one barki
 | R-20.08 | Steps, forest sound, breath | Must | Every file has a licence row or is made by us |
 | R-20.09 | 30 FPS on a 4 GB phone | Must | Standard 5-minute walk; Blocked until a phone is borrowed |
 | R-20.10 | Grey tigress: skeleton, body shape and walk | Must | Correct cat footfall order; feet slide less than 3 cm; body under 12,000 triangles; owner judges the video |
+| R-20.11 | Tigress face, stripes and fur | Must | Low draws painted skin only; Medium and High add 5 and 10 layers of hair; owner judges video and pictures |
 
 ## 4. Tigress starting values
 
@@ -45,3 +46,4 @@ Tigress grey walk → ground mesh → heartbeat rules and tests → plants → C
 | Date | Change | Approved |
 |---|---|---|
 | 2026-12-29 | First version | Stage approval |
+| 2026-12-29 | R-20.11 added after the owner approved the grey walk and asked for face, stripes and fur | Owner's request |

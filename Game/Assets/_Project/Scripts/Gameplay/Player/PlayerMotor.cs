@@ -8,8 +8,6 @@ namespace Kaalvan.Gameplay.Player
     [RequireComponent(typeof(CharacterController))]
     public sealed class PlayerMotor : MonoBehaviour, IThreat
     {
-        private const float FallLimit = -30f;
-
         private PlayerMovementConfig _config;
         private CharacterController _controller;
         private PlayerIntent _intent;
@@ -24,6 +22,10 @@ namespace Kaalvan.Gameplay.Player
         public Vector3 Position => transform.position;
         public Vector3 ChestPosition => transform.position + Vector3.up * 1.2f;
         public Transform Root => transform;
+
+        /// <summary>Below this height the player is put back on the last safe ground.</summary>
+        public float FallLimit { get; set; } = -30f;
+
         public float CurrentSpeed { get; private set; }
         public bool Grounded => _controller.isGrounded;
 

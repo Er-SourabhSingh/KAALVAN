@@ -22,7 +22,7 @@ Status: `Todo`, `Blocked`, `In Progress`, `In Review`, `Done`. The 1974 list is 
 | T-2011 | Find a Kumaoni reader and a history reader | Owner | Todo |
 | T-2012 | Ask a museum or collector about the .500 rifle | Owner, text by assistant | Todo |
 | T-2013 | Search archives for photographs of 1900–1915 with usable rights | Assistant | Todo |
-| T-2014 | Tiger in Blender: skeleton and grey walk | Assistant, owner judges | In Review |
+| T-2014 | Tiger in Blender: skeleton and walk (approved 2026-12-29); face, stripes and fur wait for the owner | Assistant, owner judges | In Review |
 | T-2015 | Check single sound files and licences for priority 1 | Assistant | Todo |
 | T-2016 | Write spec for stage 1 (SPEC-20) | Assistant | Done |
 | T-2017 | Reuse review of prototype code; retest BUG-0002 and BUG-0004 | Assistant | Todo |
@@ -31,15 +31,15 @@ Status: `Todo`, `Blocked`, `In Progress`, `In Review`, `Done`. The 1974 list is 
 
 | ID | Task | Needs | Hours |
 |---|---|---|---|
-| T-2101 | Real heights for G3, made into a mesh | T-2016 | 12 |
-| T-2102 | Ground, rock, fern and oak in final quality | T-2101 | 40 |
-| T-2103 | Light and fog for afternoon | T-2102 | 10 |
+| T-2101 | Real heights for G3, made into a mesh (built, automatic tests pass) | T-2016 | 12 |
+| T-2102 | Ground, rock, fern and oak in final quality (first version in `Gorge.unity`, owner to judge) | T-2101 | 40 |
+| T-2103 | Light and fog for afternoon (first version, owner to judge) | T-2102 | 10 |
 | T-2104 | Corbett body, clothes, walk, run, crouch | T-2016 | 30 |
 | T-2105 | Barking deer: model, animation, senses | T-2016 | 25 |
-| T-2106 | Steps, ambience, breath, heartbeat (heartbeat rules written; sounds not started) | T-2015 | 15 |
+| T-2106 | Steps, ambience, breath, heartbeat (heartbeat rules and sound in the scene; other sounds not started) | T-2015 | 15 |
 | T-2107 | Phone measurement and gate G1 | T-2010, all above | 18 |
 
-T-2107 is `Blocked` until low and medium phones exist; the others are `Todo`. Later stages get tasks when their spec is written.
+T-2101 is `Done`. T-2102, T-2103 are `In Review`. T-2106 is `In Progress`. T-2107 is `Blocked` until low and medium phones exist; the others are `Todo`. Later stages get tasks when their spec is written.
 
 ## Idea backlog
 
