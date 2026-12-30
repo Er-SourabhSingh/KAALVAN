@@ -22,7 +22,7 @@ namespace Kaalvan.Gameplay.Player
         private float _noiseTimer;
 
         public Vector3 Position => transform.position;
-        public Vector3 ChestPosition => transform.position + Vector3.up * 1.2f;
+        public Vector3 ChestPosition => transform.position + Vector3.up * (Crouching ? 0.8f : 1.2f);
         public Transform Root => transform;
 
         /// <summary>Below this height the player is put back on the last safe ground.</summary>

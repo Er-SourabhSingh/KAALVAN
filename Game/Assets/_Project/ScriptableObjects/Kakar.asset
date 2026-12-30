@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffdb9a0f2e0e33441961f6f6ea357031, type: 3}
+  m_Name: Kakar
+  m_EditorClassIdentifier: Kaalvan.Data::Kaalvan.Data.KakarConfig
+  walkSpeed: 0.7
+  runSpeed: 7
+  fleeDistance: 55
+  homeRadius: 9
+  sightRange: 48
+  sightAngle: 290
+  hearingFactor: 3.2
+  scentRange: 65
+  personalDistance: 7
+  alertLevel: 0.3
+  barkLevel: 0.62
+  calmRate: 0.035
+  stillFactor: 0.03
+  slowFactor: 0.22
+  walkFactor: 0.45
+  fastFactor: 1.5
+  lowFactor: 0.45
+  scentRate: 0.3
+  heardOnce: 0.09
+  tigressFear: 2

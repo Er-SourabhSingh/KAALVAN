@@ -2,6 +2,29 @@
 
 One entry per working session, newest first: what was done, what was learned, what is next, hours spent.
 
+## 2026-12-30: Barking deer
+
+**Done**
+- Owner approved Corbett. The deer (T-2105) is an adult male, 7,598 triangles on Medium and High and 2,582 on Low. The plan for other animals is 3,000 to 6,000; phone measurement decides.
+- `KakarSenses` holds the rules for sight, sound, scent and fear. `KakarBrain` decides, `KakarMoves` animates and sets four feet on the slope, `KakarVoice` makes the bark by calculation.
+- The wind is fixed for now: up the hill, towards the west and a little north.
+- The chital of the prototype stays only in the prototype scene.
+
+**Learned**
+- Blender's automatic bone weights failed without stopping the script. Our own weights by distance work. Always read the "unweighted" number in the report.
+- Do not run Blender while the Android build runs: memory was full and small commands took minutes.
+- Fear fades during a run, so the deer did not bark afterwards. Found in the numbers of `GorgeCheck`, corrected.
+
+**Known gaps**
+- The skin folds at the hip in the fastest part of the run and a little in the walk. No fur shells. Lying down, eating leaves from bushes and pairs are missing.
+- Grass and fern do not hide Corbett from the deer; trunks, rocks and ground do.
+- Nothing in the scene shows the wind to the player yet.
+- The shape, the sense ranges and the sound come from general knowledge, not from measurements or a recording.
+- Not seen on a phone.
+
+**Next**
+- Owner judges the deer. After the OK: one next part, chosen by the owner.
+
 ## 2026-12-30: Corbett
 
 **Done**

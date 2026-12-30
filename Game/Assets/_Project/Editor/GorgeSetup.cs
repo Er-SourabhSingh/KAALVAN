@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using Kaalvan.App;
 using Kaalvan.Data;
+using Kaalvan.Gameplay.Animals;
 using Kaalvan.Gameplay.Gorge;
 using Kaalvan.Gameplay.Player;
 using UnityEditor;
@@ -20,6 +21,8 @@ namespace Kaalvan.Editor
         private const string Root = "Assets/_Project/";
         private const string Nature = Root + "Art/Nature/";
         private const string Cat = Root + "Art/Animals/Tigress/";
+        private const string Animals = Root + "Art/Animals/";
+        private const string Deer = Animals + "Kakar/";
         private const string People = Root + "Art/People/";
         private const string Corbett = People + "Corbett/";
         private const string Haven = "Assets/ThirdParty/PolyHaven/";
@@ -66,7 +69,7 @@ namespace Kaalvan.Editor
                 var phone = importer.GetPlatformTextureSettings("Android");
                 phone.overridden = true;
                 phone.maxTextureSize = 2048;
-                phone.format = path.StartsWith(Cat) || path.StartsWith(People) || bumps ? TextureImporterFormat.ASTC_5x5 : TextureImporterFormat.ASTC_6x6;
+                phone.format = path.StartsWith(Animals) || path.StartsWith(People) || bumps ? TextureImporterFormat.ASTC_5x5 : TextureImporterFormat.ASTC_6x6;
                 importer.SetPlatformTextureSettings(phone);
                 if (EditorUtility.IsDirty(importer)) importer.SaveAndReimport();
             }
@@ -78,7 +81,7 @@ namespace Kaalvan.Editor
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 var importer = (ModelImporter)AssetImporter.GetAtPath(path);
-                bool person = path.StartsWith(People), animal = path.StartsWith(Cat) || person;
+                bool cat = path.StartsWith(Cat), animal = path.StartsWith(Animals) || path.StartsWith(People);
                 importer.materialImportMode = ModelImporterMaterialImportMode.None;
                 importer.importCameras = importer.importLights = importer.importBlendShapes = false;
                 importer.importAnimation = animal;
@@ -93,7 +96,7 @@ namespace Kaalvan.Editor
                     ModelImporterClipAnimation[] clips = importer.defaultClipAnimations;
                     foreach (ModelImporterClipAnimation clip in clips)
                     {
-                        clip.name = person ? clip.takeName.Substring(clip.takeName.LastIndexOf('|') + 1) : "Walk";
+                        clip.name = cat ? "Walk" : clip.takeName.Substring(clip.takeName.LastIndexOf('|') + 1);
                         clip.loopTime = true;
                     }
                     importer.clipAnimations = clips;
@@ -301,11 +304,23 @@ namespace Kaalvan.Editor
             Set("corbettModel", AssetDatabase.LoadAssetAtPath<GameObject>(Corbett + "Corbett.fbx"));
             Set("corbett", PersonMaterial("Corbett", false));
             Set("corbettHair", PersonMaterial("CorbettHair", true));
-            AnimationClip[] moves = AssetDatabase.LoadAllAssetsAtPath(Corbett + "Corbett.fbx").OfType<AnimationClip>().ToArray();
-            SerializedProperty clips = s.FindProperty("corbettMoves");
-            clips.arraySize = GaitBlend.Names.Length;
-            for (int i = 0; i < GaitBlend.Names.Length; i++)
-                clips.GetArrayElementAtIndex(i).objectReferenceValue = moves.FirstOrDefault(c => c.name == GaitBlend.Names[i]) ?? throw new BuildFailedException("Missing movement: " + GaitBlend.Names[i]);
+            void SetMoves(string field, string model, string[] names)
+            {
+                AnimationClip[] moves = AssetDatabase.LoadAllAssetsAtPath(model).OfType<AnimationClip>().ToArray();
+                SerializedProperty clips = s.FindProperty(field);
+                clips.arraySize = names.Length;
+                for (int i = 0; i < names.Length; i++)
+                    clips.GetArrayElementAtIndex(i).objectReferenceValue = moves.FirstOrDefault(c => c.name == names[i]) ?? throw new BuildFailedException("Missing movement: " + names[i]);
+            }
+            SetMoves("corbettMoves", Corbett + "Corbett.fbx", GaitBlend.Names);
+            Set("kakarConfig", Data<KakarConfig>("Kakar"));
+            Set("kakarModel", AssetDatabase.LoadAssetAtPath<GameObject>(Deer + "Kakar.fbx"));
+            SetMoves("kakarMoves", Deer + "Kakar.fbx", KakarMoves.Names);
+            Material kakar = Material("Kakar", "Kaalvan/Person");
+            kakar.SetTexture("_BaseMap", Picture(Deer + "kakar_albedo.png"));
+            kakar.SetFloat("_Bright", 1.15f);
+            kakar.SetFloat("_Cull", 2f);
+            Set("kakar", kakar);
             Set("fearConfig", Data<FearConfig>("Fear"));
             Set("tigressModel", AssetDatabase.LoadAssetAtPath<GameObject>(Cat + "Tigress.fbx"));
             Set("tigressWalk", AssetDatabase.LoadAllAssetsAtPath(Cat + "Tigress.fbx").OfType<AnimationClip>().First(c => !c.name.StartsWith("__")));

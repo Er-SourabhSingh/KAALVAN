@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using Kaalvan.Data;
+using Kaalvan.Gameplay.Animals;
 using Kaalvan.Gameplay.Fear;
 using Kaalvan.Gameplay.Gorge;
 using Kaalvan.Gameplay.Player;
@@ -14,6 +15,9 @@ namespace Kaalvan.App
     {
         private const float PlantReach = 260f;
 
+        // On a warm afternoon the air moves up the hill, here to the west and a little north.
+        private static readonly Vector2 Wind = new Vector2(-0.9f, 0.35f);
+
         [SerializeField] private TextAsset landData;
         [SerializeField] private Material ground;
         [SerializeField] private PlantSet plants;
@@ -26,6 +30,10 @@ namespace Kaalvan.App
         [SerializeField] private GameObject tigressModel;
         [SerializeField] private AnimationClip tigressWalk;
         [SerializeField] private Material skin, face, fur;
+        [SerializeField] private KakarConfig kakarConfig;
+        [SerializeField] private GameObject kakarModel;
+        [SerializeField] private AnimationClip[] kakarMoves; // in the order of KakarMoves
+        [SerializeField] private Material kakar;
         [SerializeField] private Camera view;
 
         private FearModel _fear;
@@ -34,11 +42,12 @@ namespace Kaalvan.App
         private FurCoat _coat;
         private GorgeHud _hud;
         private PlayerMotor _player;
-        private SkinnedMeshRenderer _bodyFull, _bodyLow;
+        private SkinnedMeshRenderer _bodyFull, _bodyLow, _kakarFull, _kakarLow;
         private int _level;
 
         public Land Land { get; private set; }
         public Transform Tigress { get; private set; }
+        public KakarBrain Kakar { get; private set; }
         public Transform Player => _player.transform;
         public bool Ready { get; private set; }
         public int PlantsDrawn => _field.DrawnLastFrame;
@@ -57,6 +66,7 @@ namespace Kaalvan.App
             AddTigress();
             Physics.SyncTransforms();
             AddPlayer();
+            AddKakar();
             _fear = new FearModel(fearConfig);
             _heart = gameObject.AddComponent<HeartSound>();
             SetLevel(FirstLevel());
@@ -100,6 +110,8 @@ namespace Kaalvan.App
             _coat.SetLayers(q.furLayers);
             _bodyFull.enabled = _level > 0;
             _bodyLow.enabled = _level == 0;
+            _kakarFull.enabled = _level > 0;
+            _kakarLow.enabled = _level == 0;
             _hud.ShowQuality(q.name);
         }
 
@@ -114,6 +126,41 @@ namespace Kaalvan.App
             var play = animal.AddComponent<ClipPlayer>();
             play.Play(tigressWalk);
             animal.AddComponent<TrailWalker>().Initialise(Land, Land.Trail, 0.85f, Land.Trail.Count * 0.5f + 16f);
+        }
+
+        /// <summary>One barking deer feeds beside the trail, further along than the tigress.</summary>
+        private void AddKakar()
+        {
+            GameObject animal = Instantiate(kakarModel);
+            animal.name = "Kakar";
+            foreach (SkinnedMeshRenderer body in animal.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                body.sharedMaterial = kakar;
+                if (body.name == "KakarLow") _kakarLow = body;
+                else _kakarFull = body;
+            }
+            Kakar = animal.AddComponent<KakarBrain>();
+            Kakar.Initialise(kakarConfig, Land, FeedingPlace(Land.Trail.Count / 2 + 62), Wind, _player.transform);
+            Kakar.Fears(_player, 1f);
+            Kakar.Fears(Tigress.GetComponent<TrailWalker>(), kakarConfig.tigressFear);
+            animal.AddComponent<KakarMoves>().Initialise(Kakar, kakarMoves, Land.Height);
+            animal.AddComponent<KakarVoice>().Initialise(Kakar, view.transform);
+        }
+
+        /// <summary>The flattest ground close to a point of the trail.</summary>
+        private Vector3 FeedingPlace(int metre)
+        {
+            Vector3 trail = Land.Trail[Mathf.Clamp(metre, 0, Land.Trail.Count - 1)], best = trail;
+            float flattest = 0f;
+            for (int i = 0; i < 48; i++)
+            {
+                float turn = i * 2.4f, away = 4f + i * 0.2f;
+                float x = trail.x + Mathf.Cos(turn) * away, z = trail.z + Mathf.Sin(turn) * away, flat = Land.Normal(x, z, 1.5f).y;
+                if (flat <= flattest) continue;
+                flattest = flat;
+                best = Land.Point(x, z);
+            }
+            return best;
         }
 
         private void AddPlayer()
@@ -143,7 +190,7 @@ namespace Kaalvan.App
             _hud = new GameObject("UI").AddComponent<GorgeHud>();
             _hud.Initialise(input);
             _hud.QualityAsked += () => SetLevel((_level + 1) % levels.Length);
-            _hud.MoreNumbers = () => $"heart {_fear.BeatsPerMinute:0}  plants {PlantsDrawn}";
+            _hud.MoreNumbers = () => $"heart {_fear.BeatsPerMinute:0}  plants {PlantsDrawn}  kakar {Kakar.State} {Kakar.Senses.Fear:0.0}";
         }
 
         private void Update()

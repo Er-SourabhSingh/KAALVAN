@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Kaalvan.App;
+using Kaalvan.Gameplay.Animals;
+using Kaalvan.Gameplay.Gorge;
 using Kaalvan.Gameplay.Player;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -46,7 +48,7 @@ namespace Kaalvan.Editor
             _step = _errors = 0;
             _wait = 5;
             _started = EditorApplication.timeSinceStartup;
-            _deadline = _started + 100;
+            _deadline = _started + 150;
             Application.logMessageReceived += (text, stack, type) =>
             {
                 if (stack.Contains("UnityEditor.Search")) return;
@@ -86,8 +88,68 @@ namespace Kaalvan.Editor
                 Vector3 now = _game.Player.position;
                 Debug.Log($"GORGECHECK walked {Vector3.Distance(_from, now):0.0} m in 6 s; feet {now.y - _game.Land.Height(now.x, now.z):0.00} m above the ground");
                 Shot("8-after-walk");
-                Finish(_errors > 0 ? 1 : 0, $"finished with {_errors} errors");
+                input().SetStick(Vector2.zero);
+                _game.Tigress.GetComponent<TrailWalker>().Restart(5f); // far away, so only Corbett can frighten the deer
+                Say("after Corbett ran and jogged");
+                Vector3 quiet = _game.Land.Trail[_game.Land.Trail.Count - 14], next = _game.Land.Trail[_game.Land.Trail.Count - 13];
+                Deer.PutAt(quiet, Mathf.Atan2(next.x - quiet.x, next.z - quiet.z) * Mathf.Rad2Deg);
+                _until = Time.time + 2.5f;
             });
+            Steps.Add(() => { BesideKakar(2.2f, 0.7f, 0.2f); });
+            Steps.Add(() => { Shot("14-kakar-feeds"); Say("undisturbed"); HoovesOf("feeding"); BesideKakar(0.8f, 0.75f, 1.3f); });
+            Steps.Add(() => { Shot("15-kakar-face"); _game.SetLevel(0); BesideKakar(2.2f, 0.7f, 0.2f); });
+            Steps.Add(() =>
+            {
+                Shot("15b-kakar-low");
+                _game.SetLevel(2);
+                Deer.Senses.Feel(0.8f); // as after a few steps on dry leaves
+                _until = Time.time + 1.6f;
+            });
+            Steps.Add(() => { BesideKakar(2.2f, 0.7f, 0.4f); });
+            Steps.Add(() => { Shot("16-kakar-alert"); HoovesOf("alert"); Say("frightened a little"); _until = Time.time + 1f; });
+            Steps.Add(() => { Say("a second later"); _from = Deer.transform.position; Deer.Senses.Feel(1f); _until = Time.time + 1.4f; });
+            Steps.Add(() => { BesideKakar(3.2f, 0.9f, 1.8f); Shot("17-kakar-runs"); Say("very frightened"); _until = Time.time + 14f; });
+            Steps.Add(() =>
+            {
+                Say($"after running {Vector3.Distance(_from, Deer.transform.position):0} m");
+                BesideKakar(2.2f, 0.7f, 0.4f);
+            });
+            Steps.Add(() => { Shot("18-kakar-looks-back"); SaveBark(); Finish(_errors > 0 ? 1 : 0, $"finished with {_errors} errors"); });
+        }
+
+        /// <summary>Saves the bark as a sound file, so that it can be heard without the game.</summary>
+        private static void SaveBark()
+        {
+            float[] samples = KakarVoice.Samples();
+            using var file = new BinaryWriter(File.Create(Folder + "/bark.wav"));
+            file.Write(new[] { 'R', 'I', 'F', 'F' }); file.Write(36 + samples.Length * 2);
+            file.Write("WAVEfmt ".ToCharArray()); file.Write(16); file.Write((short)1); file.Write((short)1);
+            file.Write(24000); file.Write(48000); file.Write((short)2); file.Write((short)16);
+            file.Write("data".ToCharArray()); file.Write(samples.Length * 2);
+            foreach (float s in samples) file.Write((short)(s * 32000f));
+        }
+
+        private static KakarBrain Deer => _game.Kakar;
+
+        private static void Say(string when) => Debug.Log($"GORGECHECK kakar {when}: {Deer.State}, fear {Deer.Senses.Fear:0.00}, speed {Deer.Speed:0.0}, barks {Deer.Barks}, {Vector3.Distance(Deer.transform.position, _game.Player.position):0} m from Corbett");
+
+        /// <summary>Height of the hoof joints above the ground below them; 0.05 m when a hoof stands flat.</summary>
+        private static void HoovesOf(string when)
+        {
+            string text = "";
+            foreach (Transform t in Deer.GetComponentsInChildren<Transform>())
+                if (t.name.StartsWith("forehoof.") || t.name.StartsWith("hindhoof."))
+                    if (!t.name.Contains("_end")) text += $" {t.name} {t.position.y - _game.Land.Height(t.position.x, t.position.z):0.000}";
+            Debug.Log($"GORGECHECK kakar {when}: hoof joints above ground{text}");
+        }
+
+        private static void BesideKakar(float side, float up, float ahead)
+        {
+            Free(true);
+            Transform deer = Deer.transform;
+            Vector3 eye = deer.position + deer.right * side + deer.forward * ahead;
+            eye.y = Mathf.Max(deer.position.y + up, _game.Land.Height(eye.x, eye.z) + 0.35f);
+            Camera.main.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(deer.position + Vector3.up * 0.4f + deer.forward * (ahead > 1f ? 0.25f : 0f) - eye));
         }
 
         private static void Tick()

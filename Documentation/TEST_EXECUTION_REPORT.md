@@ -35,6 +35,10 @@ Add one row per execution. Never edit old rows; a retest is a new row.
 | 2026-12-30 | `corbett_moves.py` | Development PC, Blender 4.5.10 | R-20.05 | Partial | Planted feet slip at most 0.1 cm in walk, jog, run and crouch on flat ground, measured in the clips. Slip on a slope in the game not measured. Owner has not judged | AI |
 | 2026-12-30 | Editor | Development PC | EditMode suite | Passed | 46 of 46, 12 of them new for Corbett | AI |
 | 2026-12-30 | Editor | Development PC | R-20.05, `GorgeCheck` | Partial | 0 errors. Standing: both ankles 0.087 m above the ground. Walk, crouch and run photographed; Low and High bodies shown. `Evidence/2026-12-30/` | AI |
+| 2026-12-30 | `kakar.py` | Development PC, Blender 4.5.10 | R-20.06 | Partial | Planted feet slip 0.0 cm in walk and run on flat ground, measured in the clips. All points weighted. In the run a leg is up to 3.8 cm too short for its goal, so that foot does not quite reach it. Owner has not judged | AI |
+| 2026-12-30 | Editor | Development PC | EditMode suite | Passed | 54 of 54, 8 of them new for the barking deer | AI |
+| 2026-12-30 | Editor | Development PC | R-20.06, `GorgeCheck` | Partial | 0 errors. Seen: feeds when undisturbed, fled when Corbett ran near it, froze and barked, ran 62 m at 7 m/s, barked 3 more times. For the alert and run pictures fear was raised by the check. Hoof joints 0.048 m above ground, as in the model. Scent and the tigress as cause are tested as rules only, not watched in the scene. Bark not judged by ear. `Evidence/2026-12-30/` | AI |
+| 2026-12-30 | `KAALVAN-gorge.apk` 13:57, with Corbett, without the deer | Development PC | Build | Passed | 66 MB. Not run on any phone | AI |
 
 ## Performance history
 

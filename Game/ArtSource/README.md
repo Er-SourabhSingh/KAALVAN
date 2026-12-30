@@ -11,6 +11,7 @@ Models here are made by scripts, so every change can be repeated. Tool: Blender 
 | `corbett.py` | Corbett: body, cloth simulation, clothes. Needs the MPFB add-on and the MakeHuman system assets (CC0), see AST-014 and AST-015 |
 | `corbett_bake.py` | One light mesh, a Low version and the picture atlas. Try size 64 first; 2048 takes about 5 minutes |
 | `corbett_moves.py` | Idle, walk, jog, run, crouch. `check` for pictures, `video`, `export` for Unity |
+| `kakar.py` | Barking deer: body, 30 bones, colours, graze, look, alert, bark, walk, run, and a Low version. `stills`, `video`, `export` for Unity |
 | `nature.py` | `cards` first, then `oak`, `pine`, `grass`, `rocks`. Rocks and fern come from Poly Haven (CC0) and must be downloaded first |
 | `gorge_data.mjs` | Packs the real heights and the main stream for the game. Run with Node |
 

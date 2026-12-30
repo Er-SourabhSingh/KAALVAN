@@ -42,7 +42,7 @@ Stage = roadmap stage. Everything is planned as free or self-made, except where 
 | Village man and woman, 5 heads, 4 outfits | 2–4 | Same | Fewer variations |
 | Tahsildar, companion, headman, silent woman | 2–5 | Same with own face | Reuse faces |
 | **Tigress** | 2 | Own, in Blender (D-22) | Simpler style |
-| Barking deer | 1 | Sketchfab, Asset Store | Own model from a goat-like base |
+| Barking deer | 1 | Not needed | Own model and own bark, made by script (`kakar.py`, `KakarVoice.cs`), done 2026-12-30 |
 | Ghooral | 5 | Own | Edited goat |
 | Leopard | 4 | Shares the tiger skeleton | Tracks only |
 | Sambar, wild pig, bear, langur, rhesus | 6 | Per item | Sound and signs only |

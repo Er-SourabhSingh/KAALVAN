@@ -1,10 +1,11 @@
 using System.Collections.Generic;
+using Kaalvan.Core;
 using UnityEngine;
 
 namespace Kaalvan.Gameplay.Gorge
 {
     /// <summary>Moves an animal along the trail at the exact speed of its walk animation, so the feet stay planted.</summary>
-    public sealed class TrailWalker : MonoBehaviour
+    public sealed class TrailWalker : MonoBehaviour, IThreat
     {
         private const float BodyLength = 1.1f;
 
@@ -15,6 +16,11 @@ namespace Kaalvan.Gameplay.Gorge
 
         /// <summary>Metres walked from the start of the path.</summary>
         public float Along => _along;
+
+        public Vector3 Position => transform.position;
+        public Vector3 ChestPosition => transform.position + Vector3.up * 0.65f;
+        public Transform Root => transform;
+        public float CurrentSpeed => _speed;
 
         public void Initialise(Land land, IReadOnlyList<Vector3> path, float speed, float start)
         {

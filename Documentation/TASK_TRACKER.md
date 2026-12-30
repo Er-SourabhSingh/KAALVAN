@@ -35,12 +35,12 @@ Status: `Todo`, `Blocked`, `In Progress`, `In Review`, `Done`. The 1974 list is 
 | T-2101 | Real heights for G3, made into a mesh (built, automatic tests pass) | T-2016 | 12 |
 | T-2102 | Ground, rock, fern and oak in final quality (first version in `Gorge.unity`, owner to judge) | T-2101 | 40 |
 | T-2103 | Light and fog for afternoon (first version, owner to judge) | T-2102 | 10 |
-| T-2104 | Corbett body, clothes, walk, run, crouch (in `Gorge.unity`, automatic tests pass, owner to judge) | T-2016 | 30 |
+| T-2104 | Corbett body, clothes, walk, run, crouch (owner approved, 2026-12-30) | T-2016 | 30 |
 | T-2105 | Barking deer: model, animation, senses | T-2016 | 25 |
 | T-2106 | Steps, ambience, breath, heartbeat (heartbeat rules and sound in the scene; other sounds not started) | T-2015 | 15 |
 | T-2107 | Phone measurement and gate G1 | T-2010, all above | 18 |
 
-T-2101 is `Done`. T-2102, T-2103, T-2104 are `In Review`. T-2106 is `In Progress`. T-2107 is `Blocked` until low and medium phones exist; the others are `Todo`. Later stages get tasks when their spec is written.
+T-2101 is `Done`. T-2104 is `Done` (owner approved, 2026-12-30). T-2102, T-2103 and T-2105 are `In Review` (owner judges). T-2106 is `In Progress`. T-2107 is `Blocked` until low and medium phones exist; the others are `Todo`. Later stages get tasks when their spec is written.
 
 ## Idea backlog
 
