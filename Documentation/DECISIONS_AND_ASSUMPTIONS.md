@@ -16,6 +16,7 @@ The project is now **KAALVAN: The Champawat Man-Eater**, set in 1907. These come
 | D-21 | Tree lookout in M07; machan only in free roaming, marked as fiction | `Approved` by owner |
 | D-22 | The tigress is **made by ourselves, free**, in Blender. Nothing is bought | `Approved` by owner |
 | D-23 | Stages 0 to 2 are approved; the rest is decided after them | `Approved` by owner, 2026-12-29 |
+| D-27 | Realistic look; villages with people as in the story; the whole game plays as the chapter tells it. How we do it: SPEC-21 (draft) | Direction `Approved` by owner, 2026-12-30; SPEC-21 not yet |
 
 ### Waiting for the owner's answer
 

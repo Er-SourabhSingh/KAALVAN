@@ -25,6 +25,7 @@ Status: `Todo`, `Blocked`, `In Progress`, `In Review`, `Done`. The 1974 list is 
 | T-2014 | Tiger in Blender: skeleton and walk (approved 2026-12-29); face, stripes and fur wait for the owner | Assistant, owner judges | In Review |
 | T-2015 | Check single sound files and licences for priority 1 | Assistant | Todo |
 | T-2016 | Write spec for stage 1 (SPEC-20) | Assistant | Done |
+| T-2018 | Write spec for village people (SPEC-21); waits for the owner | Assistant | In Review |
 | T-2017 | Reuse review of prototype code; retest BUG-0002 and BUG-0004 | Assistant | Todo |
 
 ## Stage 1: the proof

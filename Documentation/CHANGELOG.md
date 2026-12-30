@@ -9,6 +9,7 @@ Changes to the game and its documents. Versions: `0.<milestone>.<fix>` before re
 - 2026-12-29: Tigress face, stripes and fur. New scene `Gorge.unity`: real heights, own oak and pine, grass, fern, rocks, afternoon light, haze, three quality levels, tigress walking on an animal trail, heartbeat sound that follows her distance.
 
 ### Changed direction
+- 2026-12-30: Owner asked for villages with people, played as the story tells it. SPEC-21 drafted, not approved; no game code changed.
 - 2026-12-29: Owner decided: no multiplayer, own tiger model, bait, supply post and machan as fiction.
 - 2026-12-29: The game is now "The Champawat Man-Eater", set in 1907. New research, story, world (5 × 5 km, nine maps), wildlife, equipment, audio, UI, technical, risk and test documents. The 1974 documents moved to `Archive_1974/`. No game code changed for this.
 
