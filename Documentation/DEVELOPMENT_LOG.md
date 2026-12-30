@@ -2,6 +2,28 @@
 
 One entry per working session, newest first: what was done, what was learned, what is next, hours spent.
 
+## 2026-12-30: The last hunt
+
+**Done**
+- Owner: work down the whole checklist to the final game (D-28). SPEC-22 written and built, except the people (T-2207).
+- `HuntCourse` holds the order of the steps, `HitRules` the hits, `Magazine` the cartridges; `LastHunt` connects them with the tigress, sounds and words. `Gunman` holds and aims the gun.
+- `HuntCheck` plays the whole hunt on the PC, loses once on purpose and takes pictures.
+
+**Learned**
+- A check that aims at the same wrong point as the rule proves nothing. The tigress file was saved lying down, but the heart was measured for standing, so it hung in the air above her. The check reported only deadly hits. The pictures showed it. There is now a test against the real body.
+- Look at the picture as the player would: the gun hid the tigress. The eye is now further behind the gun and the view is narrower (19 degrees).
+- The 25 m height data has false pits along the stream. The ground there now differs up to 4 m from the source (SPEC-20).
+
+**Known gaps**
+- The tigress does not open her mouth. Her growls are a slowed house cat.
+- The beaters' shouts are calculated; the cicadas were recorded in France. No sound has been judged by ear.
+- The Tahsildar and the beaters have no bodies. No vibration.
+- The menu screen itself has not been photographed, only its background. Leaving the hunt by the Menu button was not tested.
+- Not seen on a phone. Whether a person finds the aiming fair is unknown.
+
+**Next**
+- Village people and the Tahsildar (SPEC-21, T-2207).
+
 ## 2026-12-30: Barking deer
 
 **Done**

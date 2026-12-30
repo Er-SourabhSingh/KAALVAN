@@ -39,6 +39,14 @@ Add one row per execution. Never edit old rows; a retest is a new row.
 | 2026-12-30 | Editor | Development PC | EditMode suite | Passed | 54 of 54, 8 of them new for the barking deer | AI |
 | 2026-12-30 | Editor | Development PC | R-20.06, `GorgeCheck` | Partial | 0 errors. Seen: feeds when undisturbed, fled when Corbett ran near it, froze and barked, ran 62 m at 7 m/s, barked 3 more times. For the alert and run pictures fear was raised by the check. Hoof joints 0.048 m above ground, as in the model. Scent and the tigress as cause are tested as rules only, not watched in the scene. Bark not judged by ear. `Evidence/2026-12-30/` | AI |
 | 2026-12-30 | `KAALVAN-gorge.apk` 13:57, with Corbett, without the deer | Development PC | Build | Passed | 66 MB. Not run on any phone | AI |
+| 2026-12-30 | `KAALVAN-gorge.apk` 15:17, with the deer | Development PC | Build | Passed | 67 MB. Not run on any phone as far as reported | AI |
+| 2026-12-30 | Editor | Development PC | EditMode suite | Failed | 61 of 63. The stream correction moved the ground more than 1 m. The rule was changed for the strip along the stream only (SPEC-20) | AI |
+| 2026-12-30 | Editor | Development PC | R-22.03, heart position | Failed | The heart was about 40 cm above its real place. Found in pictures, not by a test | AI |
+| 2026-12-30 | Editor | Development PC | EditMode suite; R-22.02, R-22.03 | Passed | 67 of 67, 13 of them new for the hunt, 4 of these against the real tigress body | AI |
+| 2026-12-30 | Editor | Development PC | R-22.05, `HuntCheck` | Passed | One full run from the first words to the ending, 0 errors, 1 planned retry. The check aims by calculation, not like a person. `Evidence/2026-12-30/20` to `27` | AI |
+| 2026-12-30 | Editor | Development PC | R-22.07, R-22.08 | Partial | All movements seen in pictures; no blood, no attack picture. Owner has not judged | AI |
+| 2026-12-30 | Editor | Development PC | R-22.01, R-22.04, R-22.06 | Not Run | Built. Menu buttons, sway against heart rate, and the sounds were not checked by themselves | AI |
+| 2026-12-30 | Editor | Development PC | `GorgeCheck` (free walk) | Passed | 0 errors after the stream and the sounds were added | AI |
 
 ## Performance history
 

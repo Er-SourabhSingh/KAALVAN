@@ -16,7 +16,7 @@ namespace Kaalvan.UI
         private float _timer, _worst;
         private int _frames;
 
-        public event Action QualityAsked;
+        public event Action QualityAsked, MenuAsked;
 
         /// <summary>Extra text for the test numbers, such as the heart rate.</summary>
         public Func<string> MoreNumbers { get; set; }
@@ -49,6 +49,8 @@ namespace Kaalvan.UI
                 .Tapped += input.ToggleCrouch;
             UiFactory.Button("Quality", safe, Vector2.one, new Vector2(-40f, -30f), new Vector2(260f, 90f), false, out _qualityLabel)
                 .Tapped += () => QualityAsked?.Invoke();
+            UiFactory.Button("Menu", safe, Vector2.one, new Vector2(-320f, -30f), new Vector2(180f, 90f), false, out _)
+                .Tapped += () => MenuAsked?.Invoke();
             _numbers = UiFactory.Label(UiFactory.Box("Numbers", safe, new Vector2(0f, 1f), new Vector2(30f, -24f), new Vector2(900f, 40f)), "", 26, TextAnchor.UpperLeft);
         }
 

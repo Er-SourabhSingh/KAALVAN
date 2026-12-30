@@ -32,6 +32,7 @@ MonoBehaviour:
     scale: {x: 0.75, y: 1.2}
     lean: 0.1
     sink: 0.25
+    tall: 0
     solid: 0.32
   - name: Oak 1
     kind: 0
@@ -52,6 +53,7 @@ MonoBehaviour:
     scale: {x: 0.75, y: 1.2}
     lean: 0.1
     sink: 0.25
+    tall: 0
     solid: 0.32
   - name: Oak 2
     kind: 0
@@ -72,6 +74,7 @@ MonoBehaviour:
     scale: {x: 0.75, y: 1.2}
     lean: 0.1
     sink: 0.25
+    tall: 0
     solid: 0.32
   - name: Pine 0
     kind: 0
@@ -92,6 +95,7 @@ MonoBehaviour:
     scale: {x: 0.7, y: 1.15}
     lean: 0.05
     sink: 0.25
+    tall: 0
     solid: 0.34
   - name: Pine 1
     kind: 0
@@ -112,6 +116,7 @@ MonoBehaviour:
     scale: {x: 0.7, y: 1.15}
     lean: 0.05
     sink: 0.25
+    tall: 0
     solid: 0.34
   - name: Tall grass
     kind: 1
@@ -124,6 +129,7 @@ MonoBehaviour:
     scale: {x: 0.7, y: 1.35}
     lean: 0.5
     sink: 0.02
+    tall: 1
     solid: 0
   - name: Short grass
     kind: 1
@@ -136,6 +142,7 @@ MonoBehaviour:
     scale: {x: 0.6, y: 1.3}
     lean: 0.7
     sink: 0.02
+    tall: 0
     solid: 0
   - name: Fern 0
     kind: 2
@@ -151,6 +158,7 @@ MonoBehaviour:
     scale: {x: 0.7, y: 1.3}
     lean: 0.5
     sink: 0.02
+    tall: 0
     solid: 0
   - name: Fern 1
     kind: 2
@@ -166,6 +174,7 @@ MonoBehaviour:
     scale: {x: 0.7, y: 1.3}
     lean: 0.5
     sink: 0.02
+    tall: 0
     solid: 0
   - name: Fern 2
     kind: 2
@@ -181,6 +190,7 @@ MonoBehaviour:
     scale: {x: 0.7, y: 1.3}
     lean: 0.5
     sink: 0.02
+    tall: 0
     solid: 0
   - name: Fern 3
     kind: 2
@@ -196,6 +206,7 @@ MonoBehaviour:
     scale: {x: 0.7, y: 1.3}
     lean: 0.5
     sink: 0.02
+    tall: 0
     solid: 0
   - name: Mossy rock 0
     kind: 3
@@ -211,6 +222,7 @@ MonoBehaviour:
     scale: {x: 0.4, y: 1.25}
     lean: 0.8
     sink: 0.3
+    tall: 0
     solid: 0.9
   - name: Mossy rock 1
     kind: 3
@@ -226,6 +238,7 @@ MonoBehaviour:
     scale: {x: 0.4, y: 1.25}
     lean: 0.8
     sink: 0.3
+    tall: 0
     solid: 0.9
   - name: Mossy rock 2
     kind: 3
@@ -241,6 +254,7 @@ MonoBehaviour:
     scale: {x: 0.4, y: 1.25}
     lean: 0.8
     sink: 0.3
+    tall: 0
     solid: 0.9
   - name: Mossy rock 3
     kind: 3
@@ -256,6 +270,7 @@ MonoBehaviour:
     scale: {x: 0.4, y: 1.25}
     lean: 0.8
     sink: 0.3
+    tall: 0
     solid: 0.9
   - name: Mossy rock 4
     kind: 3
@@ -271,6 +286,7 @@ MonoBehaviour:
     scale: {x: 0.4, y: 1.25}
     lean: 0.8
     sink: 0.3
+    tall: 0
     solid: 0.9
   - name: Mossy rock 5
     kind: 3
@@ -286,6 +302,7 @@ MonoBehaviour:
     scale: {x: 0.4, y: 1.25}
     lean: 0.8
     sink: 0.3
+    tall: 0
     solid: 0.9
   - name: Boulder
     kind: 3
@@ -301,6 +318,7 @@ MonoBehaviour:
     scale: {x: 0.4, y: 1.5}
     lean: 0.8
     sink: 0.2
+    tall: 0
     solid: 0.7
   - name: Stone
     kind: 2
@@ -316,6 +334,7 @@ MonoBehaviour:
     scale: {x: 0.4, y: 1.3}
     lean: 1
     sink: 0.05
+    tall: 0
     solid: 0
   - name: Dead branch 0
     kind: 2
@@ -331,6 +350,7 @@ MonoBehaviour:
     scale: {x: 0.7, y: 1.4}
     lean: 1
     sink: 0
+    tall: 0
     solid: 0
   - name: Dead branch 1
     kind: 2
@@ -346,6 +366,7 @@ MonoBehaviour:
     scale: {x: 0.7, y: 1.4}
     lean: 1
     sink: 0
+    tall: 0
     solid: 0
   - name: Dead branch 2
     kind: 2
@@ -361,4 +382,5 @@ MonoBehaviour:
     scale: {x: 0.7, y: 1.4}
     lean: 1
     sink: 0
+    tall: 0
     solid: 0

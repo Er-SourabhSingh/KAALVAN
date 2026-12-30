@@ -32,7 +32,7 @@ namespace Kaalvan.Gameplay.Gorge
         public int DrawnLastFrame { get; private set; }
 
         /// <summary>Works in small parts and gives back how much is done, 0 to 1, after each.</summary>
-        public IEnumerable<float> Initialise(Land land, PlantSet set, QualityProfile quality, Camera view, float reach, int seed)
+        public IEnumerable<float> Initialise(Land land, PlantSet set, QualityProfile quality, Camera view, float reach, int seed, Vector2Int middle)
         {
             _set = set;
             _camera = view;
@@ -40,10 +40,12 @@ namespace Kaalvan.Gameplay.Gorge
             for (int p = 0; p < set.plants.Length; p++)
                 for (int l = 0; l < 3; l++) _wanted[p, l] = new List<Cell>();
             int count = Mathf.CeilToInt(reach / CellSize);
+            int east = Mathf.RoundToInt(middle.x / CellSize), north = Mathf.RoundToInt(middle.y / CellSize);
             for (int j = -count; j < count; j++)
                 for (int i = -count; i < count; i++)
                 {
-                    _cells.Add(Fill(land, i, j, seed));
+                    bool walked = Mathf.Max(Mathf.Abs(i + 0.5f), Mathf.Abs(j + 0.5f)) * CellSize < 130f;
+                    _cells.Add(Fill(land, i + east, j + north, seed, walked));
                     yield return _cells.Count / (4f * count * count);
                 }
             SetQuality(quality);
@@ -52,7 +54,7 @@ namespace Kaalvan.Gameplay.Gorge
         public void SetQuality(QualityProfile quality) => _quality = quality;
 
         /// <summary>The same seed always gives the same forest, on every quality level.</summary>
-        private Cell Fill(Land land, int i, int j, int seed)
+        private Cell Fill(Land land, int i, int j, int seed, bool walked)
         {
             var random = new System.Random(seed * 73856093 ^ i * 19349663 ^ j * 83492791);
             float Range(float a, float b) => a + (b - a) * (float)random.NextDouble();
@@ -60,7 +62,6 @@ namespace Kaalvan.Gameplay.Gorge
             var cell = new Cell { places = new List<Matrix4x4>[_set.plants.Length] };
             float middleX = west + CellSize / 2f, middleZ = south + CellSize / 2f;
             cell.centre = land.Point(middleX, middleZ);
-            bool walked = Mathf.Max(Mathf.Abs(middleX), Mathf.Abs(middleZ)) < 130f;
             float low = float.MaxValue, high = float.MinValue;
 
             for (int p = 0; p < _set.plants.Length; p++)
@@ -78,6 +79,8 @@ namespace Kaalvan.Gameplay.Gorge
                     if (chance > Vector4.Dot(GroundCover.At(land, x, z), plant.likes)) continue;
                     float free = plant.kind == PlantSet.Kind.Grass ? 0.55f : plant.kind == PlantSet.Kind.Small ? 0.9f : 1.7f + plant.solid;
                     if (land.DistanceToTrail(x, z, out _) < free) continue;
+                    if ((plant.kind == PlantSet.Kind.Tree || plant.kind == PlantSet.Kind.Grass) && land.DistanceToBrook(x, z, out _) < Land.BrookHalfWidth + 1f) continue;
+                    if ((plant.solid > 0f || plant.tall) && Land.Open(x, z) > 0.1f) continue;
                     Vector3 point = land.Point(x, z);
                     Vector3 up = Vector3.Slerp(Vector3.up, land.Normal(x, z), plant.lean);
                     Quaternion rotation = Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(0f, turn, 0f);

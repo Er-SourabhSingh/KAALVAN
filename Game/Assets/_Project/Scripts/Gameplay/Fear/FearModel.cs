@@ -28,6 +28,9 @@ namespace Kaalvan.Gameplay.Fear
             BeatsPerMinute = config.calmBeats;
         }
 
+        /// <summary>For a new start.</summary>
+        public void Calm() => Fear = 0f;
+
         public void Shock(float amount) => Fear = Mathf.Clamp01(Fear + Mathf.Max(0f, amount));
 
         /// <summary>Moves time on. Returns how many heartbeats happened, so sound, vibration and pulse stay together.</summary>

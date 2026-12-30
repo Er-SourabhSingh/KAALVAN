@@ -13,21 +13,21 @@ namespace Kaalvan.Gameplay.Gorge
         public static readonly int[] Steps = { 1, 2, 5 };
         private static readonly float[] ScreenSizes = { 0.75f, 0.3f, 0f };
 
-        /// <summary>Works in small parts and gives back how much is done, 0 to 1, after each.</summary>
-        public static IEnumerable<float> Build(Land land, Material material, Transform parent)
+        /// <summary>Works in small parts and gives back how much is done, 0 to 1, after each. The middle of the near ground must be a multiple of 50 m.</summary>
+        public static IEnumerable<float> Build(Land land, Material material, Transform parent, Vector2Int middle)
         {
             var root = new GameObject("Ground").transform;
             root.SetParent(parent, false);
             for (int j = -PiecesEachWay; j < PiecesEachWay; j++)
                 for (int i = -PiecesEachWay; i < PiecesEachWay; i++)
                 {
-                    Piece(land, material, root, i * PieceSize, j * PieceSize);
+                    Piece(land, material, root, middle, middle.x + i * PieceSize, middle.y + j * PieceSize);
                     yield return ((j + PiecesEachWay) * 2f * PiecesEachWay + i + PiecesEachWay + 1) / (4f * PiecesEachWay * PiecesEachWay);
                 }
-            Far(land, material, root);
+            Far(land, material, root, middle);
         }
 
-        private static void Piece(Land land, Material material, Transform root, float west, float south)
+        private static void Piece(Land land, Material material, Transform root, Vector2Int middle, float west, float south)
         {
             var piece = new GameObject($"Piece {west} {south}");
             piece.transform.SetParent(root, false);
@@ -39,7 +39,7 @@ namespace Kaalvan.Gameplay.Gorge
                 levels[l] = new LOD(ScreenSizes[l], new Renderer[] { Draw(mesh, material, piece.transform, $"Level {l}", l == 0) });
             }
             // Feet need the exact shape only where people walk.
-            bool walked = Mathf.Abs(west + PieceSize / 2f) < 150f && Mathf.Abs(south + PieceSize / 2f) < 150f;
+            bool walked = Mathf.Abs(west - middle.x + PieceSize / 2f) < 150f && Mathf.Abs(south - middle.y + PieceSize / 2f) < 150f;
             piece.AddComponent<MeshCollider>().sharedMesh = PieceMesh(land, west, south, walked ? 1 : 5, 0f);
             var group = piece.AddComponent<LODGroup>();
             group.SetLODs(levels);
@@ -68,7 +68,7 @@ namespace Kaalvan.Gameplay.Gorge
         }
 
         /// <summary>The whole measured land with a hole for the near pieces. The hole is a little small, and its edge is lower.</summary>
-        private static void Far(Land land, Material material, Transform root)
+        private static void Far(Land land, Material material, Transform root, Vector2Int middle)
         {
             const int step = 50, n = 96;
             const float west = -2400f, south = -2400f, inside = PiecesEachWay * PieceSize;
@@ -82,7 +82,7 @@ namespace Kaalvan.Gameplay.Gorge
                 {
                     float x = west + i * step, z = south + j * step;
                     int k = j * w + i;
-                    float reach = Mathf.Max(Mathf.Abs(x), Mathf.Abs(z));
+                    float reach = Mathf.Max(Mathf.Abs(x - middle.x), Mathf.Abs(z - middle.y));
                     open[k] = reach < inside - 1f;
                     points[k] = new Vector3(x, land.SourceHeight(x, z) - (reach < inside + 1f ? 2f : 0f), z);
                     var slope = new Vector3(land.SourceHeight(x - 25f, z) - land.SourceHeight(x + 25f, z), 50f,

@@ -1,6 +1,6 @@
 # Asset Inventory
 
-**No outside art, sound or model has been downloaded.** "First source" means a place to look, not an approved choice. The only outside data so far are ground heights and place positions (section 5). Sounds are listed in `AUDIO_ASSET_INVENTORY.md`.
+Everything taken from outside is listed in section 5. "First source" in the tables means a place to look, not an approved choice. Planned sounds are listed in `AUDIO_ASSET_INVENTORY.md`.
 
 ## 1. Rules
 
@@ -116,6 +116,19 @@ The search on 29 December 2026 found **no free tiger that is realistic, rigged, 
 | AST-013 | dry_branches_medium_01 | Rico Cilliers | [Poly Haven](https://polyhaven.com/a/dry_branches_medium_01) | [CC0](https://polyhaven.com/license) | 2026-12-29 | Not required; we thank Poly Haven and the author | Dead branches |
 | AST-014 | MPFB 2.0.18, human body generator for Blender (tool), and the body it makes | MakeHuman Community | [Blender extensions](https://extensions.blender.org/add-ons/mpfb/) | Tool GPL-3.0 (not shipped in the game); bodies and core assets [CC0](https://static.makehumancommunity.org/about/license.html) | 2026-12-30 | Not required; we thank the MakeHuman Community | Corbett: head, hands, knees, skeleton |
 | AST-015 | MakeHuman system assets, CC0 pack: skin middleage_caucasian_male, hair short04, eyebrow012, eyelashes01, low-poly eyes with blue_eye | Data Collection AB, Joel Palmius, Jonas Hauquier | [MakeHuman](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | CC0, also stated inside the files | 2026-12-30 | Not required; we thank the MakeHuman Community | Corbett: skin, hair, eyes |
+| AST-016 | strong-wind-and-trees-1 | Joseph Sardin | [BigSoundBank](https://bigsoundbank.com/strong-wind-and-trees-1-s1450.html) | [CC0](https://bigsoundbank.com/licenses.html), stated on the page of each sound | 2026-12-30 | Not required; thanked in the game | Wind bed |
+| AST-017 | mountain-stream-1 | Joseph Sardin | [BigSoundBank](https://bigsoundbank.com/mountain-stream-1-s2754.html) | [CC0](https://bigsoundbank.com/licenses.html), stated on the page of each sound | 2026-12-30 | Not required; thanked in the game | Stream |
+| AST-018 | cicadas | Joseph Sardin | [BigSoundBank](https://bigsoundbank.com/cicadas-s3002.html) | [CC0](https://bigsoundbank.com/licenses.html), stated on the page of each sound | 2026-12-30 | Not required; thanked in the game | Insects of the afternoon |
+| AST-019 | feet-in-leaves-2 | Joseph Sardin | [BigSoundBank](https://bigsoundbank.com/feet-in-leaves-2-s2889.html) | [CC0](https://bigsoundbank.com/licenses.html), stated on the page of each sound | 2026-12-30 | Not required; thanked in the game | Steps on leaves |
+| AST-020 | steps-on-the-twigs | Joseph Sardin | [BigSoundBank](https://bigsoundbank.com/steps-on-the-twigs-s1301.html) | [CC0](https://bigsoundbank.com/licenses.html), stated on the page of each sound | 2026-12-30 | Not required; thanked in the game | Breaking twigs |
+| AST-021 | man-breathing | Joseph Sardin | [BigSoundBank](https://bigsoundbank.com/man-breathing-s2195.html) | [CC0](https://bigsoundbank.com/licenses.html), stated on the page of each sound | 2026-12-30 | Not required; thanked in the game | Calm breath |
+| AST-022 | breathless-man | Joseph Sardin | [BigSoundBank](https://bigsoundbank.com/breathless-man-s1103.html) | [CC0](https://bigsoundbank.com/licenses.html), stated on the page of each sound | 2026-12-30 | Not required; thanked in the game | Hard breath |
+| AST-023 | cat-complaining | Joseph Sardin | [BigSoundBank](https://bigsoundbank.com/cat-complaining-s0658.html) | [CC0](https://bigsoundbank.com/licenses.html), stated on the page of each sound | 2026-12-30 | Not required; thanked in the game | Tigress growls: a house cat, slowed to 46% and reworked |
+| AST-024 | cat-roar-1, cat-roar-3 | Joseph Sardin | [BigSoundBank](https://bigsoundbank.com/cat-roar-1-s1881.html), [BigSoundBank](https://bigsoundbank.com/cat-roar-3-s1883.html) | [CC0](https://bigsoundbank.com/licenses.html), stated on the page of each sound | 2026-12-30 | Not required; thanked in the game | Tigress roars: a house cat, slowed and reworked |
+| AST-025 | shot-of-winchester-magnum-xtr | Joseph Sardin | [BigSoundBank](https://bigsoundbank.com/shot-of-winchester-magnum-xtr-s0397.html) | [CC0](https://bigsoundbank.com/licenses.html), stated on the page of each sound | 2026-12-30 | Not required; thanked in the game | Rifle shot, with an added low tone and echo |
+| AST-026 | rifle-shot-1, rifle-shot-2 | Joseph Sardin | [BigSoundBank](https://bigsoundbank.com/rifle-shot-1-s2853.html), [BigSoundBank](https://bigsoundbank.com/rifle-shot-2-s2854.html) | [CC0](https://bigsoundbank.com/licenses.html), stated on the page of each sound | 2026-12-30 | Not required; thanked in the game | Shotgun and far shots |
+| AST-027 | bass-tom-3 | Joseph Sardin | [BigSoundBank](https://bigsoundbank.com/bass-tom-3-s2340.html) | [CC0](https://bigsoundbank.com/licenses.html), stated on the page of each sound | 2026-12-30 | Not required; thanked in the game | Drums of the beat |
+| AST-028 | Fantozzi's Footsteps (Grass/Sand & Stone) | Fantozzi, page on OpenGameArt | [OpenGameArt](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone) | CC0, stated on the page | 2026-12-30 | Not required; thanked in the game | Steps on soil and rock |
 
 Made by us with scripts, no licence needed: Corbett's clothes, hat, moustache and movements, tigress, banj oak, chir pine, grass, heartbeat sound.
 

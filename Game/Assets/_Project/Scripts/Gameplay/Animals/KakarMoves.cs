@@ -1,5 +1,4 @@
 using System;
-using Kaalvan.Gameplay.Player;
 using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
@@ -16,21 +15,17 @@ namespace Kaalvan.Gameplay.Animals
 
         private readonly float[] _weights = new float[6];
         private readonly float[] _times = new float[6];
-        private readonly Leg[] _legs = new Leg[4];
+        private FourLegs _legs;
         private KakarBrain _brain;
-        private Func<float, float, float> _ground;
         private AnimationClip[] _clips;
         private PlayableGraph _graph;
         private AnimationMixerPlayable _mixer;
         private AnimationClipPlayable[] _players;
 
-        private struct Leg { public Transform Upper, Lower, Cannon; }
-
         public void Initialise(KakarBrain brain, AnimationClip[] clips, Func<float, float, float> groundHeight)
         {
             _brain = brain;
             _clips = clips;
-            _ground = groundHeight;
             var animator = GetComponent<Animator>();
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.CullCompletely;
@@ -49,22 +44,10 @@ namespace Kaalvan.Gameplay.Animals
             _weights[Graze] = 1f;
             _times[Bark] = 9f;
             _brain.Barked += StartBark;
-            for (int i = 0; i < 4; i++)
-            {
-                string side = i % 2 == 0 ? ".L" : ".R";
-                _legs[i] = i < 2
-                    ? new Leg { Upper = Find("humerus" + side), Lower = Find("radius" + side), Cannon = Find("metacarpal" + side) }
-                    : new Leg { Upper = Find("femur" + side), Lower = Find("tibia" + side), Cannon = Find("metatarsal" + side) };
-            }
+            _legs = new FourLegs(transform, groundHeight);
         }
 
         private void StartBark() => _times[Bark] = 0f;
-
-        private Transform Find(string bone)
-        {
-            foreach (Transform t in GetComponentsInChildren<Transform>()) if (t.name == bone) return t;
-            throw new InvalidOperationException("The deer has no bone called " + bone);
-        }
 
         private int Wanted()
         {
@@ -97,16 +80,7 @@ namespace Kaalvan.Gameplay.Animals
         private void LateUpdate()
         {
             if (_brain == null || _weights[Run] > 0.9f) return; // at a gallop nobody sees the difference
-            foreach (Leg leg in _legs)
-            {
-                Vector3 under = transform.InverseTransformPoint(leg.Cannon.position);
-                under.y = 0f;
-                under = transform.TransformPoint(under);
-                float move = Mathf.Clamp(_ground(under.x, under.z) - under.y, -MaxStep, MaxStep) * (1f - _weights[Run]);
-                Quaternion turn = leg.Cannon.rotation;
-                PersonMoves.Reach(leg.Upper, leg.Lower, leg.Cannon, leg.Cannon.position + Vector3.up * move);
-                leg.Cannon.rotation = turn;
-            }
+            _legs.Fit(MaxStep, 1f - _weights[Run]);
         }
 
         private void OnDestroy()

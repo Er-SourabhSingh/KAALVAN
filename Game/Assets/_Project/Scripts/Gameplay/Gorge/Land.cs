@@ -13,12 +13,23 @@ namespace Kaalvan.Gameplay.Gorge
         public const float TrailHalfWidth = 0.8f;
         private const float TrailShoulder = 1.6f;
         private const float MaxChange = 0.9f;
+        public const float BrookHalfWidth = 1.7f;
+        private const float BrookBank = 2.4f, BrookDepth = 0.8f, WaterBelow = 0.45f;
+
+        /// <summary>Open grass where the last hunt is played: x, z of both ends and the half width, in metres.</summary>
+        private static readonly float[][] Glades =
+        {
+            new[] { 112f, -168f, 140f, -128f, 24f }, new[] { 128f, -150f, 205f, -98f, 15f },
+            new[] { 112f, -168f, 96f, -132f, 12f }, new[] { 62f, -198f, 112f, -168f, 7f }, new[] { 140f, -128f, 160f, -78f, 7f }
+        };
 
         private readonly int _columns, _rows;
         private readonly float _cell, _west, _north;
         private readonly float[] _heights;
         private readonly List<Vector3> _trail = new List<Vector3>();
         private readonly Dictionary<Vector2Int, List<int>> _trailCells = new Dictionary<Vector2Int, List<int>>();
+        private readonly List<Vector3> _brook = new List<Vector3>();
+        private readonly Dictionary<Vector2Int, List<int>> _brookCells = new Dictionary<Vector2Int, List<int>>();
 
         /// <summary>Height above the sea of the point (0, 0).</summary>
         public float BaseHeight { get; }
@@ -28,6 +39,9 @@ namespace Kaalvan.Gameplay.Gorge
 
         /// <summary>Middle line of the animal trail, one point each metre, from south to north.</summary>
         public IReadOnlyList<Vector3> Trail => _trail;
+
+        /// <summary>Middle of the water surface near the gorge, one point every 2 m, upstream first.</summary>
+        public IReadOnlyList<Vector3> Brook => _brook;
 
         public Land(byte[] data)
         {
@@ -45,6 +59,7 @@ namespace Kaalvan.Gameplay.Gorge
             Stream = new Vector2[Int()];
             for (int i = 0; i < Stream.Length; i++) Stream[i] = new Vector2(Float(), Float());
             TraceTrail(110);
+            TraceBrook(300f);
         }
 
         /// <summary>The measured land only, as a smooth surface through the data points.</summary>
@@ -67,7 +82,12 @@ namespace Kaalvan.Gameplay.Gorge
             float distance = DistanceToTrail(x, z, out float level);
             if (distance < TrailHalfWidth + TrailShoulder)
                 height = Mathf.Lerp(level, height, Mathf.SmoothStep(0f, 1f, (distance - TrailHalfWidth) / TrailShoulder));
-            return source + Mathf.Clamp(height - source, -MaxChange, MaxChange);
+            height = source + Mathf.Clamp(height - source, -MaxChange, MaxChange);
+            distance = DistanceToBrook(x, z, out level);
+            if (distance > 8f) return height;
+            // Where the stream data was corrected, the banks reach further out.
+            float bed = level + WaterBelow - BrookDepth, bank = Mathf.Min(6.5f, BrookBank + Mathf.Max(0f, Mathf.Abs(bed - source) - 1f) * 2.5f);
+            return Mathf.Lerp(bed, height, Mathf.SmoothStep(0f, 1f, (distance - BrookHalfWidth * 0.6f) / bank));
         }
 
         public Vector3 Point(float x, float z) => new Vector3(x, Height(x, z), z);
@@ -76,14 +96,32 @@ namespace Kaalvan.Gameplay.Gorge
             Height(x - step, z) - Height(x + step, z), step * 2f, Height(x, z - step) - Height(x, z + step)).normalized;
 
         /// <summary>Distance to the trail in metres, or a large number when it is not near.</summary>
-        public float DistanceToTrail(float x, float z, out float level)
+        public float DistanceToTrail(float x, float z, out float level) => Distance(_trail, _trailCells, x, z, out level);
+
+        /// <summary>Distance to the middle of the stream and the height of its water there.</summary>
+        public float DistanceToBrook(float x, float z, out float level) => Distance(_brook, _brookCells, x, z, out level);
+
+        /// <summary>1 in the middle of an open place, 0 in the forest.</summary>
+        public static float Open(float x, float z)
+        {
+            float open = 0f;
+            foreach (float[] g in Glades)
+            {
+                float dx = g[2] - g[0], dz = g[3] - g[1], t = Mathf.Clamp01(((x - g[0]) * dx + (z - g[1]) * dz) / (dx * dx + dz * dz));
+                float ex = g[0] + dx * t - x, ez = g[1] + dz * t - z;
+                open = Mathf.Max(open, Mathf.InverseLerp(g[4] + 5f, g[4] - 2f, Mathf.Sqrt(ex * ex + ez * ez)));
+            }
+            return open;
+        }
+
+        private static float Distance(List<Vector3> line, Dictionary<Vector2Int, List<int>> cells, float x, float z, out float level)
         {
             float best = 100f;
             level = 0f;
-            if (!_trailCells.TryGetValue(TrailCell(x, z), out List<int> near)) return best;
+            if (!cells.TryGetValue(TrailCell(x, z), out List<int> near)) return best;
             foreach (int i in near)
             {
-                Vector3 a = _trail[i], b = _trail[i + 1];
+                Vector3 a = line[i], b = line[i + 1];
                 float dx = b.x - a.x, dz = b.z - a.z;
                 float t = Mathf.Clamp01(((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz));
                 float ex = a.x + dx * t - x, ez = a.z + dz * t - z;
@@ -119,12 +157,43 @@ namespace Kaalvan.Gameplay.Gorge
                 if (way < 0) { part.Reverse(); _trail.AddRange(part); _trail.Add(new Vector3(0f, level, 0f)); }
                 else _trail.AddRange(part);
             }
-            for (int i = 0; i + 1 < _trail.Count; i++)
-                for (int a = -1; a <= 1; a++)
-                    for (int b = -1; b <= 1; b++)
+            Sort(_trail, _trailCells, 1);
+        }
+
+        /// <summary>The measured stream line, cut into short steps. Its level is an average, because 25 m data makes small false steps.</summary>
+        private void TraceBrook(float reach)
+        {
+            var line = new List<Vector2>();
+            for (int i = 0; i + 1 < Stream.Length; i++)
+            {
+                if (Stream[i].magnitude > reach) continue;
+                int steps = Mathf.Max(1, Mathf.RoundToInt(Vector2.Distance(Stream[i], Stream[i + 1]) / 2f));
+                for (int k = 0; k < steps; k++) line.Add(Vector2.Lerp(Stream[i], Stream[i + 1], k / (float)steps));
+            }
+            // Water never runs uphill, but 25 m data has false pits and sills. The level lies half way between filling the pits and cutting the sills.
+            int n = line.Count;
+            var smooth = new float[n];
+            var filled = new float[n];
+            for (int i = 0; i < n; i++)
+                for (int k = -3; k <= 3; k++) smooth[i] += SourceHeight(line[Mathf.Clamp(i + k, 0, n - 1)].x, line[Mathf.Clamp(i + k, 0, n - 1)].y) / 7f;
+            for (int i = n - 1; i >= 0; i--) filled[i] = i == n - 1 ? smooth[i] : Mathf.Max(smooth[i], filled[i + 1]);
+            float cut = float.MaxValue;
+            for (int i = 0; i < n; i++)
+            {
+                cut = Mathf.Min(cut, smooth[i]);
+                _brook.Add(new Vector3(line[i].x, (filled[i] + cut) / 2f - WaterBelow, line[i].y));
+            }
+            Sort(_brook, _brookCells, 2);
+        }
+
+        private static void Sort(List<Vector3> line, Dictionary<Vector2Int, List<int>> cells, int reach)
+        {
+            for (int i = 0; i + 1 < line.Count; i++)
+                for (int a = -reach; a <= reach; a++)
+                    for (int b = -reach; b <= reach; b++)
                     {
-                        Vector2Int key = TrailCell(_trail[i].x, _trail[i].z) + new Vector2Int(a, b);
-                        if (!_trailCells.TryGetValue(key, out List<int> list)) _trailCells[key] = list = new List<int>();
+                        Vector2Int key = TrailCell(line[i].x, line[i].z) + new Vector2Int(a, b);
+                        if (!cells.TryGetValue(key, out List<int> list)) cells[key] = list = new List<int>();
                         list.Add(i);
                     }
         }

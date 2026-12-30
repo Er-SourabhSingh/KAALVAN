@@ -22,6 +22,9 @@ namespace Kaalvan.Tests
         /// <summary>Reads the packed measurement itself, so the test does not trust the code it checks.</summary>
         private static float Measured(int column, int row) => System.BitConverter.ToSingle(_data, 24 + (row * Columns + column) * 4);
 
+        /// <summary>1 m everywhere. Only the strip along the stream may differ more: the 25 m data lets its water run uphill (SPEC-20, change of 2026-12-30).</summary>
+        private static float Allowed(float x, float z) => _land.DistanceToBrook(x, z, out _) <= 8f ? 4f : 1f;
+
         [Test]
         public void GroundIsWithinOneMetreOfTheMeasuredLand() // R-20.01
         {
@@ -31,7 +34,7 @@ namespace Kaalvan.Tests
             {
                 int column = random.Next(123, 143), row = random.Next(47, 67); // the 500 x 500 m around the gorge
                 float x = west + column * 25f, z = north - row * 25f;
-                Assert.That(_land.Height(x, z), Is.EqualTo(Measured(column, row)).Within(1f), $"at {x}, {z}");
+                Assert.That(_land.Height(x, z), Is.EqualTo(Measured(column, row)).Within(Allowed(x, z)), $"at {x}, {z}");
             }
         }
 
@@ -40,7 +43,7 @@ namespace Kaalvan.Tests
         {
             for (float x = -240f; x <= 240f; x += 7.3f)
                 for (float z = -240f; z <= 240f; z += 7.3f)
-                    Assert.That(Mathf.Abs(_land.Height(x, z) - _land.SourceHeight(x, z)), Is.LessThan(1f));
+                    Assert.That(Mathf.Abs(_land.Height(x, z) - _land.SourceHeight(x, z)), Is.LessThan(Allowed(x, z)));
         }
 
         [Test]

@@ -27,6 +27,7 @@ namespace Kaalvan.Gameplay.Gorge
             public Vector2 scale = Vector2.one;
             [Tooltip("0 stands upright, 1 leans with the ground")] public float lean;
             public float sink;
+            [Tooltip("High enough to hide a crouching man")] public bool tall;
             [Tooltip("Radius of what stops a walker. 0 for none")] public float solid;
         }
 

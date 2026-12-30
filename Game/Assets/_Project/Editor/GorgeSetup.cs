@@ -37,6 +37,7 @@ namespace Kaalvan.Editor
             AssetDatabase.Refresh();
             ImportPictures();
             ImportModels();
+            ImportSounds();
             QualityProfile[] levels = CreateLevels();
             PlantSet plants = CreatePlants();
             CreateScene(levels, plants);
@@ -75,9 +76,40 @@ namespace Kaalvan.Editor
             }
         }
 
+        private static void ImportSounds()
+        {
+            foreach (string guid in AssetDatabase.FindAssets("t:AudioClip", new[] { Root + "Audio" }))
+            {
+                var importer = (AudioImporter)AssetImporter.GetAtPath(AssetDatabase.GUIDToAssetPath(guid));
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(importer.assetPath);
+                bool loop = clip.length > 15f;
+                importer.loadInBackground = false;
+                AudioImporterSampleSettings how = importer.defaultSampleSettings;
+                how.loadType = loop ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
+                how.compressionFormat = loop ? AudioCompressionFormat.Vorbis : AudioCompressionFormat.ADPCM;
+                how.quality = 0.55f;
+                importer.defaultSampleSettings = how;
+                if (EditorUtility.IsDirty(importer)) importer.SaveAndReimport();
+            }
+        }
+
+        private static SoundSet CreateSounds()
+        {
+            AudioClip One(string name) => AssetDatabase.LoadAssetAtPath<AudioClip>(Root + "Audio/" + name + ".ogg") ?? throw new BuildFailedException("Missing sound: " + name);
+            AudioClip[] Many(string name, int count) => Enumerable.Range(1, count).Select(i => One($"{name}_{i}")).ToArray();
+            SoundSet s = Data<SoundSet>("Sounds");
+            s.forestWind = One("forest_wind"); s.stream = One("stream"); s.cicadas = One("cicadas");
+            s.breathCalm = One("breath_calm"); s.breathHard = One("breath_hard"); s.beatFar = One("beat_far");
+            s.shotRifle = One("shot_rifle"); s.shotShotgun = One("shot_shotgun"); s.shotFar = One("shot_far"); s.gunLoad = One("gun_load"); s.gunEmpty = One("gun_empty");
+            s.stepLeaves = Many("step_leaves", 8); s.stepSoil = Many("step_soil", 6); s.stepRock = Many("step_rock", 6); s.twig = Many("twig", 4);
+            s.tigressGrowl = Many("tigress_growl", 4); s.tigressRoar = Many("tigress_roar", 2);
+            EditorUtility.SetDirty(s);
+            return s;
+        }
+
         private static void ImportModels()
         {
-            foreach (string guid in AssetDatabase.FindAssets("t:Model", new[] { Root + "Art/Nature", Root + "Art/People", Root + "Art/Animals", "Assets/ThirdParty/PolyHaven" }))
+            foreach (string guid in AssetDatabase.FindAssets("t:Model", new[] { Root + "Art/Nature", Root + "Art/People", Root + "Art/Animals", Root + "Art/Equipment", "Assets/ThirdParty/PolyHaven" }))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 var importer = (ModelImporter)AssetImporter.GetAtPath(path);
@@ -96,8 +128,8 @@ namespace Kaalvan.Editor
                     ModelImporterClipAnimation[] clips = importer.defaultClipAnimations;
                     foreach (ModelImporterClipAnimation clip in clips)
                     {
-                        clip.name = cat ? "Walk" : clip.takeName.Substring(clip.takeName.LastIndexOf('|') + 1);
-                        clip.loopTime = true;
+                        clip.name = clip.takeName.Substring(clip.takeName.LastIndexOf('|') + 1);
+                        clip.loopTime = clip.name != "Leap" && clip.name != "Dead";
                     }
                     importer.clipAnimations = clips;
                 }
@@ -204,7 +236,7 @@ namespace Kaalvan.Editor
             for (int i = 0; i < 2; i++)
                 Add("Pine " + i, PlantSet.Kind.Tree, Nature + $"pine{i}.fbx", 0.7f, new Vector4(0.10f, 0.8f, 0f, 0.05f), 0.7f, 1.15f, 0.05f, 0.25f, 0.34f,
                     new[] { pineBark, pineNeedles }, new[] { pineBark, pineNeedles }, new[] { pineFar });
-            Add("Tall grass", PlantSet.Kind.Grass, Nature + "grass_tall.fbx", 190f, new Vector4(0.07f, 1f, 0f, 0.10f), 0.7f, 1.35f, 0.5f, 0.02f, 0f, new[] { grass });
+            Add("Tall grass", PlantSet.Kind.Grass, Nature + "grass_tall.fbx", 190f, new Vector4(0.07f, 1f, 0f, 0.10f), 0.7f, 1.35f, 0.5f, 0.02f, 0f, new[] { grass }).tall = true;
             Add("Short grass", PlantSet.Kind.Grass, Nature + "grass_short.fbx", 170f, new Vector4(0.28f, 1f, 0.12f, 0.15f), 0.6f, 1.3f, 0.7f, 0.02f, 0f, new[] { grass });
             for (int i = 0; i < 4; i++)
                 Add("Fern " + i, PlantSet.Kind.Small, Haven + $"fern_02/fern_02_{i}.fbx", 9f, new Vector4(1f, 0.05f, 0f, 0.5f), 0.7f, 1.3f, 0.5f, 0.02f, 0f, new[] { fern });
@@ -323,7 +355,21 @@ namespace Kaalvan.Editor
             Set("kakar", kakar);
             Set("fearConfig", Data<FearConfig>("Fear"));
             Set("tigressModel", AssetDatabase.LoadAssetAtPath<GameObject>(Cat + "Tigress.fbx"));
-            Set("tigressWalk", AssetDatabase.LoadAllAssetsAtPath(Cat + "Tigress.fbx").OfType<AnimationClip>().First(c => !c.name.StartsWith("__")));
+            SetMoves("tigressMoves", Cat + "Tigress.fbx", TigressMoves.Names);
+            Set("sounds", CreateSounds());
+            Material water = Material("Stream", "Kaalvan/Water");
+            water.SetTexture("_Ripples", Picture(Haven + "mossy_rock/mossy_rock_nor_gl.jpg"));
+            water.SetTexture("_Foam", Picture(Haven + "mossy_rock/mossy_rock_Diffuse.jpg"));
+            Set("water", water);
+            Set("smoke", Material("Smoke", "Kaalvan/Smoke"));
+            Set("steel", GunMaterial("GunSteel", null, new Color(0.055f, 0.06f, 0.07f), 0.75f));
+            Set("wood", GunMaterial("GunWood", Picture(Haven + "pine_bark/pine_bark_Diffuse.jpg"), new Color(0.20f, 0.105f, 0.05f), 0.4f));
+            Set("bright", GunMaterial("GunBright", null, new Color(0.85f, 0.80f, 0.66f), 0.3f));
+            Set("boulder", AssetDatabase.LoadAssetAtPath<Material>(Materials + "Boulder.mat"));
+            Set("boulderMesh", AssetDatabase.LoadAllAssetsAtPath(Haven + "boulder_01/boulder_01_0.fbx").OfType<Mesh>().OrderBy(m => m.name).First());
+            Set("rifleModel", AssetDatabase.LoadAssetAtPath<GameObject>(Root + "Art/Equipment/Rifle500.fbx"));
+            Set("shotgunModel", AssetDatabase.LoadAssetAtPath<GameObject>(Root + "Art/Equipment/Shotgun12.fbx"));
+            s.FindProperty("menuPicture").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture>(Root + "Art/UI/menu.jpg");
             Set("skin", skin);
             Set("face", face);
             Set("fur", fur);
@@ -342,6 +388,15 @@ namespace Kaalvan.Editor
             m.SetTexture("_NormalMap", Picture(Corbett + "corbett_normal.png"));
             m.SetFloat("_Cull", 0f); // coat and shorts are open below
             Switch(m, "_CLIP", "_Clip", hair);
+            return m;
+        }
+
+        private static Material GunMaterial(string name, Texture picture, Color colour, float shine)
+        {
+            Material m = Material(name, "Kaalvan/Metal");
+            m.SetTexture("_BaseMap", picture);
+            m.SetColor("_Colour", colour);
+            m.SetFloat("_Shine", shine);
             return m;
         }
 

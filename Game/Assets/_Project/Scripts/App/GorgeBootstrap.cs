@@ -4,13 +4,18 @@ using Kaalvan.Data;
 using Kaalvan.Gameplay.Animals;
 using Kaalvan.Gameplay.Fear;
 using Kaalvan.Gameplay.Gorge;
+using Kaalvan.Gameplay.Hunt;
 using Kaalvan.Gameplay.Player;
+using Kaalvan.Gameplay.Sound;
 using Kaalvan.UI;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Kaalvan.App
 {
-    /// <summary>Builds the stage 1 proof (SPEC-20): the real gorge, its plants, the tigress and the player.</summary>
+    public enum GameMode { Menu, Hunt, Walk }
+
+    /// <summary>Shows the menu, then builds the real gorge with its plants, animals and the player, for a free walk (SPEC-20) or the last hunt (SPEC-22).</summary>
     public sealed class GorgeBootstrap : MonoBehaviour
     {
         private const float PlantReach = 260f;
@@ -28,12 +33,17 @@ namespace Kaalvan.App
         [SerializeField] private Material corbett, corbettHair;
         [SerializeField] private FearConfig fearConfig;
         [SerializeField] private GameObject tigressModel;
-        [SerializeField] private AnimationClip tigressWalk;
+        [SerializeField] private AnimationClip[] tigressMoves; // in the order of TigressMove
         [SerializeField] private Material skin, face, fur;
         [SerializeField] private KakarConfig kakarConfig;
         [SerializeField] private GameObject kakarModel;
         [SerializeField] private AnimationClip[] kakarMoves; // in the order of KakarMoves
         [SerializeField] private Material kakar;
+        [SerializeField] private SoundSet sounds;
+        [SerializeField] private Material water, smoke, steel, wood, bright, boulder;
+        [SerializeField] private GameObject rifleModel, shotgunModel;
+        [SerializeField] private Mesh boulderMesh;
+        [SerializeField] private Texture menuPicture;
         [SerializeField] private Camera view;
 
         private FearModel _fear;
@@ -42,9 +52,20 @@ namespace Kaalvan.App
         private FurCoat _coat;
         private GorgeHud _hud;
         private PlayerMotor _player;
+        private ForestSound _forest;
+        private BodySound _body;
+        private PersonMoves _person;
+        private PlayerInputReader _input;
+        private FollowCamera _follow;
         private SkinnedMeshRenderer _bodyFull, _bodyLow, _kakarFull, _kakarLow;
         private int _level;
 
+        /// <summary>Skips the menu; used by the automatic check.</summary>
+        public static GameMode First { get; set; }
+
+        public GameMode Mode { get; private set; }
+        public LastHunt Hunt { get; private set; }
+        public BodySound Body => _body;
         public Land Land { get; private set; }
         public Transform Tigress { get; private set; }
         public KakarBrain Kakar { get; private set; }
@@ -55,20 +76,31 @@ namespace Kaalvan.App
         private IEnumerator Start()
         {
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            Mode = First;
+            First = GameMode.Menu;
+            if (Mode == GameMode.Menu) MainMenu.Show(menuPicture, () => Mode = GameMode.Hunt, () => Mode = GameMode.Walk);
+            while (Mode == GameMode.Menu) yield return null;
+            Vector2Int middle = Mode == GameMode.Hunt ? LastHunt.Middle : Vector2Int.zero;
             float began = Time.realtimeSinceStartup;
             LoadingScreen screen = LoadingScreen.Show();
             yield return null;
             Land = new Land(landData.bytes);
             Transform world = new GameObject("World").transform;
-            yield return InParts(GroundBuilder.Build(Land, ground, world), screen, 0f, 0.6f);
+            yield return InParts(GroundBuilder.Build(Land, ground, world, middle), screen, 0f, 0.6f);
             _field = new GameObject("Plants").AddComponent<PlantField>();
-            yield return InParts(_field.Initialise(Land, plants, levels[0], view, PlantReach, 1907), screen, 0.6f, 1f);
+            yield return InParts(_field.Initialise(Land, plants, levels[0], view, PlantReach, 1907, middle), screen, 0.6f, 1f);
+            WaterBuilder.Build(Land, water, world);
             AddTigress();
             Physics.SyncTransforms();
             AddPlayer();
-            AddKakar();
             _fear = new FearModel(fearConfig);
             _heart = gameObject.AddComponent<HeartSound>();
+            _forest = gameObject.AddComponent<ForestSound>();
+            _forest.Initialise(sounds, Land, view.transform);
+            _body = _player.gameObject.AddComponent<BodySound>();
+            _body.Initialise(sounds, Land, _player, _person);
+            if (Mode == GameMode.Hunt) AddHunt();
+            else AddKakar();
             SetLevel(FirstLevel());
             screen.Close();
             Ready = true;
@@ -110,8 +142,11 @@ namespace Kaalvan.App
             _coat.SetLayers(q.furLayers);
             _bodyFull.enabled = _level > 0;
             _bodyLow.enabled = _level == 0;
-            _kakarFull.enabled = _level > 0;
-            _kakarLow.enabled = _level == 0;
+            if (Kakar != null)
+            {
+                _kakarFull.enabled = _level > 0;
+                _kakarLow.enabled = _level == 0;
+            }
             _hud.ShowQuality(q.name);
         }
 
@@ -123,8 +158,14 @@ namespace Kaalvan.App
             var body = animal.GetComponentInChildren<SkinnedMeshRenderer>();
             _coat = animal.AddComponent<FurCoat>();
             _coat.Initialise(body, skin, face, fur);
-            var play = animal.AddComponent<ClipPlayer>();
-            play.Play(tigressWalk);
+            var moves = animal.AddComponent<TigressMoves>();
+            moves.Initialise(tigressMoves, Land.Height);
+            moves.Speed = 0.85f;
+            if (Mode == GameMode.Hunt)
+            {
+                animal.AddComponent<HuntedTigress>().Initialise(Land, moves, tigressMoves[(int)TigressMove.Stand]);
+                return;
+            }
             animal.AddComponent<TrailWalker>().Initialise(Land, Land.Trail, 0.85f, Land.Trail.Count * 0.5f + 16f);
         }
 
@@ -147,6 +188,49 @@ namespace Kaalvan.App
             animal.AddComponent<KakarVoice>().Initialise(Kakar, view.transform);
         }
 
+        private void AddHunt()
+        {
+            Vector2 at = LastHunt.RockPlace;
+            var rock = new GameObject("The last rock", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
+            rock.GetComponent<MeshFilter>().sharedMesh = rock.GetComponent<MeshCollider>().sharedMesh = boulderMesh;
+            rock.GetComponent<MeshRenderer>().sharedMaterial = boulder;
+            Vector3 size = boulderMesh.bounds.size;
+            rock.transform.localScale = new Vector3(6.2f / size.x, 4.6f / size.y, 5.2f / size.z); // 12 to 14 feet stand above the ground
+            rock.transform.position = Land.Point(at.x, at.y) - Vector3.up * (0.7f + boulderMesh.bounds.min.y * rock.transform.localScale.y);
+            Physics.SyncTransforms();
+            Vector3 ledge = Physics.Raycast(Land.Point(at.x, at.y) + Vector3.up * 12f, Vector3.down, out RaycastHit top, 14f) ? top.point : Land.Point(at.x, at.y);
+
+            GameObject Weapon(GameObject model, string name)
+            {
+                // The imported model carries its own turn, so it needs a parent that can be aimed.
+                var gun = new GameObject(name);
+                Instantiate(model, gun.transform, false);
+                gun.GetComponentInChildren<MeshRenderer>().sharedMaterials = new[] { wood, steel, bright };
+                return gun;
+            }
+            GameObject rifle = Weapon(rifleModel, "Rifle"), shotgun = Weapon(shotgunModel, "Shotgun");
+            Vector2 lean = LastHunt.ShotgunPlace;
+            shotgun.transform.SetPositionAndRotation(Land.Point(lean.x, lean.y) + new Vector3(0f, 0.31f, 0f), Quaternion.Euler(-76f, 25f, 0f));
+            var stump = new GameObject("Leaning stone", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
+            stump.GetComponent<MeshFilter>().sharedMesh = stump.GetComponent<MeshCollider>().sharedMesh = boulderMesh;
+            stump.GetComponent<MeshRenderer>().sharedMaterial = boulder;
+            stump.transform.localScale = Vector3.one * (1.5f / size.y);
+            stump.transform.position = Land.Point(lean.x + 0.75f, lean.y + 1.1f) - Vector3.up * (0.35f + boulderMesh.bounds.min.y * stump.transform.localScale.y);
+            GameObject spare = Instantiate(shotgun);
+            shotgun.SetActive(false);
+
+            var gunman = _player.gameObject.AddComponent<Gunman>();
+            gunman.Initialise(_person.transform, view, _follow, _player, sounds, _fear, rifle, shotgun, smoke);
+            Hunt = gameObject.AddComponent<LastHunt>();
+            Hunt.Initialise(Land, view, _follow, _player, _input, gunman, Tigress.GetComponent<HuntedTigress>(), _fear, _forest, sounds, spare.transform, ledge);
+        }
+
+        public static void BackToMenu()
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
         /// <summary>The flattest ground close to a point of the trail.</summary>
         private Vector3 FeedingPlace(int metre)
         {
@@ -167,6 +251,11 @@ namespace Kaalvan.App
         {
             Vector3 start = Land.Trail[Land.Trail.Count / 2];
             Vector3 ahead = Land.Trail[Land.Trail.Count / 2 + 6];
+            if (Mode == GameMode.Hunt)
+            {
+                start = Land.Point(LastHunt.StartPlace.x, LastHunt.StartPlace.y);
+                ahead = Land.Point(LastHunt.Cover.x, LastHunt.Cover.y);
+            }
             var player = new GameObject("Player");
             player.transform.position = Land.Point(start.x, start.z) + Vector3.up * 0.2f;
             player.AddComponent<CharacterController>();
@@ -181,25 +270,31 @@ namespace Kaalvan.App
                 if (body.name == "CorbettLow") _bodyLow = body;
                 else _bodyFull = body;
             }
-            person.AddComponent<PersonMoves>().Initialise(_player, corbettMoves, Land.Height);
-            var follow = view.gameObject.AddComponent<FollowCamera>();
-            follow.Follow(player.transform, Quaternion.LookRotation(ahead - start).eulerAngles.y);
-            var input = player.AddComponent<PlayerInputReader>();
-            player.AddComponent<PlayerController>().Initialise(input, _player, follow);
+            _person = person.AddComponent<PersonMoves>();
+            _person.Initialise(_player, corbettMoves, Land.Height);
+            _follow = view.gameObject.AddComponent<FollowCamera>();
+            _follow.Follow(player.transform, Quaternion.LookRotation(ahead - start).eulerAngles.y);
+            _input = player.AddComponent<PlayerInputReader>();
+            player.AddComponent<PlayerController>().Initialise(_input, _player, _follow);
 
             _hud = new GameObject("UI").AddComponent<GorgeHud>();
-            _hud.Initialise(input);
+            _hud.Initialise(_input);
+            _hud.MenuAsked += BackToMenu;
             _hud.QualityAsked += () => SetLevel((_level + 1) % levels.Length);
-            _hud.MoreNumbers = () => $"heart {_fear.BeatsPerMinute:0}  plants {PlantsDrawn}  kakar {Kakar.State} {Kakar.Senses.Fear:0.0}";
+            _hud.MoreNumbers = () => $"heart {_fear.BeatsPerMinute:0}  plants {PlantsDrawn}  " + (Kakar != null ? $"kakar {Kakar.State} {Kakar.Senses.Fear:0.0}" : "");
         }
 
         private void Update()
         {
             if (_fear == null) return;
             float distance = Vector3.Distance(Tigress.position, _player.Position);
-            float pressure = Mathf.InverseLerp(45f, 6f, distance);
+            float pressure = Hunt != null ? Hunt.Pressure : Mathf.InverseLerp(45f, 6f, distance);
+            if (Hunt == null) _forest.Danger = distance < 30f ? 1f : 0f;
+            _body.Fear = _fear.Fear;
             int beats = _fear.Tick(Time.deltaTime, pressure, _player.CurrentSpeed < 0.2f);
-            if (beats > 0) _heart.Beat(_fear.HeartVolume);
+            if (beats <= 0) return;
+            _heart.Beat(_fear.HeartVolume);
+            if (Hunt != null) Hunt.Gun.Beat();
         }
     }
 }

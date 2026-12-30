@@ -4,6 +4,12 @@ Changes to the game and its documents. Versions: `0.<milestone>.<fix>` before re
 
 ## [Unreleased]
 
+### Stage 2
+- 2026-12-30: The last hunt can be played from start to end: the beat, three cartridges, the tigress on the far slope, her approach, a retry after a charge, the Tahsildar's shotgun, the rock, the ending. New menu with the hunt and a free walk.
+- 2026-12-30: Rifle and shotgun with real sights; the heart moves them. Head, neck and heart area are deadly, everything else wounds.
+- 2026-12-30: Stream, valley floor, and a first set of sounds (forest, steps, breath, guns, tigress, beat).
+- 2026-12-30: Fixed before release: the tigress's heart was 40 cm too high, so a good shot would have missed; the gun hid her.
+
 ### Stage 1
 - 2026-12-30: Barking deer (kakar) in the gorge: own model, six movements, own bark. It sees, hears and smells with the wind; it feeds, freezes, barks, runs, turns round and barks again. It fears Corbett and, twice as much, the tigress. A crouching Corbett shows less.
 - 2026-12-30: Corbett replaces the placeholder: MakeHuman body, own clothes and hat, idle, walk, jog, run and crouch. Feet and hips follow the slope. New CROUCH button (C on a keyboard). Low quality uses a lighter body.

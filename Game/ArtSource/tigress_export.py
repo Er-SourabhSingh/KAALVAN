@@ -25,6 +25,6 @@ for p, k in zip(me.polygons, part): p.material_index = int(k > 0)       # eyes, 
 rig.location = (0, 0, 0); bpy.context.scene.frame_set(0); bpy.context.scene.frame_end = bpy.context.scene.frame_start + int(bpy.context.scene['walk'][1])
 bpy.ops.object.select_all(action='DESELECT'); body.select_set(True); rig.select_set(True); bpy.context.view_layer.objects.active = rig
 bpy.ops.export_scene.fbx(filepath=os.path.join(ART, 'Tigress.fbx'), use_selection=True, object_types={'ARMATURE', 'MESH'}, apply_scale_options='FBX_SCALE_ALL', add_leaf_bones=False,
-                         bake_anim=True, bake_anim_use_nla_strips=False, bake_anim_use_all_actions=False, bake_anim_simplify_factor=0, mesh_smooth_type='FACE', use_tspace=False, axis_forward='-Z', axis_up='Y')
+                         bake_anim=True, bake_anim_use_nla_strips=False, bake_anim_use_all_actions='all' in sys.argv, bake_anim_simplify_factor=0, mesh_smooth_type='FACE', use_tspace=False, axis_forward='-Z', axis_up='Y')
 for f in ('albedo', 'normal', 'fur'): shutil.copy(os.path.join(SRC, f'tigress_{f}.png'), ART)
 print('EXPORTED', ART, os.listdir(ART))

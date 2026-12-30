@@ -1,0 +1,101 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Kaalvan.UI
+{
+    /// <summary>What the hunter needs: the task, the cartridges he has, buttons for the gun, and a black curtain.</summary>
+    public sealed class HuntHud : MonoBehaviour
+    {
+        private Text _task, _words, _cartridges, _aimLabel, _mark;
+        private TapButton _aim, _fire, _load, _again;
+        private RectTransform _canvas, _markBox;
+        private Image _curtain;
+        private Text _story;
+        private float _wordsFor, _curtainWanted, _curtainSpeed = 1f, _curtainNow;
+
+        public event Action AimTapped, FireTapped, LoadTapped, StoryTapped;
+        public bool Black => _curtainNow > 0.98f;
+        public string TaskText => _task.text;
+
+        public void Initialise()
+        {
+            _canvas = UiFactory.Canvas("Hunt canvas");
+            _canvas.SetParent(transform, false);
+            _canvas.GetComponent<Canvas>().sortingOrder = 5;
+            RectTransform safe = UiFactory.Rect("Safe", _canvas, Vector2.zero, Vector2.one);
+            safe.gameObject.AddComponent<SafeArea>();
+            _task = UiFactory.Label(UiFactory.Box("Task", safe, new Vector2(0.5f, 1f), new Vector2(0f, -26f), new Vector2(1000f, 90f)), "", 34, TextAnchor.UpperCenter);
+            _words = UiFactory.Label(UiFactory.Box("Words", safe, new Vector2(0.5f, 0f), new Vector2(0f, 70f), new Vector2(1000f, 130f)), "", 36, TextAnchor.LowerCenter);
+            _words.fontStyle = FontStyle.Italic;
+            _cartridges = UiFactory.Label(UiFactory.Box("Cartridges", safe, new Vector2(1f, 0f), new Vector2(-70f, 640f), new Vector2(420f, 50f)), "", 32, TextAnchor.LowerRight);
+            _aim = UiFactory.Button("AIM", safe, new Vector2(1f, 0f), new Vector2(-60f, 255f), Vector2.one * 170f, true, out _aimLabel);
+            _aim.Tapped += () => AimTapped?.Invoke();
+            _fire = UiFactory.Button("FIRE", safe, new Vector2(1f, 0f), new Vector2(-255f, 255f), Vector2.one * 170f, true, out Text fire);
+            fire.color = new Color(1f, 0.75f, 0.5f);
+            _fire.Tapped += () => FireTapped?.Invoke();
+            _load = UiFactory.Button("LOAD", safe, new Vector2(1f, 0f), new Vector2(-75f, 450f), Vector2.one * 140f, true, out _);
+            _load.Tapped += () => LoadTapped?.Invoke();
+            _markBox = UiFactory.Box("Mark", _canvas, Vector2.zero, Vector2.zero, new Vector2(160f, 70f));
+            _markBox.pivot = Vector2.one * 0.5f;
+            _mark = UiFactory.Label(_markBox, "", 28, TextAnchor.MiddleCenter);
+            _mark.color = new Color(1f, 0.93f, 0.75f, 0.9f);
+
+            RectTransform dark = UiFactory.Rect("Curtain", _canvas, Vector2.zero, Vector2.one);
+            _curtain = UiFactory.Paint(dark, Color.clear);
+            _story = UiFactory.Label(UiFactory.Box("Story", dark, Vector2.one * 0.5f, new Vector2(0f, 40f), new Vector2(1250f, 640f)), "", 40, TextAnchor.MiddleCenter);
+            _story.lineSpacing = 1.15f;
+            _again = UiFactory.Button("Continue", dark, new Vector2(0.5f, 0f), new Vector2(0f, 70f), new Vector2(360f, 100f), false, out _);
+            _again.Tapped += () => StoryTapped?.Invoke();
+            _again.gameObject.SetActive(false);
+            ShowGun(false, false, false, "");
+        }
+
+        public void Task(string text) => _task.text = text;
+
+        public void Say(string text, float seconds = 5f)
+        {
+            _words.text = text;
+            _wordsFor = seconds;
+        }
+
+        public void ShowGun(bool aiming, bool canFire, bool canLoad, string cartridges)
+        {
+            _aimLabel.text = aiming ? "LOWER" : "AIM";
+            _fire.gameObject.SetActive(canFire);
+            _load.gameObject.SetActive(canLoad);
+            _cartridges.text = cartridges;
+        }
+
+        /// <summary>A quiet mark at a place in the world, with the distance. At the edge of the picture when it is behind.</summary>
+        public void Mark(Camera view, Vector3? place)
+        {
+            if (place == null || _curtainNow > 0.5f) { _mark.text = ""; return; }
+            Vector3 p = view.WorldToViewportPoint(place.Value);
+            if (p.z < 0f) { p.x = p.x > 0.5f ? 0f : 1f; p.y = 0.5f; }
+            Vector2 size = _canvas.rect.size;
+            _markBox.anchoredPosition = new Vector2(Mathf.Clamp(p.x, 0.05f, 0.95f) * size.x, Mathf.Clamp(p.y, 0.2f, 0.82f) * size.y);
+            _mark.text = $"◆\n{Vector3.Distance(view.transform.position, place.Value):0} m";
+        }
+
+        public void Curtain(bool closed, float seconds, string story = "", bool button = false)
+        {
+            _curtainWanted = closed ? 1f : 0f;
+            _curtainSpeed = 1f / Mathf.Max(0.05f, seconds);
+            if (closed) _story.text = story;
+            _again.gameObject.SetActive(closed && button);
+        }
+
+        private void Update()
+        {
+            if (_curtain == null) return;
+            _curtainNow = Mathf.MoveTowards(_curtainNow, _curtainWanted, _curtainSpeed * Time.unscaledDeltaTime);
+            _curtain.color = new Color(0.01f, 0.012f, 0.01f, _curtainNow);
+            _story.color = new Color(0.93f, 0.91f, 0.85f, Mathf.InverseLerp(0.6f, 1f, _curtainNow));
+            _wordsFor -= Time.deltaTime;
+            Color c = _words.color;
+            c.a = Mathf.Clamp01(_wordsFor);
+            _words.color = c;
+        }
+    }
+}

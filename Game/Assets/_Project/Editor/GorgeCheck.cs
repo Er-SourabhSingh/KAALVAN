@@ -43,6 +43,7 @@ namespace Kaalvan.Editor
 
         private static void Begin()
         {
+            GorgeBootstrap.First = GameMode.Walk;
             EditorApplication.update -= Tick;
             Steps.Clear();
             _step = _errors = 0;

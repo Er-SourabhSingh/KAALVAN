@@ -74,6 +74,8 @@ Shader "Kaalvan/Ground"
                 half patch = saturate(dot(wide, 1.2));
                 litter *= 0.72 + 0.5 * patch;
                 grass *= 0.80 + 0.35 * patch;
+                // Beyond the drawn blades the ground must carry their colour, or dry slopes look like sand.
+                grass *= lerp(half3(0.60, 0.63, 0.40), half3(0.43, 0.48, 0.235), smoothstep(6, 40, far));
 
                 // Height of each material, taken from its brightness, makes the borders ragged instead of blurred.
                 half4 high = half4(dot(litter, 0.33), dot(grass, 0.33), dot(soil, 0.33), dot(rock, 0.33)) * 0.6 + 0.2;

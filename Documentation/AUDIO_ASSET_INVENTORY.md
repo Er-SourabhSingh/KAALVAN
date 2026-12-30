@@ -1,6 +1,8 @@
 # Audio Asset Inventory
 
-**No sound has been chosen or downloaded.** Licences were not checked for single files yet, so no file is recommended here. This is the shopping list.
+**First set made on 2026-12-30** with `Game/ArtSource/sounds.mjs` from CC0 recordings (AST-016 to AST-028) and calculation: wind, stream, cicadas, steps on leaves, soil and rock, twigs, breath, tigress growls and roars, rifle, shotgun, far shots, loading, the beat (drums, pots, far shouts). Files: `Game/Assets/_Project/Audio/`.
+
+Limits: the growls come from a house cat, not a tiger. The shouts of the beaters are calculated, not voices. The cicadas were recorded in France; a Kumaon recording should replace them. Nobody has judged the sounds by ear yet. The table below stays the full wish list.
 
 ## Source codes
 

@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 858081c283a251546a0c275db551f469, type: 3}
+  m_Name: Sounds
+  m_EditorClassIdentifier: Kaalvan.Data::Kaalvan.Data.SoundSet
+  forestWind: {fileID: 8300000, guid: 29ea14ebb65bec542afc5416f4536ec0, type: 3}
+  stream: {fileID: 8300000, guid: 5d728fe173ba8bf4e8efa17f88d83ae2, type: 3}
+  cicadas: {fileID: 8300000, guid: 4776bc795f2e70943a1e19929f28f5ee, type: 3}
+  breathCalm: {fileID: 8300000, guid: 116faaf95890b984a8d3f5b64ad25c44, type: 3}
+  breathHard: {fileID: 8300000, guid: 4639465e36be04a4490e268fddb597e4, type: 3}
+  beatFar: {fileID: 8300000, guid: 773abea89047bf04ebbaca9b3871a31a, type: 3}
+  shotRifle: {fileID: 8300000, guid: f836727568d723a4693dfb63b6c6b319, type: 3}
+  shotShotgun: {fileID: 8300000, guid: 20c3188377573a345a5bef0930808993, type: 3}
+  shotFar: {fileID: 8300000, guid: 45064dc1ce5a0cb47bd0cd8a108f8bff, type: 3}
+  gunLoad: {fileID: 8300000, guid: 0876268d74697b442aad94de13c6544d, type: 3}
+  gunEmpty: {fileID: 8300000, guid: d3aaa19c3edfa254085a812628210089, type: 3}
+  stepLeaves:
+  - {fileID: 8300000, guid: e3604b95b6c95214eb6cf38f99929d5b, type: 3}
+  - {fileID: 8300000, guid: 0e2e1ea407e647343adaf94538cd576d, type: 3}
+  - {fileID: 8300000, guid: 5f75a055ef1b8074b99887c1ccb43e69, type: 3}
+  - {fileID: 8300000, guid: ce180cb6aec4b57458abf296838628f0, type: 3}
+  - {fileID: 8300000, guid: 7546f2bfc68ead54c9c30bbdd53c04f6, type: 3}
+  - {fileID: 8300000, guid: 54054116ecd4e9b4788808cf4e7d57bb, type: 3}
+  - {fileID: 8300000, guid: b274ae6197800634488eea1ebed5d062, type: 3}
+  - {fileID: 8300000, guid: ec048822134cba14fbcfdeb2f5f05eb0, type: 3}
+  stepSoil:
+  - {fileID: 8300000, guid: eb37c3bc82295c14f8ea0cd06accc586, type: 3}
+  - {fileID: 8300000, guid: e64c6753feb23434eb27beb592a920f9, type: 3}
+  - {fileID: 8300000, guid: 86135a88bd120bd4cbaf70a338316620, type: 3}
+  - {fileID: 8300000, guid: 4eb0aad91fac0584e8b9619ca5c04fa1, type: 3}
+  - {fileID: 8300000, guid: c0619f4e74455d649a9189241d865ee6, type: 3}
+  - {fileID: 8300000, guid: 1801262a77e775846af06ffb2a41cee0, type: 3}
+  stepRock:
+  - {fileID: 8300000, guid: 6f7d56d32457f8d48ae02fdaa7bc1db0, type: 3}
+  - {fileID: 8300000, guid: e632adeb42f558f49ab5b01498ec5ef1, type: 3}
+  - {fileID: 8300000, guid: a04d1d6e37a3d3e4f8dd31687279f886, type: 3}
+  - {fileID: 8300000, guid: 7ca3f616cee15aa4b8828020614f23d6, type: 3}
+  - {fileID: 8300000, guid: 299959a745160484096dc991b1e052ba, type: 3}
+  - {fileID: 8300000, guid: 97915c564d3b1cf4ab803452cc4a5169, type: 3}
+  twig:
+  - {fileID: 8300000, guid: 088f054f0c4f08f4baa419e6f2978c0c, type: 3}
+  - {fileID: 8300000, guid: b1711523fb3638d429c2144fbfe894a3, type: 3}
+  - {fileID: 8300000, guid: 49957743b05f2a642bf4365f71a6c921, type: 3}
+  - {fileID: 8300000, guid: 8abc8568f79605d46a9801122e487302, type: 3}
+  tigressGrowl:
+  - {fileID: 8300000, guid: 0270fc1175162fc49bb880dc4edd0aec, type: 3}
+  - {fileID: 8300000, guid: 8bab315bed06c784f90d01cbc23ecf48, type: 3}
+  - {fileID: 8300000, guid: d1464e76e36a136408379ec0ab8f9c25, type: 3}
+  - {fileID: 8300000, guid: d7419a72c4896a64ba005753568bc7ab, type: 3}
+  tigressRoar:
+  - {fileID: 8300000, guid: 02c88afb16daa074e91b31d9af95cdf6, type: 3}
+  - {fileID: 8300000, guid: 6fa021bffb290644da657cf68c00bc0a, type: 3}

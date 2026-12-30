@@ -12,6 +12,9 @@ Models here are made by scripts, so every change can be repeated. Tool: Blender 
 | `corbett_bake.py` | One light mesh, a Low version and the picture atlas. Try size 64 first; 2048 takes about 5 minutes |
 | `corbett_moves.py` | Idle, walk, jog, run, crouch. `check` for pictures, `video`, `export` for Unity |
 | `kakar.py` | Barking deer: body, 30 bones, colours, graze, look, alert, bark, walk, run, and a Low version. `stills`, `video`, `export` for Unity |
+| `tigress_moves.py` | Run, stand, threat, leap, lie, dead for the painted tigress. `check`, `export` |
+| `guns.py` | Double rifle, shotgun, cartridge. `export` |
+| `sounds.mjs` | All sounds, from CC0 recordings and calculation. Run with Node; needs ffmpeg |
 | `nature.py` | `cards` first, then `oak`, `pine`, `grass`, `rocks`. Rocks and fern come from Poly Haven (CC0) and must be downloaded first |
 | `gorge_data.mjs` | Packs the real heights and the main stream for the game. Run with Node |
 

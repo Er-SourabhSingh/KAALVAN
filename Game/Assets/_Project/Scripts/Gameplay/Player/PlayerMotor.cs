@@ -32,6 +32,9 @@ namespace Kaalvan.Gameplay.Player
         public bool Grounded => _controller.isGrounded;
         public bool Crouching { get; private set; }
 
+        /// <summary>With the gun at the shoulder he moves slowly and faces where he aims.</summary>
+        public bool Aiming { get; set; }
+
         public void Initialise(PlayerMovementConfig config)
         {
             _config = config;
@@ -80,6 +83,17 @@ namespace Kaalvan.Gameplay.Player
             RecoverFromFall();
         }
 
+        /// <summary>Moves the person at once, for a new start.</summary>
+        public void PutAt(Vector3 point, float yaw)
+        {
+            _controller.enabled = false;
+            transform.SetPositionAndRotation(point, Quaternion.Euler(0f, yaw, 0f));
+            _controller.enabled = true;
+            _safePosition = point;
+            _horizontal = Vector3.zero;
+            _vertical = 0f;
+        }
+
         private void SetHeight(float height)
         {
             _controller.height = height;
@@ -94,7 +108,7 @@ namespace Kaalvan.Gameplay.Player
 
         private void MoveHorizontally(bool grounded, float dt)
         {
-            float speed = _config.SpeedFor(_intent.Move.magnitude, _intent.Run, Crouching);
+            float speed = _config.SpeedFor(_intent.Move.magnitude, _intent.Run && !Aiming, Crouching || Aiming);
             Vector3 direction = Quaternion.Euler(0f, _viewYaw, 0f) *
                                 new Vector3(_intent.Move.x, 0f, _intent.Move.y).normalized;
             Vector3 target = direction * speed;
@@ -102,7 +116,9 @@ namespace Kaalvan.Gameplay.Player
             if (!grounded) rate *= _config.airControl;
             _horizontal = Vector3.MoveTowards(_horizontal, target, rate * dt);
 
-            if (speed > 0f)
+            if (Aiming)
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.Euler(0f, _viewYaw, 0f), _config.turnSpeed * dt);
+            else if (speed > 0f)
                 transform.rotation = Quaternion.RotateTowards(transform.rotation,
                     Quaternion.LookRotation(direction), _config.turnSpeed * dt);
         }

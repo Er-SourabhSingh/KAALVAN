@@ -19,6 +19,10 @@ namespace Kaalvan.Gameplay.Player
         private float _sunk;
 
         public float Yaw { get; private set; }
+        public float Pitch => _pitch;
+
+        /// <summary>Less than 1 while looking over the sights.</summary>
+        public float TurnFactor { get; set; } = 1f;
 
         /// <summary>The camera sinks with a crouching player.</summary>
         public bool Lowered { get; set; }
@@ -28,11 +32,13 @@ namespace Kaalvan.Gameplay.Player
             _target = target;
             _currentDistance = distance;
             Yaw = yaw;
+            _pitch = 12f;
         }
 
         /// <summary>x turns right, y looks up.</summary>
         public void Rotate(Vector2 degrees)
         {
+            degrees *= TurnFactor;
             Yaw = Mathf.Repeat(Yaw + degrees.x, 360f);
             _pitch = Mathf.Clamp(_pitch - degrees.y, minPitch, maxPitch);
         }

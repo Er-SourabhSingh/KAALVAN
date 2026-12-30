@@ -42,6 +42,19 @@ Status: `Todo`, `Blocked`, `In Progress`, `In Review`, `Done`. The 1974 list is 
 
 T-2101 is `Done`. T-2104 is `Done` (owner approved, 2026-12-30). T-2102, T-2103 and T-2105 are `In Review` (owner judges). T-2106 is `In Progress`. T-2107 is `Blocked` until low and medium phones exist; the others are `Todo`. Later stages get tasks when their spec is written.
 
+## Stage 2: the last hunt (SPEC-22)
+
+| ID | Task | Status |
+|---|---|---|
+| T-2201 | Stream bed, water, valley floor | Review |
+| T-2202 | Sounds: forest, steps, breath, guns, tigress, beat | Review |
+| T-2203 | Rifle and shotgun models, aiming, cartridges, hit rules | Review |
+| T-2204 | Tigress: run, stand, snarl, climb, fall | Review |
+| T-2205 | The course of the hunt, retry, ending | Review |
+| T-2206 | Menu | Review |
+| T-2207 | Tahsildar and beaters as people (needs SPEC-21) | Todo |
+| T-2208 | Phone measurement and owner's judgement | Blocked |
+
 ## Idea backlog
 
 | Date | Idea | Decision |
