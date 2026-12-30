@@ -16,8 +16,12 @@ namespace Kaalvan.Gameplay.Player
         private Transform _target;
         private float _pitch = 12f;
         private float _currentDistance;
+        private float _sunk;
 
         public float Yaw { get; private set; }
+
+        /// <summary>The camera sinks with a crouching player.</summary>
+        public bool Lowered { get; set; }
 
         public void Follow(Transform target, float yaw)
         {
@@ -37,7 +41,8 @@ namespace Kaalvan.Gameplay.Player
         {
             if (_target == null) return;
             Quaternion rotation = Quaternion.Euler(_pitch, Yaw, 0f);
-            Vector3 pivot = _target.position + Vector3.up * height;
+            _sunk = Mathf.MoveTowards(_sunk, Lowered ? 0.5f : 0f, 1.6f * Time.deltaTime);
+            Vector3 pivot = _target.position + Vector3.up * (height - _sunk);
             Vector3 focus = pivot + rotation * Vector3.right * Clear(pivot, rotation * Vector3.right, shoulder);
             float free = Clear(focus, rotation * Vector3.back, distance);
             // Move in at once so walls are never seen from inside; move out gently.

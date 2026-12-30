@@ -11,8 +11,8 @@ namespace Kaalvan.UI
         private PlayerInputReader _input;
         private TouchStick _stick;
         private TouchLook _look;
-        private Text _runLabel, _qualityLabel, _numbers;
-        private bool _runShown;
+        private Text _runLabel, _crouchLabel, _qualityLabel, _numbers;
+        private bool _runShown, _crouchShown;
         private float _timer, _worst;
         private int _frames;
 
@@ -45,6 +45,8 @@ namespace Kaalvan.UI
 
             UiFactory.Button("RUN", safe, new Vector2(1f, 0f), new Vector2(-60f, 60f), Vector2.one * 170f, true, out _runLabel)
                 .Tapped += input.ToggleRun;
+            UiFactory.Button("CROUCH", safe, new Vector2(1f, 0f), new Vector2(-255f, 60f), Vector2.one * 170f, true, out _crouchLabel)
+                .Tapped += input.ToggleCrouch;
             UiFactory.Button("Quality", safe, Vector2.one, new Vector2(-40f, -30f), new Vector2(260f, 90f), false, out _qualityLabel)
                 .Tapped += () => QualityAsked?.Invoke();
             _numbers = UiFactory.Label(UiFactory.Box("Numbers", safe, new Vector2(0f, 1f), new Vector2(30f, -24f), new Vector2(900f, 40f)), "", 26, TextAnchor.UpperLeft);
@@ -59,6 +61,11 @@ namespace Kaalvan.UI
             {
                 _runShown = _input.RunOn;
                 _runLabel.text = _runShown ? "RUN\nON" : "RUN";
+            }
+            if (_crouchShown != _input.CrouchOn)
+            {
+                _crouchShown = _input.CrouchOn;
+                _crouchLabel.text = _crouchShown ? "CROUCH\nON" : "CROUCH";
             }
             _frames++;
             _worst = Mathf.Max(_worst, Time.unscaledDeltaTime);

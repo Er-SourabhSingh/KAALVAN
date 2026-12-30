@@ -4,6 +4,7 @@ using System.Linq;
 using Kaalvan.App;
 using Kaalvan.Data;
 using Kaalvan.Gameplay.Gorge;
+using Kaalvan.Gameplay.Player;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.SceneManagement;
@@ -19,6 +20,8 @@ namespace Kaalvan.Editor
         private const string Root = "Assets/_Project/";
         private const string Nature = Root + "Art/Nature/";
         private const string Cat = Root + "Art/Animals/Tigress/";
+        private const string People = Root + "Art/People/";
+        private const string Corbett = People + "Corbett/";
         private const string Haven = "Assets/ThirdParty/PolyHaven/";
         private const string Materials = Root + "Art/Materials/Gorge/";
         public const string ScenePath = Root + "Scenes/Gorge.unity";
@@ -42,7 +45,7 @@ namespace Kaalvan.Editor
 
         private static void ImportPictures()
         {
-            foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { Root + "Art/Nature", Root + "Art/Animals", "Assets/ThirdParty/PolyHaven" }))
+            foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { Root + "Art/Nature", Root + "Art/People", Root + "Art/Animals", "Assets/ThirdParty/PolyHaven" }))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 var importer = (TextureImporter)AssetImporter.GetAtPath(path);
@@ -63,7 +66,7 @@ namespace Kaalvan.Editor
                 var phone = importer.GetPlatformTextureSettings("Android");
                 phone.overridden = true;
                 phone.maxTextureSize = 2048;
-                phone.format = path.StartsWith(Cat) || bumps ? TextureImporterFormat.ASTC_5x5 : TextureImporterFormat.ASTC_6x6;
+                phone.format = path.StartsWith(Cat) || path.StartsWith(People) || bumps ? TextureImporterFormat.ASTC_5x5 : TextureImporterFormat.ASTC_6x6;
                 importer.SetPlatformTextureSettings(phone);
                 if (EditorUtility.IsDirty(importer)) importer.SaveAndReimport();
             }
@@ -71,11 +74,11 @@ namespace Kaalvan.Editor
 
         private static void ImportModels()
         {
-            foreach (string guid in AssetDatabase.FindAssets("t:Model", new[] { Root + "Art/Nature", Root + "Art/Animals", "Assets/ThirdParty/PolyHaven" }))
+            foreach (string guid in AssetDatabase.FindAssets("t:Model", new[] { Root + "Art/Nature", Root + "Art/People", Root + "Art/Animals", "Assets/ThirdParty/PolyHaven" }))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 var importer = (ModelImporter)AssetImporter.GetAtPath(path);
-                bool animal = path.StartsWith(Cat);
+                bool person = path.StartsWith(People), animal = path.StartsWith(Cat) || person;
                 importer.materialImportMode = ModelImporterMaterialImportMode.None;
                 importer.importCameras = importer.importLights = importer.importBlendShapes = false;
                 importer.importAnimation = animal;
@@ -90,7 +93,7 @@ namespace Kaalvan.Editor
                     ModelImporterClipAnimation[] clips = importer.defaultClipAnimations;
                     foreach (ModelImporterClipAnimation clip in clips)
                     {
-                        clip.name = "Walk";
+                        clip.name = person ? clip.takeName.Substring(clip.takeName.LastIndexOf('|') + 1) : "Walk";
                         clip.loopTime = true;
                     }
                     importer.clipAnimations = clips;
@@ -295,7 +298,14 @@ namespace Kaalvan.Editor
             Set("ground", ground);
             Set("plants", plants);
             Set("movement", Data<PlayerMovementConfig>("PlayerMovement"));
-            Set("placeholderColours", Data<ForestPalette>("ForestPalette"));
+            Set("corbettModel", AssetDatabase.LoadAssetAtPath<GameObject>(Corbett + "Corbett.fbx"));
+            Set("corbett", PersonMaterial("Corbett", false));
+            Set("corbettHair", PersonMaterial("CorbettHair", true));
+            AnimationClip[] moves = AssetDatabase.LoadAllAssetsAtPath(Corbett + "Corbett.fbx").OfType<AnimationClip>().ToArray();
+            SerializedProperty clips = s.FindProperty("corbettMoves");
+            clips.arraySize = GaitBlend.Names.Length;
+            for (int i = 0; i < GaitBlend.Names.Length; i++)
+                clips.GetArrayElementAtIndex(i).objectReferenceValue = moves.FirstOrDefault(c => c.name == GaitBlend.Names[i]) ?? throw new BuildFailedException("Missing movement: " + GaitBlend.Names[i]);
             Set("fearConfig", Data<FearConfig>("Fear"));
             Set("tigressModel", AssetDatabase.LoadAssetAtPath<GameObject>(Cat + "Tigress.fbx"));
             Set("tigressWalk", AssetDatabase.LoadAllAssetsAtPath(Cat + "Tigress.fbx").OfType<AnimationClip>().First(c => !c.name.StartsWith("__")));
@@ -308,6 +318,16 @@ namespace Kaalvan.Editor
             for (int i = 0; i < levels.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = levels[i];
             s.ApplyModifiedPropertiesWithoutUndo();
             EditorSceneManager.SaveScene(scene, ScenePath);
+        }
+
+        private static Material PersonMaterial(string name, bool hair)
+        {
+            Material m = Material(name, "Kaalvan/Person");
+            m.SetTexture("_BaseMap", Picture(Corbett + "corbett_albedo.png"));
+            m.SetTexture("_NormalMap", Picture(Corbett + "corbett_normal.png"));
+            m.SetFloat("_Cull", 0f); // coat and shorts are open below
+            Switch(m, "_CLIP", "_Clip", hair);
+            return m;
         }
 
         private static Material CatMaterial(string name, bool hair, bool twoSided)

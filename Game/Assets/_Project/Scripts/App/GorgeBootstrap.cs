@@ -19,7 +19,9 @@ namespace Kaalvan.App
         [SerializeField] private PlantSet plants;
         [SerializeField] private QualityProfile[] levels; // Low, Medium, High
         [SerializeField] private PlayerMovementConfig movement;
-        [SerializeField] private ForestPalette placeholderColours;
+        [SerializeField] private GameObject corbettModel;
+        [SerializeField] private AnimationClip[] corbettMoves; // in the order of GaitBlend
+        [SerializeField] private Material corbett, corbettHair;
         [SerializeField] private FearConfig fearConfig;
         [SerializeField] private GameObject tigressModel;
         [SerializeField] private AnimationClip tigressWalk;
@@ -32,6 +34,7 @@ namespace Kaalvan.App
         private FurCoat _coat;
         private GorgeHud _hud;
         private PlayerMotor _player;
+        private SkinnedMeshRenderer _bodyFull, _bodyLow;
         private int _level;
 
         public Land Land { get; private set; }
@@ -95,6 +98,8 @@ namespace Kaalvan.App
             else Shader.DisableKeyword("KAALVAN_GROUND_BUMPS");
             _field.SetQuality(q);
             _coat.SetLayers(q.furLayers);
+            _bodyFull.enabled = _level > 0;
+            _bodyLow.enabled = _level == 0;
             _hud.ShowQuality(q.name);
         }
 
@@ -121,7 +126,15 @@ namespace Kaalvan.App
             _player = player.AddComponent<PlayerMotor>();
             _player.Initialise(movement);
             _player.FallLimit = -200f;
-            player.AddComponent<PlayerVisual>().Initialise(_player, placeholderColours);
+            GameObject person = Instantiate(corbettModel, player.transform, false);
+            person.name = "Corbett";
+            foreach (SkinnedMeshRenderer body in person.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                body.sharedMaterials = new[] { corbett, corbettHair };
+                if (body.name == "CorbettLow") _bodyLow = body;
+                else _bodyFull = body;
+            }
+            person.AddComponent<PersonMoves>().Initialise(_player, corbettMoves, Land.Height);
             var follow = view.gameObject.AddComponent<FollowCamera>();
             follow.Follow(player.transform, Quaternion.LookRotation(ahead - start).eulerAngles.y);
             var input = player.AddComponent<PlayerInputReader>();

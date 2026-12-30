@@ -8,6 +8,8 @@ namespace Kaalvan.Gameplay.Player
     [RequireComponent(typeof(CharacterController))]
     public sealed class PlayerMotor : MonoBehaviour, IThreat
     {
+        private const float StandHeight = 1.75f, CrouchHeight = 1.25f;
+
         private PlayerMovementConfig _config;
         private CharacterController _controller;
         private PlayerIntent _intent;
@@ -28,14 +30,14 @@ namespace Kaalvan.Gameplay.Player
 
         public float CurrentSpeed { get; private set; }
         public bool Grounded => _controller.isGrounded;
+        public bool Crouching { get; private set; }
 
         public void Initialise(PlayerMovementConfig config)
         {
             _config = config;
             _controller = GetComponent<CharacterController>();
-            _controller.height = 1.75f;
             _controller.radius = 0.3f;
-            _controller.center = Vector3.up * 0.875f;
+            SetHeight(StandHeight);
             _controller.slopeLimit = 45f;
             _controller.stepOffset = 0.35f;
             _controller.minMoveDistance = 0f;
@@ -58,6 +60,11 @@ namespace Kaalvan.Gameplay.Player
             _sinceGrounded = grounded ? 0f : _sinceGrounded + dt;
             _sinceJumpAsked += dt;
 
+            if (_intent.Crouch != Crouching && (_intent.Crouch || RoomToStand()))
+            {
+                Crouching = _intent.Crouch;
+                SetHeight(Crouching ? CrouchHeight : StandHeight);
+            }
             MoveHorizontally(grounded, dt);
             float fall = MoveVertically(grounded, dt);
 
@@ -73,9 +80,21 @@ namespace Kaalvan.Gameplay.Player
             RecoverFromFall();
         }
 
+        private void SetHeight(float height)
+        {
+            _controller.height = height;
+            _controller.center = Vector3.up * (height * 0.5f);
+        }
+
+        private bool RoomToStand()
+        {
+            Vector3 head = transform.position + Vector3.up * (CrouchHeight - _controller.radius + 0.02f);
+            return !Physics.SphereCast(head, _controller.radius * 0.9f, Vector3.up, out _, StandHeight - CrouchHeight, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        }
+
         private void MoveHorizontally(bool grounded, float dt)
         {
-            float speed = _config.SpeedFor(_intent.Move.magnitude, _intent.Run);
+            float speed = _config.SpeedFor(_intent.Move.magnitude, _intent.Run, Crouching);
             Vector3 direction = Quaternion.Euler(0f, _viewYaw, 0f) *
                                 new Vector3(_intent.Move.x, 0f, _intent.Move.y).normalized;
             Vector3 target = direction * speed;
@@ -109,7 +128,7 @@ namespace Kaalvan.Gameplay.Player
             _noiseTimer -= dt;
             if (_noiseTimer > 0f || !_controller.isGrounded) return;
             _noiseTimer = _config.noiseInterval;
-            NoiseSystem.Emit(transform.position, _config.NoiseFor(CurrentSpeed));
+            NoiseSystem.Emit(transform.position, _config.NoiseFor(CurrentSpeed, Crouching));
             _safePosition = transform.position;
         }
 

@@ -21,6 +21,7 @@ namespace Kaalvan.Gameplay.Player
         {
             if (_motor == null || Time.timeScale <= 0f) return;
             _camera.Rotate(_input.ConsumeLook());
+            _camera.Lowered = _motor.Crouching;
             _motor.SetIntent(_input.ReadIntent(), _camera.Yaw);
         }
     }

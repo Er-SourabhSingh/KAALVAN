@@ -114,7 +114,9 @@ The search on 29 December 2026 found **no free tiger that is realistic, rigged, 
 | AST-011 | rock_moss_set_01 | Kless Gyzen | [Poly Haven](https://polyhaven.com/a/rock_moss_set_01) | [CC0](https://polyhaven.com/license) | 2026-12-29 | Not required; we thank Poly Haven and the author | Mossy rocks |
 | AST-012 | rock_07 | Jenelle van Heerden | [Poly Haven](https://polyhaven.com/a/rock_07) | [CC0](https://polyhaven.com/license) | 2026-12-29 | Not required; we thank Poly Haven and the author | Stones |
 | AST-013 | dry_branches_medium_01 | Rico Cilliers | [Poly Haven](https://polyhaven.com/a/dry_branches_medium_01) | [CC0](https://polyhaven.com/license) | 2026-12-29 | Not required; we thank Poly Haven and the author | Dead branches |
+| AST-014 | MPFB 2.0.18, human body generator for Blender (tool), and the body it makes | MakeHuman Community | [Blender extensions](https://extensions.blender.org/add-ons/mpfb/) | Tool GPL-3.0 (not shipped in the game); bodies and core assets [CC0](https://static.makehumancommunity.org/about/license.html) | 2026-12-30 | Not required; we thank the MakeHuman Community | Corbett: head, hands, knees, skeleton |
+| AST-015 | MakeHuman system assets, CC0 pack: skin middleage_caucasian_male, hair short04, eyebrow012, eyelashes01, low-poly eyes with blue_eye | Data Collection AB, Joel Palmius, Jonas Hauquier | [MakeHuman](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | CC0, also stated inside the files | 2026-12-30 | Not required; we thank the MakeHuman Community | Corbett: skin, hair, eyes |
 
-Made by us with scripts, no licence needed: tigress, banj oak, chir pine, grass, heartbeat sound.
+Made by us with scripts, no licence needed: Corbett's clothes, hat, moustache and movements, tigress, banj oak, chir pine, grass, heartbeat sound.
 
 The in-game Credits screen is made from this table.

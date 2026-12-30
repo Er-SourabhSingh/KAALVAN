@@ -8,6 +8,9 @@ Models here are made by scripts, so every change can be repeated. Tool: Blender 
 | `tigress_face.py`, `tigress_coat.py` | Face parts; stripes, normals and hair pictures. Used by `tigress.py` |
 | `tigress_preview.py` | Pictures and video of the coloured tigress |
 | `tigress_export.py` | Writes the tigress into the Unity project |
+| `corbett.py` | Corbett: body, cloth simulation, clothes. Needs the MPFB add-on and the MakeHuman system assets (CC0), see AST-014 and AST-015 |
+| `corbett_bake.py` | One light mesh, a Low version and the picture atlas. Try size 64 first; 2048 takes about 5 minutes |
+| `corbett_moves.py` | Idle, walk, jog, run, crouch. `check` for pictures, `video`, `export` for Unity |
 | `nature.py` | `cards` first, then `oak`, `pine`, `grass`, `rocks`. Rocks and fern come from Poly Haven (CC0) and must be downloaded first |
 | `gorge_data.mjs` | Packs the real heights and the main stream for the game. Run with Node |
 

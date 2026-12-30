@@ -2,6 +2,27 @@
 
 One entry per working session, newest first: what was done, what was learned, what is next, hours spent.
 
+## 2026-12-30: Corbett
+
+**Done**
+- MPFB (MakeHuman for Blender) installed after the owner agreed; checksum and licence checked.
+- Body, clothes, moustache, hat and bag built by `corbett.py`; cloth folds from a cloth simulation. `corbett_bake.py` makes one mesh and one picture atlas, `corbett_moves.py` the movements.
+- 18,715 triangles on Medium and High, 7,486 on Low. This is above the 10,000 planned for main people; phone measurement decides.
+- `GaitBlend` and `PersonMoves` mix the movements by speed and set both feet on the slope.
+- Owner: build one thing at a time. SPEC-21 (village people) drafted, waiting.
+
+**Learned**
+- Coat and shorts must share the same bone weights where they overlap, or the shorts come through.
+- Test the whole bake at a tiny picture size first; two long bakes were lost to one selection mistake.
+
+**Known gaps**
+- Moustache, blue eyes, hat and coat are usual for the time, not documented for 1907.
+- Nothing in his hands yet. The rifle belongs to stage 2. No blinking, no jump or landing movement.
+- Not seen on a phone.
+
+**Next**
+- Owner judges Corbett. After the OK: barking deer (T-2105).
+
 ## 2026-12-29: The gorge can be walked
 
 **Done**

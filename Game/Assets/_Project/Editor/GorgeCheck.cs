@@ -72,7 +72,15 @@ namespace Kaalvan.Editor
             Steps.Add(() => { Shot("5-tigress-front-low"); _game.SetLevel(2); BesideTigress(0.7f, 0.8f, 2.0f); });
             Steps.Add(() => { Shot("5b-face"); Look(new Vector3(-12f, 14f, -30f), new Vector3(120f, -45f, 40f)); });
             Steps.Add(() => { Shot("6-gorge"); Look(new Vector3(-6f, 1.7f, 4f), new Vector3(-40f, 4f, 30f)); });
-            Steps.Add(() => { Shot("7-uphill"); Free(false); _from = _game.Player.position; input().SetStick(Vector2.up); _until = Time.time + 6f; });
+            Steps.Add(() => { Shot("7-uphill"); BesidePlayer(0.35f, 1.6f, 1.25f, 1.5f); });
+            Steps.Add(() => { Shot("9-corbett-face"); BesidePlayer(0.9f, 1.2f, 2.6f, 0.95f); });
+            Steps.Add(() => { Shot("9b-corbett-front"); _game.SetLevel(0); BesidePlayer(0.9f, 1.2f, 2.6f, 0.95f); });
+            Steps.Add(() => { Shot("9c-corbett-front-low"); _game.SetLevel(2); input().SetStick(Vector2.up * 0.4f); _until = Time.time + 2f; });
+            Steps.Add(() => { BesidePlayer(2.6f, 1.0f, 0.4f, 0.9f); Shot("10-corbett-walk"); Feet("walking"); input().ToggleCrouch(); _until = Time.time + 1.5f; });
+            Steps.Add(() => { BesidePlayer(2.6f, 0.9f, 0.4f, 0.7f); Shot("11-corbett-crouch"); Feet("crouching"); input().ToggleCrouch(); input().ToggleRun(); _until = Time.time + 1.5f; });
+            Steps.Add(() => { BesidePlayer(2.8f, 1.0f, 0.4f, 0.9f); Shot("12-corbett-run"); input().ToggleRun(); input().SetStick(Vector2.zero); _until = Time.time + 1f; });
+            Steps.Add(() => { Feet("standing"); BesidePlayer(-2.2f, 0.9f, 0.6f, 0.8f); });
+            Steps.Add(() => { Shot("13-corbett-stand"); Free(false); _from = _game.Player.position; input().SetStick(Vector2.up); _until = Time.time + 6f; });
             Steps.Add(() =>
             {
                 Vector3 now = _game.Player.position;
@@ -110,6 +118,24 @@ namespace Kaalvan.Editor
             Free(true);
             from.y += _game.Land.Height(from.x, from.z);
             Camera.main.transform.SetPositionAndRotation(from, Quaternion.LookRotation(to - (to.y < -20f ? from : new Vector3(from.x, from.y - _game.Land.Height(from.x, from.z), from.z))));
+        }
+
+        private static void BesidePlayer(float side, float up, float ahead, float aim)
+        {
+            Free(true);
+            Transform man = _game.Player;
+            Vector3 eye = man.position + man.right * side + man.forward * ahead;
+            eye.y = Mathf.Max(man.position.y + up, _game.Land.Height(eye.x, eye.z) + 0.3f);
+            Camera.main.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(man.position + Vector3.up * aim - eye));
+        }
+
+        /// <summary>Height of both ankles above the ground below them; about 0.09 m when a foot stands flat.</summary>
+        private static void Feet(string when)
+        {
+            string text = "";
+            foreach (Transform t in _game.Player.GetComponentsInChildren<Transform>())
+                if (t.name == "foot_l" || t.name == "foot_r") text += $" {t.name} {t.position.y - _game.Land.Height(t.position.x, t.position.z):0.000}";
+            Debug.Log($"GORGECHECK {when}: ankles above ground{text}, speed {_game.Player.GetComponent<PlayerMotor>().CurrentSpeed:0.00}");
         }
 
         private static void BesideTigress(float side, float up, float ahead)

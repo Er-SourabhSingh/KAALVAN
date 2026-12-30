@@ -11,6 +11,7 @@ namespace Kaalvan.Gameplay.Player
         private bool _jump;
 
         public bool RunOn { get; private set; }
+        public bool CrouchOn { get; private set; }
 
         public void SetStick(Vector2 value)
         {
@@ -20,7 +21,18 @@ namespace Kaalvan.Gameplay.Player
 
         public void AddLook(Vector2 degrees) => _look += degrees;
         public void PressJump() => _jump = true;
-        public void ToggleRun() => RunOn = !RunOn;
+        /// <summary>Running and crouching end each other.</summary>
+        public void ToggleRun()
+        {
+            RunOn = !RunOn;
+            if (RunOn) CrouchOn = false;
+        }
+
+        public void ToggleCrouch()
+        {
+            CrouchOn = !CrouchOn;
+            if (CrouchOn) RunOn = false;
+        }
 
         public void Clear()
         {
@@ -32,11 +44,13 @@ namespace Kaalvan.Gameplay.Player
 
         public PlayerIntent ReadIntent()
         {
-            var intent = new PlayerIntent { Move = _stick, Run = RunOn, Jump = _jump };
+            var intent = new PlayerIntent { Move = _stick, Run = RunOn, Jump = _jump, Crouch = CrouchOn };
             _jump = false;
 
             Keyboard keys = Keyboard.current;
             if (keys == null) return intent;
+            if (keys.cKey.wasPressedThisFrame) ToggleCrouch();
+            intent.Crouch = CrouchOn && !keys.leftShiftKey.isPressed;
             var move = new Vector2(
                 (keys.dKey.isPressed ? 1f : 0f) - (keys.aKey.isPressed ? 1f : 0f),
                 (keys.wKey.isPressed ? 1f : 0f) - (keys.sKey.isPressed ? 1f : 0f));

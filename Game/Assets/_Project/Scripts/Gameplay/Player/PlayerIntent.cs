@@ -7,6 +7,7 @@ namespace Kaalvan.Gameplay.Player
     {
         public Vector2 Move;
         public bool Run;
+        public bool Crouch;
         public bool Jump;
     }
 }

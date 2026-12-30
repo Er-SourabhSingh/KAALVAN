@@ -6,6 +6,7 @@ namespace Kaalvan.Data
     public sealed class PlayerMovementConfig : ScriptableObject
     {
         [Header("Speed (metres per second)")]
+        public float crouchSpeed = 0.9f;
         public float walkSpeed = 1.8f;
         public float jogSpeed = 3.5f;
         public float runSpeed = 5.5f;
@@ -25,21 +26,24 @@ namespace Kaalvan.Data
         public float jumpBuffer = 0.1f;
 
         [Header("Noise radius (metres)")]
+        public float crouchNoise = 3f;
         public float walkNoise = 8f;
         public float jogNoise = 14f;
         public float runNoise = 20f;
         public float noiseInterval = 0.4f;
 
-        public float SpeedFor(float stick, bool run)
+        public float SpeedFor(float stick, bool run, bool crouch = false)
         {
             if (stick < deadZone) return 0f;
+            if (crouch) return crouchSpeed;
             if (run) return runSpeed;
             return stick < jogThreshold ? walkSpeed : jogSpeed;
         }
 
-        public float NoiseFor(float speed)
+        public float NoiseFor(float speed, bool crouch = false)
         {
             if (speed < 0.3f) return 0f;
+            if (crouch) return crouchNoise;
             if (speed <= walkSpeed + 0.3f) return walkNoise;
             return speed <= jogSpeed + 0.3f ? jogNoise : runNoise;
         }

@@ -32,6 +32,9 @@ Add one row per execution. Never edit old rows; a retest is a new row.
 | 2026-12-29 | Editor | Development PC | R-20.03, R-20.04, R-20.07, R-20.11 | Partial | `GorgeCheck`: starts, 21 m walked in 6 s, no errors; Low and High pictures differ; heart rate rises near the tigress. Sound not listened to; Medium not photographed; owner has not judged. `Evidence/2026-12-29/gorge-*.jpg` | AI |
 | 2026-12-29 | Gorge APK, first build | Emulator, Android 14 | Start of the gorge | Failed | BUG-0006. The scene was never reached | AI |
 | 2026-12-29 | Editor | Development PC | EditMode suite and `GorgeCheck` after the loading change | Passed | 34 of 34; 0 errors; built in 12.5 s on the PC. The second APK was built but not run anywhere | AI |
+| 2026-12-30 | `corbett_moves.py` | Development PC, Blender 4.5.10 | R-20.05 | Partial | Planted feet slip at most 0.1 cm in walk, jog, run and crouch on flat ground, measured in the clips. Slip on a slope in the game not measured. Owner has not judged | AI |
+| 2026-12-30 | Editor | Development PC | EditMode suite | Passed | 46 of 46, 12 of them new for Corbett | AI |
+| 2026-12-30 | Editor | Development PC | R-20.05, `GorgeCheck` | Partial | 0 errors. Standing: both ankles 0.087 m above the ground. Walk, crouch and run photographed; Low and High bodies shown. `Evidence/2026-12-30/` | AI |
 
 ## Performance history
 

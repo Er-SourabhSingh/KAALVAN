@@ -46,4 +46,5 @@ Tigress grey walk → ground mesh → heartbeat rules and tests → plants → C
 | Date | Change | Approved |
 |---|---|---|
 | 2026-12-29 | First version | Stage approval |
+| 2026-12-30 | R-20.05 built. Crouch added: 0.9 m/s, noise 3 m, camera 0.5 m lower. Body from MakeHuman approved by the owner | Owner's request |
 | 2026-12-29 | R-20.11 added after the owner approved the grey walk and asked for face, stripes and fur | Owner's request |
