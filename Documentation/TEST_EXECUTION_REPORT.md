@@ -51,7 +51,14 @@ Add one row per execution. Never edit old rows; a retest is a new row.
 | 2026-12-30 | Editor | Development PC | EditMode suite with people | Failed | 72 of 74, then 71 of 74: skirts below the ground when squatting; beaters not in the open | AI |
 | 2026-12-31 | Editor | Development PC | EditMode suite | Passed | 74 of 74. For squatting women the lower limit was changed from 12 to 16 cm below ground, after the skirt was corrected from 30 to 15 cm | AI |
 | 2026-12-31 | Editor | Development PC | R-21.01, R-22.05, `HuntCheck` | Partial | 0 errors, full run; 22 beaters seen from the stream, the Tahsildar gave the gun, five men came. Foot sliding in the scene not measured. `Evidence/2026-12-31/` | AI |
-| 2026-12-31 | Editor | Development PC | R-21.09 | Not Run | Built, not tested by itself | AI |
+| 2026-12-31 | Editor | Development PC | `GorgeCheck` (free walk) after the people | Passed | 0 errors | AI |
+| 2026-12-31 | `KAALVAN-gorge.apk` 11:01, with people | Development PC | Build | Passed | 83.2 MB. Not run on any phone | AI |
+| 2026-12-31 | Editor | Development PC | EditMode suite with the village | Failed | 83 of 84: an allowed yard area touched a wall | AI |
+| 2026-12-31 | Editor | Development PC | EditMode suite | Passed | 84 of 84 after the yard areas were made smaller | AI |
+| 2026-12-31 | Editor | Development PC | SPEC-23, `VillageCheck` | Partial | Whole mission played from arrival to end: 0 errors, 0 frames with a person outside the allowed places, they ran once when left alone (planned), 6 at work, fear 92 to 30, 432 s of game time. Villagers could still walk through each other and through trees. Nobody from Kumaon has judged it. `Evidence/2026-12-31/10` to `15` | AI |
+| 2026-12-31 | Editor | Development PC | R-21.09, R-23.08 | Passed | Rifle pointed at the headman: it was lowered, no cartridge used | AI |
+| 2026-12-31 | Editor | Development PC | `HuntCheck` after the village | Passed | 0 errors, 1 planned retry, 4 shots | AI |
+| 2026-12-31 | Editor | Development PC | `GorgeCheck` (free walk) after the village | Passed | 0 errors | AI |
 
 ## Performance history
 

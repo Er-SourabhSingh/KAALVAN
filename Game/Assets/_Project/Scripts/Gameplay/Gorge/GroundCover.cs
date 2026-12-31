@@ -1,3 +1,4 @@
+using Kaalvan.Gameplay.Village;
 using UnityEngine;
 
 namespace Kaalvan.Gameplay.Gorge
@@ -22,6 +23,8 @@ namespace Kaalvan.Gameplay.Gorge
 
             var cover = new Vector4((1f - grass) * (1f - soil), grass * (1f - soil), soil, 0f) * (1f - rock);
             cover.w = rock;
+            Vector4 village = VillagePlan.Cover(x, z, small, out float counts);
+            if (counts > 0f) cover = Vector4.Lerp(cover, village, counts);
             // Water washes the stones of the bed and the banks clean.
             float brook = Smooth(4.2f, 2.2f, land.DistanceToBrook(x, z, out _) + (small - 0.5f) * 2f);
             return Vector4.Lerp(cover, new Vector4(0f, 0f, 0.35f, 0.65f), brook);

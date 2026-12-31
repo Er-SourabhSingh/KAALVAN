@@ -55,6 +55,20 @@ T-2101 is `Done`. T-2104 is `Done` (owner approved, 2026-12-30). T-2102, T-2103 
 | T-2207 | Tahsildar and beaters as people (needs SPEC-21) | In Review |
 | T-2208 | Phone measurement and owner's judgement | Blocked |
 
+## The village and "Closed Doors" (SPEC-23, moved forward by the owner on 2026-12-31)
+
+| ID | Task | Status |
+|---|---|---|
+| T-2301 | Terraces, yards, walls and paths on the real land | In Review |
+| T-2302 | Houses, doors, spring, wheat and small things | In Review |
+| T-2303 | Fear value and what people do with it | In Review |
+| T-2304 | People: ways through gates and doors, work, water, fire | In Review |
+| T-2305 | Mission "Closed Doors", menu | In Review |
+| T-2306 | Automatic check with pictures at fear 90, 50 and 10 | In Review |
+| T-2307 | Phone measurement and owner's judgement | Blocked |
+| T-2308 | Night by the road (E07), rescue acted out (E09), search for tracks (E10) | Not started |
+| T-2309 | Cattle, children, voices | Not started |
+
 ## Idea backlog
 
 | Date | Idea | Decision |

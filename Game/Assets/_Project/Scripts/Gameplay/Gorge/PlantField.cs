@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Kaalvan.Data;
+using Kaalvan.Gameplay.Village;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -77,6 +78,7 @@ namespace Kaalvan.Gameplay.Gorge
                     float x = west + Range(0f, CellSize), z = south + Range(0f, CellSize);
                     float chance = Range(0f, 1f), turn = Range(0f, 360f), size = Range(plant.scale.x, plant.scale.y);
                     if (chance > Vector4.Dot(GroundCover.At(land, x, z), plant.likes)) continue;
+                    if (VillagePlan.Bare(x, z, plant.kind == PlantSet.Kind.Grass)) continue;
                     float free = plant.kind == PlantSet.Kind.Grass ? 0.55f : plant.kind == PlantSet.Kind.Small ? 0.9f : 1.7f + plant.solid;
                     if (land.DistanceToTrail(x, z, out _) < free) continue;
                     if ((plant.kind == PlantSet.Kind.Tree || plant.kind == PlantSet.Kind.Grass) && land.DistanceToBrook(x, z, out _) < Land.BrookHalfWidth + 1f) continue;

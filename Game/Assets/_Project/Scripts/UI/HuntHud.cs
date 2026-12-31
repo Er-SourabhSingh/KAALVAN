@@ -8,13 +8,14 @@ namespace Kaalvan.UI
     public sealed class HuntHud : MonoBehaviour
     {
         private Text _task, _words, _cartridges, _aimLabel, _mark;
-        private TapButton _aim, _fire, _load, _again;
+        private TapButton _aim, _fire, _load, _again, _act;
+        private Text _actLabel;
         private RectTransform _canvas, _markBox;
         private Image _curtain;
         private Text _story;
         private float _wordsFor, _curtainWanted, _curtainSpeed = 1f, _curtainNow;
 
-        public event Action AimTapped, FireTapped, LoadTapped, StoryTapped;
+        public event Action AimTapped, FireTapped, LoadTapped, StoryTapped, ActTapped;
         public bool Black => _curtainNow > 0.98f;
         public string TaskText => _task.text;
 
@@ -36,6 +37,9 @@ namespace Kaalvan.UI
             _fire.Tapped += () => FireTapped?.Invoke();
             _load = UiFactory.Button("LOAD", safe, new Vector2(1f, 0f), new Vector2(-75f, 450f), Vector2.one * 140f, true, out _);
             _load.Tapped += () => LoadTapped?.Invoke();
+            _act = UiFactory.Button("TALK", safe, new Vector2(0.5f, 0f), new Vector2(0f, 230f), new Vector2(300f, 110f), false, out _actLabel);
+            _act.Tapped += () => ActTapped?.Invoke();
+            _act.gameObject.SetActive(false);
             _markBox = UiFactory.Box("Mark", _canvas, Vector2.zero, Vector2.zero, new Vector2(160f, 70f));
             _markBox.pivot = Vector2.one * 0.5f;
             _mark = UiFactory.Label(_markBox, "", 28, TextAnchor.MiddleCenter);
@@ -57,6 +61,13 @@ namespace Kaalvan.UI
         {
             _words.text = text;
             _wordsFor = seconds;
+        }
+
+        /// <summary>One thing that can be done here, such as LIGHT or TALK. Null hides the button.</summary>
+        public void OfferAct(string what)
+        {
+            if (_act.gameObject.activeSelf != (what != null)) _act.gameObject.SetActive(what != null);
+            if (what != null && _actLabel.text != what) _actLabel.text = what;
         }
 
         public void ShowGun(bool aiming, bool canFire, bool canLoad, string cartridges)

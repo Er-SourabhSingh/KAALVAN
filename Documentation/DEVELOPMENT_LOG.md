@@ -2,6 +2,28 @@
 
 One entry per working session, newest first: what was done, what was learned, what is next, hours spent.
 
+## 2026-12-31: The village and "Closed Doors"
+
+**Done**
+- SPEC-23 written and built. `village.py` makes houses, doors, spring, straw, wheat and small things by rules; four new CC0 textures.
+- `VillagePlan` holds the whole plan in one place: levels, walls, free areas, ways through gates and doors. `VillageMood` is the fear, `VillageCourse` the mission; both without scene objects.
+- `VillageLife` directs ten people; `ClosedDoors` connects them with fire, words, rifle and sounds.
+
+**Learned**
+- Unity numbers the parts of a mesh in the order in which the faces come. The roof got the material of the dark room until the faces were sorted.
+- The ground has one point each metre and the terraces are turned by 12 degrees, so a bank showed in front of the walls. The drop now lies a little behind the wall.
+
+**Known gaps**
+- No cattle, children, voices or night. The byre doors never open.
+- People do not walk round the player or each other. They run to the fields and home.
+- Ten people have only six different bodies, so R-21.02 is not met everywhere.
+- One field takes about 60 to 80 seconds in the automatic run, longer than planned; the owner should say if this is too long.
+- Nobody from Kumaon has checked houses, words or work. The plan of the village is reconstructed.
+- Not seen on a phone.
+
+**Next**
+- The rest of M02 and M03: the night by the road, and the search for tracks.
+
 ## 2026-12-31: The first people
 
 **Done**

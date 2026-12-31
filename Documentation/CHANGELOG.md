@@ -4,6 +4,10 @@ Changes to the game and its documents. Versions: `0.<milestone>.<fix>` before re
 
 ## [Unreleased]
 
+### Village
+- 2026-12-31: First village on the real land: eight stone houses with slate roofs, two yards, five terraced wheat fields, spring, paths. Doors and people follow a fear value from 0 to 100.
+- 2026-12-31: New mission "Closed Doors": light a fire, wait for the doors, hear the headman and a woman, guard five fields, answer an alarm call, come back in the evening. First entry in the menu.
+
 ### Stage 2
 - 2026-12-31: People in the last hunt: 22 beaters with drums on the far slope, the Tahsildar who hands over his shotgun, five men who come down at the end. A gun is taken down instead of fired when one of the near people is in its line.
 - 2026-12-31: Six village people made (four men, two women) with nine movements each. The women are not in a scene yet.

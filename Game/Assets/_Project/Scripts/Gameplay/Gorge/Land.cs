@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Kaalvan.Gameplay.Village;
 using UnityEngine;
 
 namespace Kaalvan.Gameplay.Gorge
@@ -85,7 +86,7 @@ namespace Kaalvan.Gameplay.Gorge
                 height = Mathf.Lerp(level, height, Mathf.SmoothStep(0f, 1f, (distance - TrailHalfWidth) / TrailShoulder));
             height = source + Mathf.Clamp(height - source, -MaxChange, MaxChange);
             distance = DistanceToBrook(x, z, out level);
-            if (distance > 8f) return height;
+            if (distance > 8f) return VillagePlan.Shape(this, x, z, height);
             // Where the stream data was corrected, the banks reach further out.
             float bed = level + WaterBelow - BrookDepth, bank = Mathf.Min(6.5f, BrookBank + Mathf.Max(0f, Mathf.Abs(bed - source) - 1f) * 2.5f);
             return Mathf.Lerp(bed, height, Mathf.SmoothStep(0f, 1f, (distance - BrookHalfWidth * 0.6f) / bank));
@@ -105,7 +106,7 @@ namespace Kaalvan.Gameplay.Gorge
         /// <summary>1 in the middle of an open place, 0 in the forest.</summary>
         public static float Open(float x, float z)
         {
-            float open = 0f;
+            float open = VillagePlan.Open(x, z);
             foreach (float[] g in Glades)
             {
                 float dx = g[2] - g[0], dz = g[3] - g[1], t = Mathf.Clamp01(((x - g[0]) * dx + (z - g[1]) * dz) / (dx * dx + dz * dz));

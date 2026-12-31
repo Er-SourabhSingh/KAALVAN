@@ -7,15 +7,16 @@ using Kaalvan.Gameplay.Gorge;
 using Kaalvan.Gameplay.Hunt;
 using Kaalvan.Gameplay.Player;
 using Kaalvan.Gameplay.Sound;
+using Kaalvan.Gameplay.Village;
 using Kaalvan.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace Kaalvan.App
 {
-    public enum GameMode { Menu, Hunt, Walk }
+    public enum GameMode { Menu, Village, Hunt, Walk }
 
-    /// <summary>Shows the menu, then builds the real gorge with its plants, animals and the player, for a free walk (SPEC-20) or the last hunt (SPEC-22).</summary>
+    /// <summary>Shows the menu, then builds the real gorge with its plants, animals and the player, for a free walk (SPEC-20), the last hunt (SPEC-22) or the village (SPEC-23).</summary>
     public sealed class GorgeBootstrap : MonoBehaviour
     {
         private const float PlantReach = 260f;
@@ -33,6 +34,7 @@ namespace Kaalvan.App
         [SerializeField] private Material corbett, corbettHair;
         [SerializeField] private FearConfig fearConfig;
         [SerializeField] private PeopleSet people;
+        [SerializeField] private VillageSet village;
         [SerializeField] private GameObject tigressModel;
         [SerializeField] private AnimationClip[] tigressMoves; // in the order of TigressMove
         [SerializeField] private Material skin, face, fur;
@@ -67,6 +69,7 @@ namespace Kaalvan.App
         public GameMode Mode { get; private set; }
         public LastHunt Hunt { get; private set; }
         public HuntPeople Folk { get; private set; }
+        public ClosedDoors Doors { get; private set; }
         public BodySound Body => _body;
         public Land Land { get; private set; }
         public Transform Tigress { get; private set; }
@@ -80,9 +83,9 @@ namespace Kaalvan.App
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             Mode = First;
             First = GameMode.Menu;
-            if (Mode == GameMode.Menu) MainMenu.Show(menuPicture, () => Mode = GameMode.Hunt, () => Mode = GameMode.Walk);
+            if (Mode == GameMode.Menu) MainMenu.Show(menuPicture, () => Mode = GameMode.Village, () => Mode = GameMode.Hunt, () => Mode = GameMode.Walk);
             while (Mode == GameMode.Menu) yield return null;
-            Vector2Int middle = Mode == GameMode.Hunt ? LastHunt.Middle : Vector2Int.zero;
+            Vector2Int middle = Mode == GameMode.Hunt ? LastHunt.Middle : Mode == GameMode.Village ? VillagePlan.Middle : Vector2Int.zero;
             float began = Time.realtimeSinceStartup;
             LoadingScreen screen = LoadingScreen.Show();
             yield return null;
@@ -92,7 +95,8 @@ namespace Kaalvan.App
             _field = new GameObject("Plants").AddComponent<PlantField>();
             yield return InParts(_field.Initialise(Land, plants, levels[0], view, PlantReach, 1907, middle), screen, 0.6f, 1f);
             WaterBuilder.Build(Land, water, world);
-            AddTigress();
+            VillageBuilder.Result houses = Mode == GameMode.Village ? VillageBuilder.Build(Land, village, plants, smoke, world) : null;
+            if (houses == null) AddTigress(); // near Pali she is heard and feared, not seen
             Physics.SyncTransforms();
             AddPlayer();
             _fear = new FearModel(fearConfig);
@@ -101,7 +105,8 @@ namespace Kaalvan.App
             _forest.Initialise(sounds, Land, view.transform);
             _body = _player.gameObject.AddComponent<BodySound>();
             _body.Initialise(sounds, Land, _player, _person);
-            if (Mode == GameMode.Hunt) AddHunt();
+            if (houses != null) AddVillage(houses);
+            else if (Mode == GameMode.Hunt) AddHunt();
             else AddKakar();
             SetLevel(FirstLevel());
             screen.Close();
@@ -141,7 +146,8 @@ namespace Kaalvan.App
             if (q.groundBumps) Shader.EnableKeyword("KAALVAN_GROUND_BUMPS");
             else Shader.DisableKeyword("KAALVAN_GROUND_BUMPS");
             _field.SetQuality(q);
-            _coat.SetLayers(q.furLayers);
+            if (_coat != null) _coat.SetLayers(q.furLayers);
+            if (Doors != null) Doors.Life.SetLevel(_level);
             _bodyFull.enabled = _level > 0;
             _bodyLow.enabled = _level == 0;
             if (Folk != null) Folk.SetLevel(_level);
@@ -191,6 +197,28 @@ namespace Kaalvan.App
             animal.AddComponent<KakarVoice>().Initialise(Kakar, view.transform);
         }
 
+        private void AddVillage(VillageBuilder.Result houses)
+        {
+            GameObject rifle = Weapon(rifleModel, "Rifle"), shotgun = Weapon(shotgunModel, "Shotgun");
+            var gunman = _player.gameObject.AddComponent<Gunman>();
+            gunman.Initialise(_person.transform, view, _follow, _player, sounds, _fear, rifle, shotgun, smoke);
+            var wheat = new GameObject("Wheat").AddComponent<WheatFields>();
+            wheat.Initialise(Land, village, view);
+            var life = gameObject.AddComponent<VillageLife>();
+            life.Initialise(Land, people, village, houses, wheat, _player.transform, view.transform);
+            Doors = gameObject.AddComponent<ClosedDoors>();
+            Doors.Initialise(Land, view, _player, gunman, life, _forest);
+        }
+
+        private GameObject Weapon(GameObject model, string name)
+        {
+            // The imported model carries its own turn, so it needs a parent that can be aimed.
+            var gun = new GameObject(name);
+            Instantiate(model, gun.transform, false);
+            gun.GetComponentInChildren<MeshRenderer>().sharedMaterials = new[] { wood, steel, bright };
+            return gun;
+        }
+
         private void AddHunt()
         {
             Vector2 at = LastHunt.RockPlace;
@@ -203,14 +231,6 @@ namespace Kaalvan.App
             Physics.SyncTransforms();
             Vector3 ledge = Physics.Raycast(Land.Point(at.x, at.y) + Vector3.up * 12f, Vector3.down, out RaycastHit top, 14f) ? top.point : Land.Point(at.x, at.y);
 
-            GameObject Weapon(GameObject model, string name)
-            {
-                // The imported model carries its own turn, so it needs a parent that can be aimed.
-                var gun = new GameObject(name);
-                Instantiate(model, gun.transform, false);
-                gun.GetComponentInChildren<MeshRenderer>().sharedMaterials = new[] { wood, steel, bright };
-                return gun;
-            }
             GameObject rifle = Weapon(rifleModel, "Rifle"), shotgun = Weapon(shotgunModel, "Shotgun");
             Vector2 lean = LastHunt.ShotgunPlace;
             shotgun.transform.position = Land.Point(lean.x, lean.y);
@@ -256,6 +276,12 @@ namespace Kaalvan.App
                 start = Land.Point(LastHunt.StartPlace.x, LastHunt.StartPlace.y);
                 ahead = Land.Point(LastHunt.Cover.x, LastHunt.Cover.y);
             }
+            if (Mode == GameMode.Village)
+            {
+                Vector2 a = VillagePlan.World(VillagePlan.StartPlace), b = VillagePlan.World(VillagePlan.Hearth);
+                start = Land.Point(a.x, a.y);
+                ahead = Land.Point(b.x, b.y);
+            }
             var player = new GameObject("Player");
             player.transform.position = Land.Point(start.x, start.z) + Vector3.up * 0.2f;
             player.AddComponent<CharacterController>();
@@ -287,14 +313,15 @@ namespace Kaalvan.App
         private void Update()
         {
             if (_fear == null) return;
-            float distance = Vector3.Distance(Tigress.position, _player.Position);
-            float pressure = Hunt != null ? Hunt.Pressure : Mathf.InverseLerp(45f, 6f, distance);
-            if (Hunt == null) _forest.Danger = distance < 30f ? 1f : 0f;
+            float distance = Tigress != null ? Vector3.Distance(Tigress.position, _player.Position) : 999f;
+            float pressure = Doors != null ? Doors.Pressure : Hunt != null ? Hunt.Pressure : Mathf.InverseLerp(45f, 6f, distance);
+            if (Hunt == null && Doors == null) _forest.Danger = distance < 30f ? 1f : 0f;
             _body.Fear = _fear.Fear;
             int beats = _fear.Tick(Time.deltaTime, pressure, _player.CurrentSpeed < 0.2f);
             if (beats <= 0) return;
             _heart.Beat(_fear.HeartVolume);
             if (Hunt != null) Hunt.Gun.Beat();
+            if (Doors != null) Doors.Gun.Beat();
         }
     }
 }

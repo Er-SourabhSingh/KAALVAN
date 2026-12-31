@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d24aaae2ca146d64584103610f26d6c1, type: 3}
+  m_Name: Village
+  m_EditorClassIdentifier: Kaalvan.Data::Kaalvan.Data.VillageSet
+  houseA:
+    meshes:
+    - {fileID: -3299960120064482277, guid: 4107dbba1b8e8cf4b84756f34dcc32ce, type: 3}
+    - {fileID: -4932884005412535776, guid: 4107dbba1b8e8cf4b84756f34dcc32ce, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 79cbcb39ed5a0b544992f1be8db3fe87, type: 2}
+    - {fileID: 2100000, guid: e647a9810779849429ba275c9ebe8f43, type: 2}
+    - {fileID: 2100000, guid: 9cfca000540a25c4a841bd4948ac5e02, type: 2}
+    - {fileID: 2100000, guid: 8276433f08770b74ebf643d522010049, type: 2}
+    - {fileID: 2100000, guid: 90318f4c86b052244b97ac0b9d64ea4d, type: 2}
+  houseB:
+    meshes:
+    - {fileID: 85258849570921431, guid: 388261882ba217349b9a46838f1590c7, type: 3}
+    - {fileID: 1943476588114349474, guid: 388261882ba217349b9a46838f1590c7, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 79cbcb39ed5a0b544992f1be8db3fe87, type: 2}
+    - {fileID: 2100000, guid: e647a9810779849429ba275c9ebe8f43, type: 2}
+    - {fileID: 2100000, guid: 9cfca000540a25c4a841bd4948ac5e02, type: 2}
+    - {fileID: 2100000, guid: 8276433f08770b74ebf643d522010049, type: 2}
+    - {fileID: 2100000, guid: 90318f4c86b052244b97ac0b9d64ea4d, type: 2}
+  doorLeaf:
+    meshes:
+    - {fileID: -2680069256936596533, guid: e219fd45457b8204d894e7d8fcbebf84, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 9cfca000540a25c4a841bd4948ac5e02, type: 2}
+    - {fileID: 2100000, guid: 90318f4c86b052244b97ac0b9d64ea4d, type: 2}
+  gothLeaf:
+    meshes:
+    - {fileID: -9216325095195451130, guid: 3e7d0fe230f28bd48825772e720d0448, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 9cfca000540a25c4a841bd4948ac5e02, type: 2}
+    - {fileID: 2100000, guid: 90318f4c86b052244b97ac0b9d64ea4d, type: 2}
+  spring:
+    meshes:
+    - {fileID: -1115647119377159243, guid: 81c4963b0738b7144af34f9cc223407d, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 79cbcb39ed5a0b544992f1be8db3fe87, type: 2}
+    - {fileID: 2100000, guid: e647a9810779849429ba275c9ebe8f43, type: 2}
+    - {fileID: 2100000, guid: 90318f4c86b052244b97ac0b9d64ea4d, type: 2}
+  straw:
+    meshes:
+    - {fileID: -5486331822824694941, guid: 4c169c03cb9943644a298fe966c18606, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 90318f4c86b052244b97ac0b9d64ea4d, type: 2}
+    - {fileID: 2100000, guid: 1e0d3bfa1924d4640b99c312d8c834a0, type: 2}
+  pot:
+    meshes:
+    - {fileID: -8517725900640002782, guid: 038b464c5916cda408553a8ed6c02839, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 48c8e52d1dd20964bb248abec5e86b46, type: 2}
+  hearth:
+    meshes:
+    - {fileID: 241508331821581021, guid: ec5c25932e077ec4bb49c6d20af4d41c, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 79cbcb39ed5a0b544992f1be8db3fe87, type: 2}
+    - {fileID: 2100000, guid: 9cfca000540a25c4a841bd4948ac5e02, type: 2}
+  sickle:
+    meshes:
+    - {fileID: -3531201685936004515, guid: 1c8703f4ba967c245ae7be5c448e88d3, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 9cfca000540a25c4a841bd4948ac5e02, type: 2}
+    - {fileID: 2100000, guid: a075a89c2f497a346ab0b9eb6200154e, type: 2}
+  sheaf:
+    meshes:
+    - {fileID: 8000510080511903959, guid: fe025b23e590ee648a18bf1b4aa3a432, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 1e0d3bfa1924d4640b99c312d8c834a0, type: 2}
+  wheat:
+    meshes:
+    - {fileID: 8142769919967771793, guid: 6f1d96b51c459ba4993c907f0466b02e, type: 3}
+    - {fileID: 3394731079675258280, guid: 6f1d96b51c459ba4993c907f0466b02e, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 1e0d3bfa1924d4640b99c312d8c834a0, type: 2}
+  stubble:
+    meshes:
+    - {fileID: -5318317781850169909, guid: 04724d8feba302441850f950592bfb9d, type: 3}
+    materials:
+    - {fileID: 2100000, guid: 1e0d3bfa1924d4640b99c312d8c834a0, type: 2}
+  wall: {fileID: 2100000, guid: 79cbcb39ed5a0b544992f1be8db3fe87, type: 2}
+  paving: {fileID: 2100000, guid: 5bc4b8e94efc5784abd2796b9fe373c8, type: 2}
+  fire: {fileID: 2100000, guid: 8fa6723b432384a41849d05a59daadd9, type: 2}

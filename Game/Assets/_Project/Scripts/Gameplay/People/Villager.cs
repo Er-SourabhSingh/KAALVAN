@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Kaalvan.Data;
 using Kaalvan.Gameplay.Animals;
 using Kaalvan.Gameplay.Gorge;
@@ -24,7 +25,8 @@ namespace Kaalvan.Gameplay.People
         private PlayableGraph _graph;
         private AnimationMixerPlayable _mixer;
         private AnimationClipPlayable[] _players;
-        private Transform _hips, _hand, _knuckle, _view;
+        private readonly Queue<Vector2> _way = new Queue<Vector2>();
+        private Transform _hips, _hand, _knuckle, _head, _view;
         private Transform[] _legs;
         private SkinnedMeshRenderer _full, _low;
         private Vector3 _goal;
@@ -36,6 +38,14 @@ namespace Kaalvan.Gameplay.People
         public bool Arrived { get; private set; } = true;
         public string Kind => _kind.name;
         public Transform Held { get; set; }
+        /// <summary>A pot of water, carried on the head.</summary>
+        public Transform OnHead { get; set; }
+        /// <summary>A small tool in the right hand.</summary>
+        public Transform Tool { get; set; }
+        /// <summary>What he stands on, when it is not the bare ground.</summary>
+        public Func<float, float, float> Floor { get; set; }
+        /// <summary>Called once at the end of the way.</summary>
+        public Action WhenThere { get; set; }
 
         /// <summary>Speeds the clips were made for; the same numbers are in corbett_moves.py.</summary>
         public float WalkMade => 1.15f;
@@ -83,6 +93,7 @@ namespace Kaalvan.Gameplay.People
             _hips = FourLegs.Bone(transform, "pelvis");
             _hand = FourLegs.Bone(transform, "hand_r");
             _knuckle = FourLegs.Bone(transform, "middle_01_r");
+            _head = FourLegs.Bone(transform, "head");
             string[] names = { "thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r" };
             _legs = Array.ConvertAll(names, n => FourLegs.Bone(transform, n));
             _pace = UnityEngine.Random.Range(0.9f, 1.1f);
@@ -99,9 +110,11 @@ namespace Kaalvan.Gameplay.People
         public void PutAt(Vector2 place, float yaw, PersonMove move)
         {
             _yaw = _wantedYaw = yaw;
+            _way.Clear();
+            WhenThere = null;
             Arrived = true;
             _speed = 0f;
-            transform.SetPositionAndRotation(_land.Point(place.x, place.y), Quaternion.Euler(0f, yaw, 0f));
+            transform.SetPositionAndRotation(new Vector3(place.x, Ground(place.x, place.y), place.y), Quaternion.Euler(0f, yaw, 0f));
             Play(move);
             Array.Clear(_weights, 0, _weights.Length);
             _weights[(int)move] = 1f;
@@ -109,8 +122,20 @@ namespace Kaalvan.Gameplay.People
 
         public void Play(PersonMove move) => Move = move;
 
+        private float Ground(float x, float z) => Floor != null ? Floor(x, z) : _land.Height(x, z);
+
+        /// <summary>Walks from point to point. Only the last one is a stop.</summary>
+        public void Follow(List<Vector2> way, bool run, PersonMove then, Action there = null)
+        {
+            Go(way[0], run, then);
+            for (int i = 1; i < way.Count; i++) _way.Enqueue(way[i]);
+            WhenThere = there;
+        }
+
         public void Go(Vector2 place, bool run, PersonMove then)
         {
+            _way.Clear();
+            WhenThere = null;
             _goal = new Vector3(place.x, 0f, place.y);
             _wanted = (run ? RunMade : WalkMade) * _pace;
             _then = then;
@@ -131,22 +156,30 @@ namespace Kaalvan.Gameplay.People
             {
                 Vector3 gap = _goal - here;
                 gap.y = 0f;
-                if (gap.magnitude < Arrive)
+                if (_way.Count > 0 && gap.magnitude < Arrive * 1.5f)
+                {
+                    Vector2 next = _way.Dequeue();
+                    _goal = new Vector3(next.x, 0f, next.y);
+                }
+                else if (gap.magnitude < Arrive)
                 {
                     Arrived = true;
                     _speed = 0f;
                     Play(_then);
+                    Action there = WhenThere;
+                    WhenThere = null;
+                    there?.Invoke();
                 }
                 else
                 {
                     _wantedYaw = Mathf.Atan2(gap.x, gap.z) * Mathf.Rad2Deg;
-                    _speed = Mathf.MoveTowards(_speed, Mathf.Min(_wanted, 0.5f + gap.magnitude * 1.5f), 5f * dt);
+                    _speed = Mathf.MoveTowards(_speed, Mathf.Min(_wanted, _way.Count > 0 ? 1.1f + gap.magnitude * 2f : 0.5f + gap.magnitude * 1.5f), 5f * dt);
                     Play(_speed > 2f ? PersonMove.Run : PersonMove.Walk);
                     here += Quaternion.Euler(0f, _yaw, 0f) * Vector3.forward * (_speed * dt);
-                    here.y = _land.Height(here.x, here.z);
+                    here.y = Mathf.MoveTowards(here.y, Ground(here.x, here.z), Mathf.Max(1.2f, _speed) * dt); // up a step in a short time, not at once
                 }
             }
-            _yaw = Mathf.MoveTowardsAngle(_yaw, _wantedYaw, (Arrived ? 110f : 220f) * dt);
+            _yaw = Mathf.MoveTowardsAngle(_yaw, _wantedYaw, (Arrived ? 110f : 220f + _speed * 40f) * dt);
             transform.SetPositionAndRotation(here, Quaternion.Euler(0f, _yaw, 0f));
 
             float sum = 0f;
@@ -167,6 +200,12 @@ namespace Kaalvan.Gameplay.People
         {
             if (_land == null) return;
             if (_view == null || (_view.position - transform.position).sqrMagnitude < FitWithin * FitWithin) FitFeet();
+            if (OnHead != null) OnHead.SetPositionAndRotation(_head.position + Vector3.up * 0.155f, Quaternion.Euler(0f, _yaw, 0f));
+            if (Tool != null)
+            {
+                Vector3 finger = (_knuckle.position - _hand.position).normalized;
+                Tool.SetPositionAndRotation(_hand.position + finger * 0.075f, Quaternion.LookRotation(Vector3.up, finger));
+            }
             if (Held == null) return;
             // Carried level in the right hand, at the balance point.
             Vector3 along = (_knuckle.position - _hand.position).normalized;
@@ -180,8 +219,8 @@ namespace Kaalvan.Gameplay.People
             float ease = 1f - Mathf.Exp(-18f * Time.deltaTime), root = transform.position.y;
             Vector3 left = _legs[2].position, right = _legs[5].position;
             Quaternion leftTurn = _legs[2].rotation, rightTurn = _legs[5].rotation;
-            _offsetLeft = Mathf.Lerp(_offsetLeft, Mathf.Clamp(_land.Height(left.x, left.z) - root, -0.4f, 0.4f), ease);
-            _offsetRight = Mathf.Lerp(_offsetRight, Mathf.Clamp(_land.Height(right.x, right.z) - root, -0.4f, 0.4f), ease);
+            _offsetLeft = Mathf.Lerp(_offsetLeft, Mathf.Clamp(Ground(left.x, left.z) - root, -0.4f, 0.4f), ease);
+            _offsetRight = Mathf.Lerp(_offsetRight, Mathf.Clamp(Ground(right.x, right.z) - root, -0.4f, 0.4f), ease);
             _hips.position += Vector3.up * Mathf.Min(_offsetLeft, _offsetRight, 0f);
             PersonMoves.Reach(_legs[0], _legs[1], _legs[2], left + Vector3.up * _offsetLeft);
             PersonMoves.Reach(_legs[3], _legs[4], _legs[5], right + Vector3.up * _offsetRight);

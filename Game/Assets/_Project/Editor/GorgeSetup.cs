@@ -25,6 +25,7 @@ namespace Kaalvan.Editor
         private const string Animals = Root + "Art/Animals/";
         private const string Deer = Animals + "Kakar/";
         private const string People = Root + "Art/People/";
+        private const string Homes = Root + "Art/Village/";
         private const string Corbett = People + "Corbett/";
         private const string Haven = "Assets/ThirdParty/PolyHaven/";
         private const string Materials = Root + "Art/Materials/Gorge/";
@@ -50,14 +51,14 @@ namespace Kaalvan.Editor
 
         private static void ImportPictures()
         {
-            foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { Root + "Art/Nature", Root + "Art/People", Root + "Art/Animals", "Assets/ThirdParty/PolyHaven" }))
+            foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { Root + "Art/Nature", Root + "Art/Village", Root + "Art/People", Root + "Art/Animals", "Assets/ThirdParty/PolyHaven" }))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 var importer = (TextureImporter)AssetImporter.GetAtPath(path);
                 string name = Path.GetFileNameWithoutExtension(path);
                 bool bumps = name.Contains("_nor_gl") || name.EndsWith("_normal");
                 bool data = name.EndsWith("_fur") || name.Contains("_arm") || name.Contains("_rough");
-                bool leaves = path.StartsWith(Nature) || name.EndsWith("_cut");
+                bool leaves = path.StartsWith(Nature) || path.StartsWith(Homes) || name.EndsWith("_cut");
                 importer.textureType = bumps ? TextureImporterType.NormalMap : TextureImporterType.Default;
                 importer.sRGBTexture = !bumps && !data;
                 importer.mipmapEnabled = true;
@@ -133,7 +134,7 @@ namespace Kaalvan.Editor
 
         private static void ImportModels()
         {
-            foreach (string guid in AssetDatabase.FindAssets("t:Model", new[] { Root + "Art/Nature", Root + "Art/People", Root + "Art/Animals", Root + "Art/Equipment", "Assets/ThirdParty/PolyHaven" }))
+            foreach (string guid in AssetDatabase.FindAssets("t:Model", new[] { Root + "Art/Nature", Root + "Art/People", Root + "Art/Animals", Root + "Art/Equipment", Root + "Art/Village", "Assets/ThirdParty/PolyHaven" }))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 var importer = (ModelImporter)AssetImporter.GetAtPath(path);
@@ -297,6 +298,46 @@ namespace Kaalvan.Editor
             return m;
         }
 
+        // ---------------------------------------------------------------- village
+
+        /// <summary>The parts of each mesh are listed by village.py; the materials here have the same order.</summary>
+        private static VillageSet CreateVillage()
+        {
+            Material Of(string name, string set, float tint, float warm = 1f) => NatureMaterial(name, Haven + $"{set}/{set}_diff_1k.jpg", bumps: Haven + $"{set}/{set}_nor_gl_1k.jpg", tint: tint, warm: warm);
+            Material stone = Of("VillageStone", "castle_wall_slates", 1f), wood = Of("VillageWood", "weathered_planks", 1.15f, 1.04f), clay = Of("VillageClay", "clay_plaster", 1f), paving = Of("VillagePaving", "stone_pathway", 0.8f, 0.94f);
+            Material slate = NatureMaterial("VillageSlate", Haven + "mossy_rock/mossy_rock_Diffuse.jpg", bumps: Haven + "mossy_rock/mossy_rock_nor_gl.jpg", tint: 0.95f, warm: 0.96f);
+            Material dark = NatureMaterial("VillageDark", Haven + "clay_plaster/clay_plaster_diff_1k.jpg", tint: 0.10f), pot = NatureMaterial("VillagePot", Haven + "clay_plaster/clay_plaster_diff_1k.jpg", tint: 0.5f, warm: 1.10f);
+            Material wheat = NatureMaterial("Wheat", Homes + "wheat.png", clip: true, wind: 0.05f, through: 0.45f, tint: 1.05f, warm: 0.95f);
+            foreach (Material m in new[] { stone, slate, wood, clay, paving, dark }) m.SetFloat("_Vary", 0.08f);
+            Material iron = GunMaterial("VillageIron", null, new Color(0.10f, 0.10f, 0.11f), 0.5f);
+
+            VillageSet set = Data<VillageSet>("Village");
+            VillageSet.Thing Thing(string file, params Material[] materials)
+            {
+                Mesh[] meshes = AssetDatabase.LoadAllAssetsAtPath(Homes + file + ".fbx").OfType<Mesh>().OrderBy(m => m.name).ToArray();
+                if (meshes.Length == 0) throw new BuildFailedException("No mesh in " + file);
+                if (meshes[0].subMeshCount != materials.Length) throw new BuildFailedException($"{file} has {meshes[0].subMeshCount} parts but {materials.Length} materials.");
+                return new VillageSet.Thing { meshes = meshes, materials = materials };
+            }
+            set.houseA = Thing("HouseA", stone, slate, wood, clay, dark);
+            set.houseB = Thing("HouseB", stone, slate, wood, clay, dark);
+            set.doorLeaf = Thing("DoorLeaf", wood, dark);
+            set.gothLeaf = Thing("GothLeaf", wood, dark);
+            set.spring = Thing("Spring", stone, slate, dark);
+            set.straw = Thing("Straw", dark, wheat);
+            set.pot = Thing("Pot", pot);
+            set.hearth = Thing("Hearth", stone, wood);
+            set.sickle = Thing("Sickle", wood, iron);
+            set.sheaf = Thing("Sheaf", wheat);
+            set.wheat = Thing("Wheat", wheat);
+            set.stubble = Thing("Stubble", wheat);
+            set.wall = stone;
+            set.paving = paving;
+            set.fire = Material("Fire", "Kaalvan/Fire");
+            EditorUtility.SetDirty(set);
+            return set;
+        }
+
         // ---------------------------------------------------------------- scene
 
         private static void CreateScene(QualityProfile[] levels, PlantSet plants)
@@ -382,6 +423,7 @@ namespace Kaalvan.Editor
             SetMoves("tigressMoves", Cat + "Tigress.fbx", TigressMoves.Names);
             Set("sounds", CreateSounds());
             Set("people", CreatePeople());
+            Set("village", CreateVillage());
             Material water = Material("Stream", "Kaalvan/Water");
             water.SetTexture("_Ripples", Picture(Haven + "mossy_rock/mossy_rock_nor_gl.jpg"));
             water.SetTexture("_Foam", Picture(Haven + "mossy_rock/mossy_rock_Diffuse.jpg"));
