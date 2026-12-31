@@ -43,10 +43,12 @@ A charge ends in a black screen without a picture of the attack. The player star
 
 ## 5. Differences from the chapter (label F)
 - Distances are smaller: she appears at about 120 m, not 300 yards, because of the size of the valley floor.
-- The shotgun leans against a tree near the player until the Tahsildar has a body.
+- The Tahsildar stands near the player with his shotgun, not high on the hill.
+- 22 beaters stand for the 298 (9 on Low). At the end five men come down, without the anger the chapter tells of.
 
 ## 6. Change history
 
 | Date | Change | Approved |
 |---|---|---|
 | 2026-12-30 | First version | See above |
+| 2026-12-30 | People added (SPEC-21, section 6.1) | D-28 |

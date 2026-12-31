@@ -20,7 +20,8 @@ namespace Kaalvan.Gameplay.Gorge
         private static readonly float[][] Glades =
         {
             new[] { 112f, -168f, 140f, -128f, 24f }, new[] { 128f, -150f, 205f, -98f, 15f },
-            new[] { 112f, -168f, 96f, -132f, 12f }, new[] { 62f, -198f, 112f, -168f, 7f }, new[] { 140f, -128f, 160f, -78f, 7f }
+            new[] { 112f, -168f, 96f, -132f, 12f }, new[] { 62f, -198f, 112f, -168f, 7f }, new[] { 140f, -128f, 160f, -78f, 7f },
+            new[] { 128f, -158f, 226f, -122f, 15f } // here the beaters can be seen
         };
 
         private readonly int _columns, _rows;

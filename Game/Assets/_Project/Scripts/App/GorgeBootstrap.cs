@@ -32,6 +32,7 @@ namespace Kaalvan.App
         [SerializeField] private AnimationClip[] corbettMoves; // in the order of GaitBlend
         [SerializeField] private Material corbett, corbettHair;
         [SerializeField] private FearConfig fearConfig;
+        [SerializeField] private PeopleSet people;
         [SerializeField] private GameObject tigressModel;
         [SerializeField] private AnimationClip[] tigressMoves; // in the order of TigressMove
         [SerializeField] private Material skin, face, fur;
@@ -65,6 +66,7 @@ namespace Kaalvan.App
 
         public GameMode Mode { get; private set; }
         public LastHunt Hunt { get; private set; }
+        public HuntPeople Folk { get; private set; }
         public BodySound Body => _body;
         public Land Land { get; private set; }
         public Transform Tigress { get; private set; }
@@ -142,6 +144,7 @@ namespace Kaalvan.App
             _coat.SetLayers(q.furLayers);
             _bodyFull.enabled = _level > 0;
             _bodyLow.enabled = _level == 0;
+            if (Folk != null) Folk.SetLevel(_level);
             if (Kakar != null)
             {
                 _kakarFull.enabled = _level > 0;
@@ -210,19 +213,16 @@ namespace Kaalvan.App
             }
             GameObject rifle = Weapon(rifleModel, "Rifle"), shotgun = Weapon(shotgunModel, "Shotgun");
             Vector2 lean = LastHunt.ShotgunPlace;
-            shotgun.transform.SetPositionAndRotation(Land.Point(lean.x, lean.y) + new Vector3(0f, 0.31f, 0f), Quaternion.Euler(-76f, 25f, 0f));
-            var stump = new GameObject("Leaning stone", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
-            stump.GetComponent<MeshFilter>().sharedMesh = stump.GetComponent<MeshCollider>().sharedMesh = boulderMesh;
-            stump.GetComponent<MeshRenderer>().sharedMaterial = boulder;
-            stump.transform.localScale = Vector3.one * (1.5f / size.y);
-            stump.transform.position = Land.Point(lean.x + 0.75f, lean.y + 1.1f) - Vector3.up * (0.35f + boulderMesh.bounds.min.y * stump.transform.localScale.y);
+            shotgun.transform.position = Land.Point(lean.x, lean.y);
             GameObject spare = Instantiate(shotgun);
             shotgun.SetActive(false);
 
             var gunman = _player.gameObject.AddComponent<Gunman>();
             gunman.Initialise(_person.transform, view, _follow, _player, sounds, _fear, rifle, shotgun, smoke);
+            Folk = gameObject.AddComponent<HuntPeople>();
+            Folk.Initialise(Land, people, _player.transform, view.transform, spare.transform, lean, LastHunt.Cover);
             Hunt = gameObject.AddComponent<LastHunt>();
-            Hunt.Initialise(Land, view, _follow, _player, _input, gunman, Tigress.GetComponent<HuntedTigress>(), _fear, _forest, sounds, spare.transform, ledge);
+            Hunt.Initialise(Land, view, _follow, _player, _input, gunman, Tigress.GetComponent<HuntedTigress>(), _fear, _forest, sounds, spare.transform, ledge, Folk);
         }
 
         public static void BackToMenu()

@@ -14,6 +14,8 @@ Models here are made by scripts, so every change can be repeated. Tool: Blender 
 | `kakar.py` | Barking deer: body, 30 bones, colours, graze, look, alert, bark, walk, run, and a Low version. `stills`, `video`, `export` for Unity |
 | `tigress_moves.py` | Run, stand, threat, leap, lie, dead for the painted tigress. `check`, `export` |
 | `guns.py` | Double rifle, shotgun, cartridge. `export` |
+| `people.py` | The six village people; afterwards `corbett_bake.py` (1024) and `corbett_moves.py` with their `.blend` files |
+| `props.py` | Drum |
 | `sounds.mjs` | All sounds, from CC0 recordings and calculation. Run with Node; needs ffmpeg |
 | `nature.py` | `cards` first, then `oak`, `pine`, `grass`, `rocks`. Rocks and fern come from Poly Haven (CC0) and must be downloaded first |
 | `gorge_data.mjs` | Packs the real heights and the main stream for the game. Run with Node |

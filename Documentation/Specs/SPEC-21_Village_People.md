@@ -2,7 +2,7 @@
 
 | Status | Stage | Depends on | Approved by / date |
 |---|---|---|---|
-| Draft | Sample after stage 1; full content in stages 4 and 5 | SPEC-20 (T-2104, human body), D-27 | Not approved |
+| In work under D-28 | Sample after stage 1; full content in stages 4 and 5 | SPEC-20 (T-2104, human body), D-27 | Not approved |
 
 ## 1. Goal
 The owner asked (2026-12-30) for realistic villages with people in them, as the story tells it, and for the whole game to play that way. A village must *show* the fear the tigress has caused, and the player must be able to change it by what they do.
@@ -60,6 +60,11 @@ After dark everyone is indoors at every value until the tigress is dead. The tor
 - **Behaviour:** each person has a list of places and work. The village sends them according to fear and hour. Hand-written states, as for animals (D-11).
 - **Not shown as good:** separate quarters and springs by caste existed. The game may show this briefly, never as normal.
 
+### 6.1 First people (built for the last hunt)
+Six bodies: Tahsildar, three village men (Ganga, Mohan, Bir), two women (Basanti, Hira). The names are only labels in the project; the game does not show them as historical people. Movements: stand, walk, run, talk, greet, shout, drum, squat, reap. Each person has a full body of at most 9,000 triangles and a light one of about 2,600.
+
+In the last hunt: the Tahsildar holds the shotgun and gives it away; 22 beaters stand on the skyline (9 on Low); at the end five men come down.
+
 ## 7. Performance
 
 | Level | Full people near | Simple people | Beyond |
@@ -90,3 +95,4 @@ Guess for step 1: 60 hours, not measured. It brings part of stage 4 forward; it 
 | Date | Change | Approved |
 |---|---|---|
 | 2026-12-30 | First draft after the owner's request | No |
+| 2026-12-30 | Section 6.1. The last hunt (stage 2) was built before the village sample, against Q-21.1 | D-28: owner wants the whole checklist done |

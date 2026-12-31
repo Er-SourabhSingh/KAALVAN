@@ -22,6 +22,8 @@ namespace Kaalvan.Editor
         private static PlayerInputReader _input;
         private static FollowCamera _follow;
         private static HuntStep _seen;
+        private static bool _met;
+        private static int _beaterSeen;
         private static int _errors, _part, _wait, _shots, _failOnce;
         private static float _until;
         private static Func<Vector3> _target;
@@ -44,7 +46,7 @@ namespace Kaalvan.Editor
         private static void Begin()
         {
             GorgeBootstrap.First = GameMode.Hunt;
-            _deadline = EditorApplication.timeSinceStartup + 260;
+            _deadline = EditorApplication.timeSinceStartup + 320;
             _failOnce = 1;
             Application.logMessageReceived += (text, stack, type) =>
             {
@@ -94,15 +96,17 @@ namespace Kaalvan.Editor
                     break;
                 case HuntStep.Cover:
                     if (_part == 0) { _input.SetStick(Vector2.zero); if (!_input.CrouchOn) _input.ToggleCrouch(); Turn(50f, 2f); Next(1f); }
-                    else if (_part == 1) { Shot("05-cover"); Hunt.Gun.SeenFromOutside = true; Hunt.Gun.SetAim(true); Next(0.8f); }
-                    else if (_part == 2) { Side(1.3f, 1.0f, 0.8f, 0.9f); Next(0f, 1); }
-                    else if (_part == 3) { Shot("05b-aims-right"); Clean("menu"); Side(-1.1f, 1.1f, 1.0f, 0.95f); Next(0f, 1); }
-                    else if (_part == 4) { Shot("05c-aims-left"); Hunt.Gun.SeenFromOutside = false; _follow.enabled = true; Hunt.Gun.SetAim(false); Next(); }
+                    else if (_part == 1) { Shot("05-cover"); Vector2 far = Middle(); Turn(Mathf.Atan2(far.x, far.y) * Mathf.Rad2Deg, -4f); Next(0.4f, 2); }
+                    else if (_part == 2) { Camera.main.fieldOfView = 30f; Shot("05a-beaters-seen"); Camera.main.fieldOfView = 58f; Turn(50f, 2f); Hunt.Gun.SeenFromOutside = true; Hunt.Gun.SetAim(true); Next(0.8f); }
+                    else if (_part == 3) { Side(1.3f, 1.0f, 0.8f, 0.9f); Next(0f, 1); }
+                    else if (_part == 4) { Shot("05b-aims-right"); Clean("menu"); Side(-1.1f, 1.1f, 1.0f, 0.95f); Next(0f, 1); }
+                    else if (_part == 5) { Shot("05c-aims-left"); Hunt.Gun.SeenFromOutside = false; _follow.enabled = true; Hunt.Gun.SetAim(false); Next(); }
                     break;
                 case HuntStep.TurnedBack:
-                    if (_part == 0) { Hunt.Gun.SetAim(true); Next(); }
+                    if (_part == 0) { Zoom(_game.Folk.Beater(_beaterSeen++ % 2 == 0 ? 6 : 12)); Next(0f, 1); return; }
+                    if (_part == 1) { Shot("05d-beaters-" + _beaterSeen); Camera.main.fieldOfView = 58f; _follow.enabled = true; Hunt.Gun.SetAim(true); Next(); }
                     _target = () => Hunt.Cat.Pose().Heart;
-                    if (_part == 1 && Hunt.Cat.Arrived && Distance < 115f) { Shot("06-far"); Next(); }
+                    if (_part == 2 && Hunt.Cat.Arrived && Distance < 115f) { Shot("06-far"); Next(); }
                     break;
                 case HuntStep.SheStops:
                     _target = () => Hunt.Cat.Pose().Heart;
@@ -127,7 +131,7 @@ namespace Kaalvan.Editor
                     break;
                 case HuntStep.TheRock:
                     if (_part == 0) { if (_input.CrouchOn) _input.ToggleCrouch(); Next(); }
-                    else if (!Hunt.Gun.HasShotgun) Towards(LastHunt.ShotgunPlace, true);
+                    else if (!Hunt.Gun.HasShotgun) { Transform t = _game.Folk.Tahsildar.transform; float near = Vector3.Distance(t.position, _game.Player.position); if (near < 6f && _part == 1) { View(t, 0.5f, 1.5f, 2.3f, 1.25f); Next(0f, 1); return; } if (_part == 2) { Shot("13b-tahsildar"); _follow.enabled = true; _part = 1; _met = true; } if (_met || near >= 6f) Towards(LastHunt.ShotgunPlace, true); }
                     else if (_part == 1) { _input.SetStick(Vector2.zero); Side(-1.4f, 1.3f, 1.2f, 1.1f); Next(0.2f, 2); }
                     else if (_part == 2) { Shot("14-shotgun"); _follow.enabled = true; Next(); }
                     else if (_part == 3) { Towards(LastHunt.RockPlace, true); if (Distance < 9.5f) { _input.SetStick(Vector2.zero); BesideCat(4.5f, 0.6f, 2.5f); Next(0.3f, 2); } }
@@ -137,7 +141,9 @@ namespace Kaalvan.Editor
                 case HuntStep.Silence:
                     if (_part == 0) Next(3f);
                     else if (_part == 1) { Hunt.Gun.SetAim(false); BesideCat(4.5f, 0.9f, 2.5f); Next(0f, 1); }
-                    else if (_part == 2) { Shot("17-silence"); Next(9f); }
+                    else if (_part == 2) { Shot("17-silence"); _follow.enabled = true; Next(5.5f); }
+                    else if (_part == 3) { Vector3 p = _game.Folk.Tahsildar.transform.position; Turn(Mathf.Atan2(p.x - _game.Player.position.x, p.z - _game.Player.position.z) * Mathf.Rad2Deg, 6f); Next(0.4f, 2); }
+                    else if (_part == 4) { Shot("17b-they-come"); Debug.Log($"GORGECHECK {_game.Folk.OnTheRidge} beaters, {_game.Folk.CameDown} men came down"); Next(9f); }
                     else { Shot("18-ending"); Finish(_errors > 0 || Hunt.Retries != 1 ? 1 : 0, $"hunt finished with {_errors} errors, {Hunt.Retries} retry (1 planned), {_shots} shots, {_game.Body.Steps} footsteps heard"); }
                     break;
                 case HuntStep.Charge:
@@ -205,6 +211,24 @@ namespace Kaalvan.Editor
             Hunt.Gun.Gun.position = away;
             Debug.Log($"GORGECHECK {name}: feet {Hunt.Cat.Position}, heart {Hunt.Cat.Pose().Heart}, eye {Camera.main.transform.position}, move {Hunt.Cat.Moves.Move}");
             UnityEngine.Object.DestroyImmediate(mark);
+        }
+
+        /// <summary>As through a field glass, from where the player is.</summary>
+        private static void Zoom(Transform who)
+        {
+            _follow.enabled = false;
+            Hunt.Gun.enabled = true;
+            Transform eye = Camera.main.transform;
+            Vector3 from = who.position + (_game.Player.position - who.position).normalized * 14f;
+            from.y = Mathf.Max(from.y, _game.Land.Height(from.x, from.z) + 1.7f);
+            eye.SetPositionAndRotation(from, Quaternion.LookRotation(who.position + Vector3.up - from));
+        }
+
+        private static Vector2 Middle()
+        {
+            Vector3 sum = Vector3.zero;
+            for (int i = 0; i < _game.Folk.OnTheRidge; i++) sum += _game.Folk.Beater(i).position - _game.Player.position;
+            return new Vector2(sum.x, sum.z);
         }
 
         private static void Side(float side, float up, float ahead, float aim) => View(_game.Player, side, up, ahead, aim);

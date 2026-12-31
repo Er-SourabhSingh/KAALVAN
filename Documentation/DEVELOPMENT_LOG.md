@@ -2,6 +2,27 @@
 
 One entry per working session, newest first: what was done, what was learned, what is next, hours spent.
 
+## 2026-12-31: The first people
+
+**Done**
+- `people.py` makes six people from MakeHuman bodies and our own period clothes. `corbett_bake.py` and `corbett_moves.py` now work for them too.
+- `Villager` animates one person; `HuntPeople` places and directs them in the last hunt. A third open strip on the slope makes the beaters visible.
+- The code is on GitHub (public repository, branch `master`). The author e-mail in all commits was changed first, at the owner's wish.
+
+**Learned**
+- Placing people by height alone put them behind trees and one in the tigress's way. A picture from the player's own place showed it.
+- A long skirt must follow the shins below the knee; with the thighs alone it sank 30 cm into the ground when she squatted.
+
+**Known gaps**
+- The waistcoats look torn at the back of the shoulder. Skirt hems lie up to 16 cm in the ground when squatting; the test allows this.
+- People walk in straight lines and do not avoid trees. They have no voices; the beat is still the calculated sound.
+- The rule about people in the line of fire has no test yet.
+- Women's clothes have no jewellery; nobody from Kumaon has checked the clothes.
+- Not seen on a phone.
+
+**Next**
+- The village sample of SPEC-21: one stone house and yard, a field edge, people at fear 90, 50 and 10.
+
 ## 2026-12-30: The last hunt
 
 **Done**

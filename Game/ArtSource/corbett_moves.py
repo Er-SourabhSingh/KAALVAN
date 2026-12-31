@@ -1,5 +1,7 @@
 """Corbett's movements, made by rules: planted feet stay where they are, legs follow by two-bone IK.
 
+People of people.py use the same rules with their own list of movements.
+
 Run:  blender -b <output folder>/corbett.blend -P corbett_moves.py -- <output folder> [check] [video] [export]
 check: contact sheets, video: frames for every clip, export: writes Corbett.fbx and its pictures into the Unity project.
 """
@@ -7,7 +9,7 @@ import bpy, math, os, shutil, sys
 import numpy as np
 from mathutils import Matrix, Vector, Quaternion
 A = sys.argv[sys.argv.index('--') + 1:]; OUT = os.path.abspath(A[0]); FPS = 30; sc = bpy.context.scene; sc.render.fps = FPS
-rig, body = bpy.data.objects['Corbett'], bpy.data.objects['CorbettBody']; B = rig.data.bones; H0 = {b.name: b.head_local.copy() for b in B}; R0 = {b.name: b.matrix_local.to_3x3() for b in B}; order = [b.name for b in B if b.parent] ; X = Vector((1, 0, 0)); rad = math.radians
+NAME = next(o.name for o in bpy.data.objects if o.type == 'ARMATURE'); low_ = NAME.lower(); OTHER = NAME != 'Corbett'; rig, body = bpy.data.objects[NAME], bpy.data.objects[NAME + 'Body']; B = rig.data.bones; H0 = {b.name: b.head_local.copy() for b in B}; R0 = {b.name: b.matrix_local.to_3x3() for b in B}; order = [b.name for b in B if b.parent] ; X = Vector((1, 0, 0)); rad = math.radians
 order.sort(key=lambda n: len(B[n].parent_recursive))
 rot = lambda deg, ax: Matrix.Rotation(rad(deg), 3, ax)
 SOLE_Z = 0.; ANKLE = H0['foot_l']; BALL = Vector((H0['ball_l'].x, H0['ball_l'].y, 0)); HEEL = Vector((ANKLE.x, ANKLE.y + .055, 0))
@@ -18,6 +20,13 @@ MOVES = dict(
     Jog=dict(v=3.5, n=22, duty=.38, drop=.085, bob=.035, lean=9, wide=.060, ahead=.37, lift=.25, strike=3, off=52, yaw=8, arm=32, flex=82, flexs=12, curl=52, flight=1),
     Run=dict(v=5.5, n=19, duty=.29, drop=.095, bob=.040, lean=13, wide=.050, ahead=.37, lift=.38, strike=-4, off=56, yaw=11, arm=46, flex=92, flexs=16, curl=60, flight=1),
     Crouch=dict(v=.9, n=36, duty=.66, drop=.33, bob=.010, lean=33, wide=.095, ahead=.50, lift=.09, strike=4, off=34, yaw=5, arm=12, flex=58, flexs=6, curl=30, flight=0))
+
+if OTHER:                                                                    # shorter legs, calmer steps
+    SH = H0['pelvis'].z / .98; WOMAN = 'thigh_l' in H0 and NAME in ('Basanti', 'Hira')
+    MOVES = dict(
+        Walk=dict(MOVES['Walk'], v=1.15, n=32, duty=.62, drop=.035, bob=.012, lean=3, lift=.07, strike=10, off=44, arm=12 if WOMAN else 18, yaw=4),
+        Run=dict(MOVES['Jog'], v=3.4 if WOMAN else 4.2, n=21, duty=.36, drop=.075, lift=.20, off=48, lean=11))
+    for q in MOVES.values(): q.update({w: q[w] * SH for w in ('drop', 'bob', 'wide', 'lift')})
 
 def smooth(t): t = min(max(t, 0), 1); return t * t * (3 - 2 * t)
 def foot(side, ph, m):
@@ -66,11 +75,15 @@ def pose(m, ph, still=None):
         # Arm: opposite to the leg on the same side.
         sw = -m['arm'] * math.cos(2 * math.pi * (q - .02)) * (0 if still else 1); fx = m['flex'] + m['flexs'] * math.cos(2 * math.pi * (q - .5)); cl, ua, la, ha = 'clavicle_' + sd, 'upperarm_' + sd, 'lowerarm_' + sd, 'hand_' + sd; P[cl] = head_of(cl)
         if still: fx += br['chest'] * .6
+        arms = br.get('hands', {}).get(sd) if still else None
         D[cl] = D['spine_03'] @ rot(S * (4 if m['flight'] else 7) - (S * br['chest'] * .7 if still else 0), 'Y'); P[ua] = head_of(ua); base = rot(yaw * -.75, 'Z') @ rot(lean * .35 if m['drop'] < .3 else 4, 'X'); swing = rot(-(-sw + (6 if m['flight'] else 2)) if False else sw + 3, 'X')
         d1 = base @ swing @ Vector((S * (.20 if m['flight'] else .17), 0, -1)); D[ua] = aim(ua, la, d1, base @ swing @ Vector((S * .25, -1, 0)), D0F[ua]); P[la] = head_of(la)
         d2 = base @ swing @ rot(-fx, 'X') @ Vector((S * (-.16 if m['flight'] else .02), 0, -1)); D[la] = aim(la, ha, d2, base @ swing @ rot(-fx, 'X') @ Vector((S * .30, -1, 0)), D0F[la]); P[ha] = head_of(ha); D[ha] = D[la]
         w = d2.normalized(); now = D[la] @ PALM[sd]; want = Vector((-S, .25, -.25)); now = (now - w * w.dot(now)).normalized(); want = (want - w * w.dot(want)).normalized()        # palms look at the body
         tw_ = math.atan2(w.dot(now.cross(want)), now.dot(want)); D[la] = Matrix.Rotation(tw_ * .5, 3, w) @ D[la]; D[ha] = Matrix.Rotation(tw_ * .5, 3, w) @ D[la]; P[ha] = head_of(ha)
+        if arms:                                                             # the hand goes to a place, given from the middle of the shoulders in the turned chest
+            (x_, y_, z_), out_, face_ = arms; goal = (P['upperarm_l'] if sd == 'r' and 'upperarm_l' in P else P[ua]).copy(); goal.x = P['spine_03'].x; goal = goal + D['spine_03'] @ (Vector((x_, y_, z_)) * SH); l1, l2 = (H0[la] - H0[ua]).length, (H0[ha] - H0[la]).length; el, o_ = limb(P[ua], goal, l1, l2, D['spine_03'] @ Vector(out_)); o_ = min(o_, 9)
+            f_ = (goal - el).normalized(); D[ua] = aim(ua, la, el - P[ua], f_, D0F[ua]); P[la] = head_of(la); D[la] = aim(la, ha, goal - P[la], -(el - P[ua]).normalized() + f_ * .01, D0F[la]); w = (goal - el).normalized(); now = D[la] @ PALM[sd]; want = D['spine_03'] @ Vector(face_); now = (now - w * w.dot(now)).normalized(); want = (want - w * w.dot(want)).normalized(); tw_ = math.atan2(w.dot(now.cross(want)), now.dot(want)); D[la] = Matrix.Rotation(tw_ * .5, 3, w) @ D[la]; D[ha] = Matrix.Rotation(tw_ * .5, 3, w) @ D[la]; P[ha] = head_of(ha)
         palm = PALM[sd]
         for fi in ('thumb', 'index', 'middle', 'ring', 'pinky'):
             tot = 0
@@ -108,17 +121,30 @@ def key(name, m, still=None):
     ac.frame_range = (0, N) if False else ac.frame_range; return ac
 
 breathe = lambda ph: dict(z=-.004 * math.cos(2 * math.pi * ph * 2), x=.030 + .010 * math.sin(2 * math.pi * ph), chest=-1.6 * (.5 - .5 * math.cos(4 * math.pi * ph)), look=9 * math.sin(2 * math.pi * ph) * smooth(abs(math.sin(2 * math.pi * ph)) * 1.4), nod=1.2 * math.sin(2 * math.pi * ph + 1))
-IDLE = dict(MOVES['Walk'], n=150, drop=.018, bob=0, lean=1.5, arm=0, flex=14, flexs=0, curl=17); CIDLE = dict(MOVES['Crouch'], n=120, bob=0, lean=30, arm=0, flexs=0, wide=.085, drop=.40)
-bpy.context.view_layer.objects.active = rig; ACTS = {k: key(k, m) for k, m in MOVES.items()}; ACTS['Idle'] = key('Idle', IDLE, breathe); ACTS['CrouchIdle'] = key('CrouchIdle', CIDLE, breathe)
-LEN = {**{k: m['n'] for k, m in MOVES.items()}, 'Idle': 150, 'CrouchIdle': 120}
+IDLE = dict(MOVES['Walk'], n=150, drop=.018, bob=0, lean=1.5, arm=0, flex=14, flexs=0, curl=17); CIDLE = dict(MOVES.get('Crouch', MOVES['Walk']), n=120, bob=0, lean=30, arm=0, flexs=0, wide=.085, drop=.40)
+bpy.context.view_layer.objects.active = rig; ACTS = {k: key(k, m) for k, m in MOVES.items()}; ACTS['Idle'] = key('Idle', IDLE, breathe); LEN = {**{k: m['n'] for k, m in MOVES.items()}, 'Idle': 150}
+if not OTHER: ACTS['CrouchIdle'] = key('CrouchIdle', CIDLE, breathe); LEN['CrouchIdle'] = 120
+else:
+    S2 = lambda ph, n=1, o=0: math.sin(2 * math.pi * (ph * n + o))
+    def both(x, y, z, out=(.6, .2, -1), face=(-1, 0, 0)): return {'l': ((x, y, z), out, face), 'r': ((-x, y, z), (-out[0], *out[1:]), (-face[0], *face[1:]))}
+    def talk(ph): b = breathe(ph); g = smooth(max(0, S2(ph)) * 1.6); b['nod'] = 3 * S2(ph, 3) * g; b['look'] *= .4; b['hands'] = {'r': ((-.17 - .05 * S2(ph, 2), -.20 - .13 * g, -.38 + .20 * g + .03 * S2(ph, 4)), (-.7, .3, -1), (.5, 0, 1))}; return b
+    def greet(ph): b = breathe(ph); b['look'] = 0; b['nod'] = 9 * (.5 - .5 * math.cos(2 * math.pi * ph)); b['hands'] = both(.018, -.235, -.11, (1, .1, -.55), (-1, 0, 0)); return b
+    def shout(ph): b = breathe(ph); b['chest'] = -7 * (.5 + .5 * S2(ph, 2)); b['nod'] = -9; b['look'] = 14 * S2(ph); w = .06 * S2(ph, 4); b['hands'] = both(.075, -.17, .125, (1, -.1, -.3), (-1, .3, 0)); b['hands']['r'] = ((-.30 + w, -.10, .46 + .05 * S2(ph, 4, .25)), (-1, -.2, 0), (0, -1, 0)); return b
+    def drum(ph):
+        b = breathe(ph); b['nod'] = 4 * abs(S2(ph, 2)); b['look'] *= .5; hit = lambda q: abs(math.sin(math.pi * q)) ** .6
+        b['hands'] = {'l': ((.31, -.23, -.36 + .15 * hit(ph * 4)), (1, .3, -.4), (-1, 0, -.4)), 'r': ((-.31, -.23, -.36 + .15 * hit(ph * 4 + .5)), (-1, .3, -.4), (1, 0, -.4))}; return b
+    def squat(ph): b = breathe(ph); b['x'] = 0; b['look'] *= 1.5; b['hands'] = both(.13, -.40, -.27 + .01 * S2(ph), (1, 0, -.1), (0, 0, -1)); return b
+    def reap(ph): b = breathe(ph); b['x'] = .01 * S2(ph); b['look'] = 0; b['nod'] = 6; s = smooth(.5 - .5 * math.cos(2 * math.pi * ph)); b['hands'] = {'l': ((.10, -.44, -.42), (1, .2, 0), (-1, 0, 0)), 'r': ((-.34 + .36 * s, -.40 + .10 * math.sin(math.pi * s), -.44), (-1, .2, 0), (0, -.4, -1))}; return b
+    I = lambda n, **q: dict(IDLE, n=n, wide=.075 * SH, **q)
+    for n_, m_, f_ in (('Talk', I(150), talk), ('Greet', I(90), greet), ('Shout', I(120), shout), ('Drum', I(40), drum), ('Squat', I(150) | dict(drop=.62 * SH, lean=24, wide=.11 * SH), squat), ('Reap', I(60) | dict(drop=.17 * SH, lean=52, wide=.12 * SH), reap)): ACTS[n_] = key(n_, m_, f_); LEN[n_] = m_['n']
 
 def stage():
-    bpy.data.objects['CorbettLow'].hide_render = True
+    bpy.data.objects[NAME + 'Low'].hide_render = True
     for i, m in enumerate(body.data.materials):
-        m.use_nodes = True; n, l = m.node_tree.nodes, m.node_tree.links; b = n['Principled BSDF']; t = n.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(os.path.join(OUT, 'corbett_albedo.png'), check_existing=True); t.image.alpha_mode = 'CHANNEL_PACKED'; l.new(t.outputs[0], b.inputs['Base Color'])
+        m.use_nodes = True; n, l = m.node_tree.nodes, m.node_tree.links; b = n['Principled BSDF']; t = n.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(os.path.join(OUT, low_ + '_albedo.png'), check_existing=True); t.image.alpha_mode = 'CHANNEL_PACKED'; l.new(t.outputs[0], b.inputs['Base Color'])
         if 'Hair' in m.name: l.new(t.outputs[1], b.inputs['Alpha']); m.surface_render_method = 'DITHERED'; b.inputs['Roughness'].default_value = .6
         else:
-            r = n.new('ShaderNodeMath'); r.operation = 'SUBTRACT'; r.inputs[0].default_value = 1; l.new(t.outputs[1], r.inputs[1]); l.new(r.outputs[0], b.inputs['Roughness']); q = n.new('ShaderNodeTexImage'); q.image = bpy.data.images.load(os.path.join(OUT, 'corbett_normal.png'), check_existing=True); q.image.colorspace_settings.name = 'Non-Color'; k = n.new('ShaderNodeNormalMap'); l.new(q.outputs[0], k.inputs['Color']); l.new(k.outputs[0], b.inputs['Normal'])
+            r = n.new('ShaderNodeMath'); r.operation = 'SUBTRACT'; r.inputs[0].default_value = 1; l.new(t.outputs[1], r.inputs[1]); l.new(r.outputs[0], b.inputs['Roughness']); q = n.new('ShaderNodeTexImage'); q.image = bpy.data.images.load(os.path.join(OUT, low_ + '_normal.png'), check_existing=True); q.image.colorspace_settings.name = 'Non-Color'; k = n.new('ShaderNodeNormalMap'); l.new(q.outputs[0], k.inputs['Color']); l.new(k.outputs[0], b.inputs['Normal'])
     me = bpy.data.meshes.new('Floor'); s = 40; me.from_pydata([(-s, -s, 0), (s, -s, 0), (s, s, 0), (-s, s, 0)], [], [(0, 1, 2, 3)]); g = bpy.data.objects.new('Floor', me); sc.collection.objects.link(g); m = bpy.data.materials.new('Floor'); m.use_nodes = True; n, l = m.node_tree.nodes, m.node_tree.links
     c = n.new('ShaderNodeTexCoord'); ck = n.new('ShaderNodeTexChecker'); ck.inputs['Scale'].default_value = 2; ck.inputs[1].default_value = (.13, .115, .07, 1); ck.inputs[2].default_value = (.10, .09, .055, 1); l.new(c.outputs['Object'], ck.inputs[0]); l.new(ck.outputs[0], n['Principled BSDF'].inputs['Base Color']); n['Principled BSDF'].inputs['Roughness'].default_value = 1; me.materials.append(m)
     w = bpy.data.worlds.new('W'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.42, .50, .56, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .75
@@ -134,8 +160,9 @@ def use(k):
 if 'check' in A or 'video' in A: cam, floor = stage()
 if 'check' in A:
     for k in ACTS:
-        for i in range(4 if 'Idle' not in k else 1):
-            use(k); sc.frame_set(round(LEN[k] * i / 8)); shot(cam, f'm_{k}_{i}.png', (4.2, -1.6, 1.15), (0, 0, .88), 62, 300, 480)
+        for i in range((2 if OTHER else 4) if 'Idle' not in k else 1):
+            use(k); sc.frame_set(round(LEN[k] * i / (4 if OTHER else 8))); shot(cam, f'm_{k}_{i}.png' if not OTHER else f'm_{low_}_{k}_{i}.png', (4.2, -1.6, 1.15) if not OTHER else (2.9, -3.3, 1.3), (0, 0, .88), 62, 300, 480)
+    if OTHER: sys.exit()
     use('Idle'); sc.frame_set(0); shot(cam, 'm_front.png', (.9, -4.2, 1.2), (0, 0, .90), 72, 540, 960); shot(cam, 'm_back.png', (-1.5, 4, 1.7), (0, 0, .92), 72, 540, 960); shot(cam, 'm_face.png', (.35, -1.2, 1.66), (.03, -.05, 1.61), 85, 720, 720)
 if 'video' in A:
     os.makedirs(os.path.join(OUT, 'mf'), exist_ok=True); pick = [a for a in A if a in ACTS] or list(ACTS)
@@ -143,8 +170,8 @@ if 'video' in A:
         use(k); N = LEN[k]; v = MOVES.get(k, {}).get('v', 0)
         for i in range(max(60, N) if v else 60): sc.frame_set(i % N); floor.location.y = (v * i / FPS) % 1.0; shot(cam, f'mf/{k}_{i:03d}.png', (4.2, -1.9, 1.15), (0, 0, .88), 50, 480, 480)
 if 'export' in A:
-    ART = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'Assets', '_Project', 'Art', 'People', 'Corbett')); os.makedirs(ART, exist_ok=True)
-    bpy.ops.object.select_all(action='DESELECT'); body.select_set(True); bpy.data.objects['CorbettLow'].hide_render = False; bpy.data.objects['CorbettLow'].select_set(True); rig.select_set(True); bpy.context.view_layer.objects.active = rig
-    bpy.ops.export_scene.fbx(filepath=os.path.join(ART, 'Corbett.fbx'), use_selection=True, object_types={'ARMATURE', 'MESH'}, apply_scale_options='FBX_SCALE_ALL', add_leaf_bones=False, bake_anim=True, bake_anim_use_nla_strips=False, bake_anim_use_all_actions=True, bake_anim_simplify_factor=0, mesh_smooth_type='FACE', axis_forward='-Z', axis_up='Y')
-    for f in ('albedo', 'normal'): shutil.copy(os.path.join(OUT, f'corbett_{f}.png'), ART)
+    ART = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'Assets', '_Project', 'Art', 'People', NAME)); os.makedirs(ART, exist_ok=True)
+    bpy.ops.object.select_all(action='DESELECT'); body.select_set(True); bpy.data.objects[NAME + 'Low'].hide_render = False; bpy.data.objects[NAME + 'Low'].select_set(True); rig.select_set(True); bpy.context.view_layer.objects.active = rig
+    bpy.ops.export_scene.fbx(filepath=os.path.join(ART, NAME + '.fbx'), use_selection=True, object_types={'ARMATURE', 'MESH'}, apply_scale_options='FBX_SCALE_ALL', add_leaf_bones=False, bake_anim=True, bake_anim_use_nla_strips=False, bake_anim_use_all_actions=True, bake_anim_simplify_factor=0, mesh_smooth_type='FACE', axis_forward='-Z', axis_up='Y')
+    for f in ('albedo', 'normal'): shutil.copy(os.path.join(OUT, f'{low_}_{f}.png'), ART)
     print('EXPORTED', os.listdir(ART))

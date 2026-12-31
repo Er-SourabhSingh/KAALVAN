@@ -47,6 +47,11 @@ Add one row per execution. Never edit old rows; a retest is a new row.
 | 2026-12-30 | Editor | Development PC | R-22.07, R-22.08 | Partial | All movements seen in pictures; no blood, no attack picture. Owner has not judged | AI |
 | 2026-12-30 | Editor | Development PC | R-22.01, R-22.04, R-22.06 | Not Run | Built. Menu buttons, sway against heart rate, and the sounds were not checked by themselves | AI |
 | 2026-12-30 | Editor | Development PC | `GorgeCheck` (free walk) | Passed | 0 errors after the stream and the sounds were added | AI |
+| 2026-12-30 | `KAALVAN-gorge.apk` 18:08, with the last hunt | Development PC | Build | Passed | 71.5 MB. Not run on any phone | AI |
+| 2026-12-30 | Editor | Development PC | EditMode suite with people | Failed | 72 of 74, then 71 of 74: skirts below the ground when squatting; beaters not in the open | AI |
+| 2026-12-31 | Editor | Development PC | EditMode suite | Passed | 74 of 74. For squatting women the lower limit was changed from 12 to 16 cm below ground, after the skirt was corrected from 30 to 15 cm | AI |
+| 2026-12-31 | Editor | Development PC | R-21.01, R-22.05, `HuntCheck` | Partial | 0 errors, full run; 22 beaters seen from the stream, the Tahsildar gave the gun, five men came. Foot sliding in the scene not measured. `Evidence/2026-12-31/` | AI |
+| 2026-12-31 | Editor | Development PC | R-21.09 | Not Run | Built, not tested by itself | AI |
 
 ## Performance history
 

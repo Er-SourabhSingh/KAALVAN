@@ -5,6 +5,7 @@ using Kaalvan.App;
 using Kaalvan.Data;
 using Kaalvan.Gameplay.Animals;
 using Kaalvan.Gameplay.Gorge;
+using Kaalvan.Gameplay.People;
 using Kaalvan.Gameplay.Player;
 using UnityEditor;
 using UnityEditor.Build;
@@ -105,6 +106,29 @@ namespace Kaalvan.Editor
             s.tigressGrowl = Many("tigress_growl", 4); s.tigressRoar = Many("tigress_roar", 2);
             EditorUtility.SetDirty(s);
             return s;
+        }
+
+        private static PeopleSet CreatePeople()
+        {
+            PeopleSet set = Data<PeopleSet>("People");
+            set.kinds = new[] { "Tahsildar", "Ganga", "Bir", "Mohan", "Basanti", "Hira" }.Select(name =>
+            {
+                string file = $"{People}{name}/{name}.fbx";
+                AnimationClip[] clips = AssetDatabase.LoadAllAssetsAtPath(file).OfType<AnimationClip>().ToArray();
+                return new PersonKind
+                {
+                    name = name,
+                    woman = name == "Basanti" || name == "Hira",
+                    model = AssetDatabase.LoadAssetAtPath<GameObject>(file) ?? throw new BuildFailedException("Missing person: " + name),
+                    body = PersonMaterial(name, name, false),
+                    hair = PersonMaterial(name + "Hair", name, true),
+                    moves = Villager.Names.Select(m => clips.FirstOrDefault(c => c.name == m) ?? throw new BuildFailedException($"{name} has no movement {m}")).ToArray()
+                };
+            }).ToArray();
+            set.drum = AssetDatabase.LoadAssetAtPath<GameObject>(Root + "Art/Equipment/Drum.fbx");
+            set.drumSkin = GunMaterial("Drum", Picture(Haven + "pine_bark/pine_bark_Diffuse.jpg"), new Color(0.30f, 0.16f, 0.08f), 0.3f);
+            EditorUtility.SetDirty(set);
+            return set;
         }
 
         private static void ImportModels()
@@ -334,8 +358,8 @@ namespace Kaalvan.Editor
             Set("plants", plants);
             Set("movement", Data<PlayerMovementConfig>("PlayerMovement"));
             Set("corbettModel", AssetDatabase.LoadAssetAtPath<GameObject>(Corbett + "Corbett.fbx"));
-            Set("corbett", PersonMaterial("Corbett", false));
-            Set("corbettHair", PersonMaterial("CorbettHair", true));
+            Set("corbett", PersonMaterial("Corbett", "Corbett", false));
+            Set("corbettHair", PersonMaterial("CorbettHair", "Corbett", true));
             void SetMoves(string field, string model, string[] names)
             {
                 AnimationClip[] moves = AssetDatabase.LoadAllAssetsAtPath(model).OfType<AnimationClip>().ToArray();
@@ -357,6 +381,7 @@ namespace Kaalvan.Editor
             Set("tigressModel", AssetDatabase.LoadAssetAtPath<GameObject>(Cat + "Tigress.fbx"));
             SetMoves("tigressMoves", Cat + "Tigress.fbx", TigressMoves.Names);
             Set("sounds", CreateSounds());
+            Set("people", CreatePeople());
             Material water = Material("Stream", "Kaalvan/Water");
             water.SetTexture("_Ripples", Picture(Haven + "mossy_rock/mossy_rock_nor_gl.jpg"));
             water.SetTexture("_Foam", Picture(Haven + "mossy_rock/mossy_rock_Diffuse.jpg"));
@@ -381,11 +406,12 @@ namespace Kaalvan.Editor
             EditorSceneManager.SaveScene(scene, ScenePath);
         }
 
-        private static Material PersonMaterial(string name, bool hair)
+        private static Material PersonMaterial(string name, string person, bool hair)
         {
+            string pictures = $"{People}{person}/{person.ToLowerInvariant()}_";
             Material m = Material(name, "Kaalvan/Person");
-            m.SetTexture("_BaseMap", Picture(Corbett + "corbett_albedo.png"));
-            m.SetTexture("_NormalMap", Picture(Corbett + "corbett_normal.png"));
+            m.SetTexture("_BaseMap", Picture(pictures + "albedo.png"));
+            m.SetTexture("_NormalMap", Picture(pictures + "normal.png"));
             m.SetFloat("_Cull", 0f); // coat and shorts are open below
             Switch(m, "_CLIP", "_Clip", hair);
             return m;

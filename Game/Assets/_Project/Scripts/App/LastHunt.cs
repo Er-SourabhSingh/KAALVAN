@@ -30,6 +30,7 @@ namespace Kaalvan.App
         private SoundSet _sounds;
         private AudioSource _beat, _far, _throat;
         private Transform _spareGun;
+        private HuntPeople _folk;
         private Vector3 _ledge;
         private float _growlIn, _stepTime;
         private int _part;
@@ -43,9 +44,9 @@ namespace Kaalvan.App
         /// <summary>How much danger the player feels now, 0 to 1.</summary>
         public float Pressure { get; private set; }
 
-        public void Initialise(Land land, Camera view, FollowCamera follow, PlayerMotor player, PlayerInputReader input, Gunman gun, HuntedTigress cat, FearModel fear, ForestSound forest, SoundSet sounds, Transform spareGun, Vector3 ledge)
+        public void Initialise(Land land, Camera view, FollowCamera follow, PlayerMotor player, PlayerInputReader input, Gunman gun, HuntedTigress cat, FearModel fear, ForestSound forest, SoundSet sounds, Transform spareGun, Vector3 ledge, HuntPeople folk)
         {
-            _land = land; _view = view; _follow = follow; _player = player; _input = input; _gun = gun; _cat = cat; _fear = fear; _forest = forest; _sounds = sounds; _spareGun = spareGun; _ledge = ledge;
+            _land = land; _view = view; _follow = follow; _player = player; _input = input; _gun = gun; _cat = cat; _fear = fear; _forest = forest; _sounds = sounds; _spareGun = spareGun; _ledge = ledge; _folk = folk;
             _hud = new GameObject("Hunt UI").AddComponent<HuntHud>();
             _hud.Initialise();
             _hud.AimTapped += () => _gun.SetAim(!_gun.Aiming);
@@ -53,6 +54,7 @@ namespace Kaalvan.App
             _hud.LoadTapped += _gun.Load;
             _hud.StoryTapped += Next;
             _gun.Fired += OnFired;
+            _gun.PersonInLine = _folk.InLine;
             _beat = ForestSound.Loop(gameObject, sounds.beatFar, 0f);
             _far = gameObject.AddComponent<AudioSource>();
             _throat = cat.gameObject.AddComponent<AudioSource>();
@@ -79,6 +81,7 @@ namespace Kaalvan.App
         {
             _stepTime = 0f;
             _part = 0;
+            _folk.OnStep(step);
             switch (step)
             {
                 case HuntStep.TooEarly:
@@ -215,7 +218,7 @@ namespace Kaalvan.App
         {
             if (step == HuntStep.TooEarly) return _land.Point(Cover.x, Cover.y) + Vector3.up;
             if (step != HuntStep.TheRock || _gun.Aiming) return null;
-            return NeedsShotgun ? _spareGun.position + Vector3.up * 0.8f : _ledge + Vector3.up;
+            return NeedsShotgun ? _folk.Tahsildar.transform.position + Vector3.up * 1.9f : _ledge + Vector3.up;
         }
 
         private bool NeedsShotgun => !_gun.HasShotgun && _gun.Magazine.Total == 0;
@@ -253,11 +256,12 @@ namespace Kaalvan.App
             }
             if (NeedsShotgun)
             {
-                _hud.Task("Fetch the Tahsildar's shotgun from the pine");
-                if (Vector3.Distance(_player.Position, _spareGun.position) > 2.2f) return;
+                _hud.Task("Run to the Tahsildar for his shotgun");
+                if (Vector3.Distance(_player.Position, _folk.Tahsildar.transform.position) > 2.4f) return;
                 _gun.TakeShotgun();
                 _spareGun.gameObject.SetActive(false);
-                _hud.Say("The breech does not close well. It must serve.");
+                _folk.GunTaken();
+                _hud.Say("\"Take it, Sahib! The breech does not close well.\"");
                 return;
             }
             _hud.Task(away > ShotgunReach - 2f ? "Go close to the rock" : "Aim and fire");
@@ -266,7 +270,7 @@ namespace Kaalvan.App
 
         private void End()
         {
-            if (_over || _stepTime < 7f) return;
+            if (_over || _stepTime < 15f) return;
             _over = true;
             _gun.SetAim(false);
             _hud.Curtain(true, 3f, "Her two right canine teeth were broken, an old wound from a gun.\nShe could no longer kill what a tiger kills.\n\nThat evening, for the first time in years, people walked the road to Champawat after dark, with torches.\n\nThe count of the dead was given as 436.\nThey had names.", true);
@@ -277,6 +281,7 @@ namespace Kaalvan.App
             Retries++;
             _gun.Restart(3);
             _spareGun.gameObject.SetActive(true);
+            _folk.GunBack(_spareGun);
             _player.PutAt(_land.Point(Cover.x, Cover.y) + Vector3.up * 0.1f, 40f);
             _follow.Follow(_player.transform, 40f);
             _input.Clear();

@@ -50,6 +50,8 @@ namespace Kaalvan.Gameplay.Hunt
         public Ray Line => new Ray(_eye.position, _aim * Quaternion.Euler(HasShotgun ? 0f : -RifleShootsHigh, 0f, 0f) * Vector3.forward);
         public Transform Gun => HasShotgun ? _shotgun : _rifle;
         public event Action<Ray> Fired;
+        /// <summary>True when a person stands in the bullet's line: then he takes the gun down instead of firing (R-21.09).</summary>
+        public Func<Ray, bool> PersonInLine { get; set; }
 
         public void Initialise(Transform body, Camera view, FollowCamera follow, PlayerMotor motor, SoundSet sounds, FearModel fear, GameObject rifle, GameObject shotgun, Material smoke)
         {
@@ -122,6 +124,7 @@ namespace Kaalvan.Gameplay.Hunt
         public void Fire()
         {
             if (!Aiming || _raise < 0.95f || Loading || _kick > 0.3f) return;
+            if (PersonInLine != null && PersonInLine(Line)) { SetAim(false); return; }
             if (!Magazine.Fire()) { _voice.PlayOneShot(_sounds.gunEmpty, 0.6f); return; }
             Ray line = Line;
             _voice.PlayOneShot(HasShotgun ? _sounds.shotShotgun : _sounds.shotRifle, 1f);
