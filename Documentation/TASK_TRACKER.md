@@ -67,7 +67,22 @@ T-2101 is `Done`. T-2104 is `Done` (owner approved, 2026-12-30). T-2102, T-2103 
 | T-2306 | Automatic check with pictures at fear 90, 50 and 10 | In Review |
 | T-2307 | Phone measurement and owner's judgement | Blocked |
 | T-2308 | Night by the road (E07), rescue acted out (E09), search for tracks (E10) | Not started |
-| T-2309 | Cattle, children, voices | Not started |
+| T-2309 | Cattle (two cows), more faces (Kishan, Parvati) | In Review |
+| T-2310 | Voices (needs volunteers with signed permission) | Blocked |
+| T-2311 | Children | Not planned: the clothes failed on the small bodies; the village has grown-ups only |
+
+## Menu, saving, map, abilities (SPEC-24, asked for by the owner on 2026-12-31)
+
+| ID | Task | Status |
+|---|---|---|
+| T-2401 | Menu with Continue, New game (14 missions), settings, pause | In Review |
+| T-2402 | Saving by itself, going on from the saved step | In Review |
+| T-2403 | Pictures on buttons, app name and icon | In Review |
+| T-2404 | Small map and large map with north, goal and names | In Review |
+| T-2405 | Solid trees, doors, people and animals; end of the land | In Review |
+| T-2406 | Jump, climbing trees, aiming from a tree | In Review |
+| T-2407 | Going into the houses | In Review |
+| T-2408 | Judgement on the phone | Blocked |
 
 ## Idea backlog
 

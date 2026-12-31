@@ -16,6 +16,7 @@ MonoBehaviour:
     meshes:
     - {fileID: -3299960120064482277, guid: 4107dbba1b8e8cf4b84756f34dcc32ce, type: 3}
     - {fileID: -4932884005412535776, guid: 4107dbba1b8e8cf4b84756f34dcc32ce, type: 3}
+    - {fileID: -2411847873520795871, guid: 4107dbba1b8e8cf4b84756f34dcc32ce, type: 3}
     materials:
     - {fileID: 2100000, guid: 79cbcb39ed5a0b544992f1be8db3fe87, type: 2}
     - {fileID: 2100000, guid: e647a9810779849429ba275c9ebe8f43, type: 2}
@@ -26,6 +27,7 @@ MonoBehaviour:
     meshes:
     - {fileID: 85258849570921431, guid: 388261882ba217349b9a46838f1590c7, type: 3}
     - {fileID: 1943476588114349474, guid: 388261882ba217349b9a46838f1590c7, type: 3}
+    - {fileID: -3222230188636277037, guid: 388261882ba217349b9a46838f1590c7, type: 3}
     materials:
     - {fileID: 2100000, guid: 79cbcb39ed5a0b544992f1be8db3fe87, type: 2}
     - {fileID: 2100000, guid: e647a9810779849429ba275c9ebe8f43, type: 2}
@@ -93,3 +95,8 @@ MonoBehaviour:
   wall: {fileID: 2100000, guid: 79cbcb39ed5a0b544992f1be8db3fe87, type: 2}
   paving: {fileID: 2100000, guid: 5bc4b8e94efc5784abd2796b9fe373c8, type: 2}
   fire: {fileID: 2100000, guid: 8fa6723b432384a41849d05a59daadd9, type: 2}
+  cowModel: {fileID: 919132149155446097, guid: 5a62f5dd7b214bd4cbadda11cdc40b2a, type: 3}
+  cowMoves:
+  - {fileID: 8561800483337714354, guid: 5a62f5dd7b214bd4cbadda11cdc40b2a, type: 3}
+  - {fileID: 3982104712669551296, guid: 5a62f5dd7b214bd4cbadda11cdc40b2a, type: 3}
+  cow: {fileID: 2100000, guid: e8c6a30b61f95b34482f349ba0e0a9d6, type: 2}

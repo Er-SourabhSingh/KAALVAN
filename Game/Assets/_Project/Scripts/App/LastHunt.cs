@@ -68,6 +68,23 @@ namespace Kaalvan.App
             _hud.Curtain(true, 0.01f, "Champawat, Kumaon, 1907\n\nTwo hundred and ninety-eight men stand along the ridge with drums, pots and old guns.\nWhen you wave your handkerchief, they will drive the man-eater down to the gorge.\n\nYou have three cartridges.", true);
         }
 
+        public void Store(SaveData d)
+        {
+            d.step = (int)Course.Step;
+            d.cartridges = _gun.Magazine.Total;
+            Vector3 p = _player.StandPlace;
+            d.x = p.x;
+            d.z = p.z;
+        }
+
+        /// <summary>Goes on in the grass by the stream. The minutes with the tigress have to be lived in one piece.</summary>
+        public void Restore(SaveData d)
+        {
+            if (d.step == (int)HuntStep.TooEarly) { Next(); return; }
+            Again();
+            Retries = 0;
+        }
+
         private bool _over;
 
         private void Next()
@@ -118,6 +135,7 @@ namespace Kaalvan.App
                     break;
                 case HuntStep.Silence:
                     _cat.Die();
+                    SaveGame.Close(11);
                     _hud.Task("");
                     _hud.Mark(_view, null);
                     break;
@@ -147,7 +165,7 @@ namespace Kaalvan.App
             _fear.Shock(0.12f);
             Hit hit = HitRules.Judge(line.origin, line.direction, _cat.Pose());
             float distance = Vector3.Distance(line.origin, _cat.ChestPosition);
-            if (hit != Hit.Miss && Physics.Raycast(line, out RaycastHit stop, distance - 0.8f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && !stop.transform.IsChildOf(_player.transform)) hit = Hit.Miss;
+            if (hit != Hit.Miss && Physics.Raycast(line, out RaycastHit stop, distance - 0.8f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && !stop.transform.IsChildOf(_player.transform) && !stop.transform.IsChildOf(_cat.transform)) hit = Hit.Miss;
             if (hit != Hit.Miss && _gun.HasShotgun && distance > ShotgunReach) hit = Hit.Miss;
             HuntStep step = Course.Step;
             LastHit = hit;

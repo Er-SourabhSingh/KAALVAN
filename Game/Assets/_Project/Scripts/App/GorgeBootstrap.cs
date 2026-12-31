@@ -1,5 +1,7 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using Kaalvan.Core;
 using Kaalvan.Data;
 using Kaalvan.Gameplay.Animals;
 using Kaalvan.Gameplay.Fear;
@@ -8,6 +10,7 @@ using Kaalvan.Gameplay.Hunt;
 using Kaalvan.Gameplay.Player;
 using Kaalvan.Gameplay.Sound;
 using Kaalvan.Gameplay.Village;
+using Kaalvan.Gameplay.World;
 using Kaalvan.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -19,7 +22,7 @@ namespace Kaalvan.App
     /// <summary>Shows the menu, then builds the real gorge with its plants, animals and the player, for a free walk (SPEC-20), the last hunt (SPEC-22) or the village (SPEC-23).</summary>
     public sealed class GorgeBootstrap : MonoBehaviour
     {
-        private const float PlantReach = 260f;
+        private const float PlantReach = 260f, MapHalf = 150f, LandHalf = 132f;
 
         // On a warm afternoon the air moves up the hill, here to the west and a little north.
         private static readonly Vector2 Wind = new Vector2(-0.9f, 0.35f);
@@ -62,6 +65,9 @@ namespace Kaalvan.App
         private FollowCamera _follow;
         private SkinnedMeshRenderer _bodyFull, _bodyLow, _kakarFull, _kakarLow;
         private int _level;
+        private bool _goOn;
+        private MapView _map;
+        private PauseMenu _pause;
 
         /// <summary>Skips the menu; used by the automatic check.</summary>
         public static GameMode First { get; set; }
@@ -82,8 +88,18 @@ namespace Kaalvan.App
         {
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             Mode = First;
+            _goOn = GoOn;
             First = GameMode.Menu;
-            if (Mode == GameMode.Menu) MainMenu.Show(menuPicture, () => Mode = GameMode.Village, () => Mode = GameMode.Hunt, () => Mode = GameMode.Walk);
+            GoOn = false;
+            // An automatic check never touches the player's own saved game.
+            if (Mode != GameMode.Menu && SaveGame.Folder == null) SaveGame.Folder = Application.temporaryCachePath;
+            Obstacles.Clear();
+            Shader.SetGlobalColor("_SkyAbove", RenderSettings.ambientSkyColor.linear);
+            Shader.SetGlobalColor("_SkyAround", RenderSettings.ambientEquatorColor.linear);
+            Shader.SetGlobalColor("_SkyBelow", RenderSettings.ambientGroundColor.linear);
+            GameSettings.Changed += ApplySettings;
+            AudioListener.volume = GameSettings.Sound;
+            if (Mode == GameMode.Menu) Menu = MainMenu.Show(menuPicture, Offer());
             while (Mode == GameMode.Menu) yield return null;
             Vector2Int middle = Mode == GameMode.Hunt ? LastHunt.Middle : Mode == GameMode.Village ? VillagePlan.Middle : Vector2Int.zero;
             float began = Time.realtimeSinceStartup;
@@ -91,14 +107,19 @@ namespace Kaalvan.App
             yield return null;
             Land = new Land(landData.bytes);
             Transform world = new GameObject("World").transform;
-            yield return InParts(GroundBuilder.Build(Land, ground, world, middle), screen, 0f, 0.6f);
+            yield return InParts(GroundBuilder.Build(Land, ground, world, middle), screen, 0f, 0.55f);
             _field = new GameObject("Plants").AddComponent<PlantField>();
-            yield return InParts(_field.Initialise(Land, plants, levels[0], view, PlantReach, 1907, middle), screen, 0.6f, 1f);
+            yield return InParts(_field.Initialise(Land, plants, levels[0], view, PlantReach, 1907, middle), screen, 0.55f, 0.88f);
+            var sheet = new Texture2D(MapPainter.Size, MapPainter.Size, TextureFormat.RGB24, true) { name = "Map", wrapMode = TextureWrapMode.Clamp };
+            yield return InParts(MapPainter.Paint(sheet, Land, middle, MapHalf, Mode == GameMode.Village), screen, 0.88f, 1f);
             WaterBuilder.Build(Land, water, world);
             VillageBuilder.Result houses = Mode == GameMode.Village ? VillageBuilder.Build(Land, village, plants, smoke, world) : null;
             if (houses == null) AddTigress(); // near Pali she is heard and feared, not seen
             Physics.SyncTransforms();
             AddPlayer();
+            _player.LandMiddle = middle;
+            _player.LandHalf = LandHalf;
+            Obstacles.Movers.Add(_player.transform);
             _fear = new FearModel(fearConfig);
             _heart = gameObject.AddComponent<HeartSound>();
             _forest = gameObject.AddComponent<ForestSound>();
@@ -109,6 +130,10 @@ namespace Kaalvan.App
             else if (Mode == GameMode.Hunt) AddHunt();
             else AddKakar();
             SetLevel(FirstLevel());
+            _map = new GameObject("Map").AddComponent<MapView>();
+            _map.Initialise(sheet, middle, MapHalf, MapPlaces(), _player.transform, view.transform);
+            _map.Goal = () => Doors != null ? Doors.Hud.Goal : Hunt != null ? Hunt.Hud.Goal : null;
+            BeginStory();
             screen.Close();
             Ready = true;
             Debug.Log($"The gorge was built in {Time.realtimeSinceStartup - began:0.0} s.");
@@ -127,9 +152,136 @@ namespace Kaalvan.App
             }
         }
 
-        /// <summary>A phone with little memory starts on Low. The player can change it.</summary>
+        // ---------------------------------------------------------------- menu, saving, settings
+
+        /// <summary>Opens the saved mission; used with First by the automatic check.</summary>
+        public static bool GoOn { get; set; }
+        public MainMenu Menu { get; private set; }
+        public MapView Map => _map;
+        public PauseMenu Pause => _pause;
+        public PlayerMotor Motor => _player;
+        public GorgeHud Hud => _hud;
+
+        private MenuOffer Offer()
+        {
+            var offer = new MenuOffer { Walk = () => Mode = GameMode.Walk };
+            if (SaveGame.CanContinue)
+            {
+                Missions.Mission open = Missions.Of((GameMode)SaveGame.Now.mission);
+                offer.ContinueNote = $"{open.Title}\n{SaveGame.Now.when}";
+                offer.Continue = () => { _goOn = true; Mode = open.Mode; };
+            }
+            offer.Chapters = Array.ConvertAll(Missions.All, m => new MenuOffer.Chapter
+            {
+                Title = $"{m.Number}.  {m.Title}",
+                Note = m.Mode == GameMode.Menu ? "not built yet" : Array.IndexOf(SaveGame.Now.finished, m.Number) >= 0 ? "finished" : "play",
+                Start = m.Mode == GameMode.Menu ? (Action)null : () => Mode = m.Mode
+            });
+            return offer;
+        }
+
+        private void BeginStory()
+        {
+            if (Mode == GameMode.Walk) return;
+            SaveData d = SaveGame.Now;
+            if (_goOn)
+            {
+                if (Doors != null)
+                {
+                    _player.PutAt(new Vector3(d.x, VillagePlan.Floor(Land, d.x, d.z) + 0.1f, d.z), d.yaw);
+                    _follow.Follow(_player.transform, d.yaw);
+                    Doors.Restore(d);
+                }
+                else Hunt.Restore(d);
+            }
+            d.mission = (int)Mode;
+            if (Doors != null) { Doors.Course.Changed += _ => Save(); Doors.Moment += Save; }
+            else Hunt.Course.Changed += _ => Save();
+            Save();
+        }
+
+        /// <summary>Writes where the player is. A mission that is over is not opened again.</summary>
+        public void Save()
+        {
+            SaveData d = SaveGame.Now;
+            if (Mode == GameMode.Walk || d.mission != (int)Mode || _player == null) return;
+            d.yaw = _follow.Yaw;
+            if (Doors != null) Doors.Store(d);
+            else if (Hunt != null) Hunt.Store(d);
+            SaveGame.Write();
+        }
+
+        private void ApplySettings()
+        {
+            AudioListener.volume = GameSettings.Sound;
+            if (_field != null && _hud != null) SetLevel(FirstLevel());
+        }
+
+        private void OnDestroy() => GameSettings.Changed -= ApplySettings;
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (!paused || !Ready) return;
+            Save();
+            Stop();
+        }
+
+        private void Stop()
+        {
+            _hud.Release();
+            if (!_map.LargeOpen) _pause.Show(true);
+        }
+
+        private IEnumerable<MapView.Place> MapPlaces()
+        {
+            MapView.Place At(string name, Vector2 p) => new MapView.Place { Name = name, At = p };
+            MapView.Place In(string name, float u, float v) => At(name, VillagePlan.World(u, v));
+            if (Mode == GameMode.Village) return new[] { In("Pali, lower houses", 26f, 9f), In("Upper houses", 27f, 39f), In("Spring", -38f, 5f), In("Wheat fields", 18f, -25f), In("Forest edge", 20f, -50f), In("Path from Dhunaghat", -75f, -1f) };
+            if (Mode == GameMode.Hunt) return new[] { At("Short grass by the stream", LastHunt.Cover), At("Your place above", LastHunt.StartPlace), At("The Tahsildar", LastHunt.ShotgunPlace), At("The rock", LastHunt.RockPlace) };
+            Vector3 a = Land.Trail[Land.Trail.Count / 2], b = Land.Trail[Mathf.Min(Land.Trail.Count - 1, Land.Trail.Count / 2 + 90)];
+            return new[] { At("Forest path", new Vector2(a.x, a.z)), At("The path goes on", new Vector2(b.x, b.z)) };
+        }
+
+        // ---------------------------------------------------------------- trees and doors
+
+        private int _door = -1;
+
+        private void OfferPlace()
+        {
+            bool black = Doors != null && Doors.Hud.Black || Hunt != null && Hunt.Hud.Black;
+            _door = Doors != null && !black && !_player.Aiming && _player.Tree == null ? Doors.Life.DoorAt(VillagePlan.Local(_player.Position)) : -1;
+            string icon = black || _player.Aiming ? null : _player.Tree != null ? _player.GoingDown ? null : "down" : _door >= 0 ? "door" : _player.TreeInReach != null ? "climb" : null;
+            _hud.OfferPlace(icon);
+            _hud.OnTree(_player.Tree != null);
+            if (_player.AtTheEnd) _hud.Notice("The story does not go that way.");
+        }
+
+        /// <summary>The round button for trees and doors.</summary>
+        public void UsePlace()
+        {
+            if (_player.Tree != null) { _player.GoingDown = true; return; }
+            if (_door >= 0) { Doors.Knock(_door); return; }
+            if (_player.TreeInReach == null) return;
+            if (_input.CrouchOn) _input.ToggleCrouch();
+            _player.TakeHold();
+        }
+
+        /// <summary>A body that others walk against. It is moved by its own script, not by the physics.</summary>
+        private static void Solid(GameObject animal, float radius, float height, float length)
+        {
+            var body = animal.AddComponent<CapsuleCollider>();
+            body.direction = 2;
+            body.radius = radius;
+            body.height = length;
+            body.center = Vector3.up * height;
+            animal.AddComponent<Rigidbody>().isKinematic = true;
+            Obstacles.Movers.Add(animal.transform);
+        }
+
+        /// <summary>The player's choice, or by the memory of the phone: little memory starts on Low.</summary>
         private int FirstLevel()
         {
+            if (GameSettings.Quality >= 0) return GameSettings.Quality;
             int memory = SystemInfo.systemMemorySize;
             return memory < 5500 ? 0 : memory < 9500 ? 1 : 2;
         }
@@ -156,7 +308,6 @@ namespace Kaalvan.App
                 _kakarFull.enabled = _level > 0;
                 _kakarLow.enabled = _level == 0;
             }
-            _hud.ShowQuality(q.name);
         }
 
         private void AddTigress()
@@ -164,6 +315,7 @@ namespace Kaalvan.App
             GameObject animal = Instantiate(tigressModel);
             animal.name = "Tigress";
             Tigress = animal.transform;
+            Solid(animal, 0.26f, 0.55f, 1.7f);
             var body = animal.GetComponentInChildren<SkinnedMeshRenderer>();
             _coat = animal.AddComponent<FurCoat>();
             _coat.Initialise(body, skin, face, fur);
@@ -189,6 +341,7 @@ namespace Kaalvan.App
                 if (body.name == "KakarLow") _kakarLow = body;
                 else _kakarFull = body;
             }
+            Solid(animal, 0.14f, 0.45f, 0.8f);
             Kakar = animal.AddComponent<KakarBrain>();
             Kakar.Initialise(kakarConfig, Land, FeedingPlace(Land.Trail.Count / 2 + 62), Wind, _player.transform);
             Kakar.Fears(_player, 1f);
@@ -228,6 +381,7 @@ namespace Kaalvan.App
             Vector3 size = boulderMesh.bounds.size;
             rock.transform.localScale = new Vector3(6.2f / size.x, 4.6f / size.y, 5.2f / size.z); // 12 to 14 feet stand above the ground
             rock.transform.position = Land.Point(at.x, at.y) - Vector3.up * (0.7f + boulderMesh.bounds.min.y * rock.transform.localScale.y);
+            Obstacles.Add(at, 2.7f);
             Physics.SyncTransforms();
             Vector3 ledge = Physics.Raycast(Land.Point(at.x, at.y) + Vector3.up * 12f, Vector3.down, out RaycastHit top, 14f) ? top.point : Land.Point(at.x, at.y);
 
@@ -297,7 +451,7 @@ namespace Kaalvan.App
                 else _bodyFull = body;
             }
             _person = person.AddComponent<PersonMoves>();
-            _person.Initialise(_player, corbettMoves, Land.Height);
+            _person.Initialise(_player, corbettMoves, Mode == GameMode.Village ? (x, z) => VillagePlan.Floor(Land, x, z) : Land.Height);
             _follow = view.gameObject.AddComponent<FollowCamera>();
             _follow.Follow(player.transform, Quaternion.LookRotation(ahead - start).eulerAngles.y);
             _input = player.AddComponent<PlayerInputReader>();
@@ -305,14 +459,16 @@ namespace Kaalvan.App
 
             _hud = new GameObject("UI").AddComponent<GorgeHud>();
             _hud.Initialise(_input);
-            _hud.MenuAsked += BackToMenu;
-            _hud.QualityAsked += () => SetLevel((_level + 1) % levels.Length);
+            _pause = PauseMenu.Create(() => { Save(); BackToMenu(); });
+            _hud.PauseAsked += Stop;
+            _hud.PlaceTapped += UsePlace;
             _hud.MoreNumbers = () => $"heart {_fear.BeatsPerMinute:0}  plants {PlantsDrawn}  " + (Kakar != null ? $"kakar {Kakar.State} {Kakar.Senses.Fear:0.0}" : "");
         }
 
         private void Update()
         {
-            if (_fear == null) return;
+            if (_fear == null || !Ready) return;
+            OfferPlace();
             float distance = Tigress != null ? Vector3.Distance(Tigress.position, _player.Position) : 999f;
             float pressure = Doors != null ? Doors.Pressure : Hunt != null ? Hunt.Pressure : Mathf.InverseLerp(45f, 6f, distance);
             if (Hunt == null && Doors == null) _forest.Danger = distance < 30f ? 1f : 0f;

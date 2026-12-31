@@ -7,9 +7,9 @@ namespace Kaalvan.UI
     /// <summary>What the hunter needs: the task, the cartridges he has, buttons for the gun, and a black curtain.</summary>
     public sealed class HuntHud : MonoBehaviour
     {
-        private Text _task, _words, _cartridges, _aimLabel, _mark;
+        private Text _task, _words, _cartridges, _mark;
         private TapButton _aim, _fire, _load, _again, _act;
-        private Text _actLabel;
+        private string _offered;
         private RectTransform _canvas, _markBox;
         private Image _curtain;
         private Text _story;
@@ -18,6 +18,8 @@ namespace Kaalvan.UI
         public event Action AimTapped, FireTapped, LoadTapped, StoryTapped, ActTapped;
         public bool Black => _curtainNow > 0.98f;
         public string TaskText => _task.text;
+        /// <summary>The marked place, also for the map.</summary>
+        public Vector3? Goal { get; private set; }
 
         public void Initialise()
         {
@@ -30,14 +32,15 @@ namespace Kaalvan.UI
             _words = UiFactory.Label(UiFactory.Box("Words", safe, new Vector2(0.5f, 0f), new Vector2(0f, 70f), new Vector2(1000f, 130f)), "", 36, TextAnchor.LowerCenter);
             _words.fontStyle = FontStyle.Italic;
             _cartridges = UiFactory.Label(UiFactory.Box("Cartridges", safe, new Vector2(1f, 0f), new Vector2(-70f, 640f), new Vector2(420f, 50f)), "", 32, TextAnchor.LowerRight);
-            _aim = UiFactory.Button("AIM", safe, new Vector2(1f, 0f), new Vector2(-60f, 255f), Vector2.one * 170f, true, out _aimLabel);
+            _aim = UiFactory.IconButton("aim", safe, new Vector2(1f, 0f), new Vector2(-60f, 255f), 170f);
             _aim.Tapped += () => AimTapped?.Invoke();
-            _fire = UiFactory.Button("FIRE", safe, new Vector2(1f, 0f), new Vector2(-255f, 255f), Vector2.one * 170f, true, out Text fire);
-            fire.color = new Color(1f, 0.75f, 0.5f);
+            _fire = UiFactory.IconButton("fire", safe, new Vector2(1f, 0f), new Vector2(-255f, 255f), 170f);
+            _fire.Lit = true;
             _fire.Tapped += () => FireTapped?.Invoke();
-            _load = UiFactory.Button("LOAD", safe, new Vector2(1f, 0f), new Vector2(-75f, 450f), Vector2.one * 140f, true, out _);
+            _load = UiFactory.IconButton("load", safe, new Vector2(1f, 0f), new Vector2(-75f, 450f), 140f);
             _load.Tapped += () => LoadTapped?.Invoke();
-            _act = UiFactory.Button("TALK", safe, new Vector2(0.5f, 0f), new Vector2(0f, 230f), new Vector2(300f, 110f), false, out _actLabel);
+            _act = UiFactory.IconButton("talk", safe, new Vector2(0.5f, 0f), new Vector2(-95f, 225f), 160f);
+            _act.Lit = true;
             _act.Tapped += () => ActTapped?.Invoke();
             _act.gameObject.SetActive(false);
             _markBox = UiFactory.Box("Mark", _canvas, Vector2.zero, Vector2.zero, new Vector2(160f, 70f));
@@ -67,12 +70,14 @@ namespace Kaalvan.UI
         public void OfferAct(string what)
         {
             if (_act.gameObject.activeSelf != (what != null)) _act.gameObject.SetActive(what != null);
-            if (what != null && _actLabel.text != what) _actLabel.text = what;
+            if (what == null || _offered == what) return;
+            _offered = what;
+            _act.Icon = what.ToLowerInvariant();
         }
 
         public void ShowGun(bool aiming, bool canFire, bool canLoad, string cartridges)
         {
-            _aimLabel.text = aiming ? "LOWER" : "AIM";
+            _aim.Lit = aiming;
             _fire.gameObject.SetActive(canFire);
             _load.gameObject.SetActive(canLoad);
             _cartridges.text = cartridges;
@@ -81,6 +86,7 @@ namespace Kaalvan.UI
         /// <summary>A quiet mark at a place in the world, with the distance. At the edge of the picture when it is behind.</summary>
         public void Mark(Camera view, Vector3? place)
         {
+            Goal = _curtainNow > 0.5f ? null : place;
             if (place == null || _curtainNow > 0.5f) { _mark.text = ""; return; }
             Vector3 p = view.WorldToViewportPoint(place.Value);
             if (p.z < 0f) { p.x = p.x > 0.5f ? 0f : 1f; p.y = 0.5f; }

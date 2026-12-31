@@ -57,7 +57,7 @@ Shader "Kaalvan/Water"
                 half noise = SAMPLE_TEXTURE2D(_Foam, sampler_Foam, i.uv * float2(0.8, 0.42) - float2(0, run * 0.42)).g + SAMPLE_TEXTURE2D(_Foam, sampler_Foam, i.uv * float2(2.1, 1.1) - float2(0.1, run)).g;
                 half streak = saturate(noise * 1.5 - 0.25);
                 half white = saturate(i.foam.x * 1.25 - (1 - streak) * 0.85) * 0.92;
-                half3 light = sun.color * sun.shadowAttenuation * 0.45 + SampleSH(half3(0, 1, 0));
+                half3 light = sun.color * sun.shadowAttenuation * 0.45 + SkyLight(half3(0, 1, 0));
                 half3 colour = lerp(_Deep.rgb * light, sky, mirror) + sun.color * glint * 1.5;
                 colour = lerp(colour, half3(0.72, 0.77, 0.78) * light * (0.35 + 0.5 * streak), white);
                 half alpha = max(lerp(0.58, 0.96, mirror), white) * (1 - smoothstep(0.86, 1, i.foam.y));

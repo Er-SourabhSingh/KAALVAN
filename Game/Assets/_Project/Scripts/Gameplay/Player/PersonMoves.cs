@@ -20,7 +20,10 @@ namespace Kaalvan.Gameplay.Player
         private AnimationMixerPlayable _mixer;
         private AnimationClipPlayable[] _players;
         private Transform _hips;
-        private float _speed, _crouch, _stride, _rest, _sink;
+        private float _speed, _crouch, _stride, _rest, _sink, _air;
+        private readonly Transform[] _arms = new Transform[6]; // upper arm, lower arm, hand; left, then right
+        private readonly float[] _holds = new float[4];
+        private float _grip;
 
         private struct Leg
         {
@@ -54,6 +57,8 @@ namespace Kaalvan.Gameplay.Player
             _graph.Play();
             _hips = Find("pelvis");
             _legs[0] = new Leg { Thigh = Find("thigh_l"), Calf = Find("calf_l"), Foot = Find("foot_l") };
+            string[] arms = { "upperarm_l", "lowerarm_l", "hand_l", "upperarm_r", "lowerarm_r", "hand_r" };
+            for (int i = 0; i < 6; i++) _arms[i] = Find(arms[i]);
             _legs[1] = new Leg { Thigh = Find("thigh_r"), Calf = Find("calf_r"), Foot = Find("foot_r") };
         }
 
@@ -72,6 +77,14 @@ namespace Kaalvan.Gameplay.Player
             GaitBlend.Weigh(_speed, Mathf.SmoothStep(0f, 1f, _crouch), _weights);
             _stride = Mathf.Repeat(_stride + GaitBlend.StridesPerSecond(_speed, _weights) * dt, 1f);
             _rest += dt;
+            // In the air the stride stands still in its widest place: one knee up, one leg behind.
+            _air = _motor.Grounded || _motor.Tree != null ? 0f : _air + dt;
+            if (_air > 0.08f)
+            {
+                float jump = Mathf.Clamp01((_air - 0.08f) * 8f);
+                for (int i = 0; i < _weights.Length; i++) _weights[i] = Mathf.Lerp(_weights[i], i == 2 ? 1f : 0f, jump * 0.85f);
+                _stride = Mathf.MoveTowards(_stride, _stride < 0.5f ? 0.30f : 0.80f, 1.5f * dt);
+            }
             for (int i = 0; i < _clips.Length; i++)
             {
                 _mixer.SetInputWeight(i, _weights[i]);
@@ -84,11 +97,15 @@ namespace Kaalvan.Gameplay.Player
         private void LateUpdate()
         {
             if (_motor == null || _ground == null) return;
+            _grip = Mathf.MoveTowards(_grip, _motor.Tree != null && !_motor.Perched ? 1f : 0f, 4f * Time.deltaTime);
+            if (_motor.Tree != null) { HoldTree(); return; }
             float dt = Time.deltaTime, root = transform.position.y, lowest = 0f;
             for (int i = 0; i < 2; i++)
             {
                 Vector3 foot = _legs[i].Foot.position;
-                float wanted = _motor.Grounded ? Mathf.Clamp(_ground(foot.x, foot.z) - root, -MaxStep, MaxStep) : 0f;
+                float below = _ground(foot.x, foot.z) - root;
+                // On a wall, a rock or a step the ground under the feet is another one: then the clip is right as it is.
+                float wanted = _motor.Grounded && Mathf.Abs(below) < MaxStep + 0.1f ? Mathf.Clamp(below, -MaxStep, MaxStep) : 0f;
                 _legs[i].Offset = Mathf.Lerp(_legs[i].Offset, wanted, 1f - Mathf.Exp(-25f * dt));
                 lowest = Mathf.Min(lowest, _legs[i].Offset);
             }
@@ -98,6 +115,36 @@ namespace Kaalvan.Gameplay.Player
             _hips.position += Vector3.up * _sink;
             Place(_legs[0], left, leftTurn);
             Place(_legs[1], right, rightTurn);
+        }
+
+        /// <summary>
+        /// Hands and feet keep a place on the bark until the body has moved on, then take the next one.
+        /// Left hand and right foot go together, as people climb.
+        /// </summary>
+        private void HoldTree()
+        {
+            if (_grip <= 0f) return;
+            const float pace = 0.56f;
+            Kaalvan.Gameplay.World.Trunk tree = _motor.Tree;
+            Vector3 ahead = transform.forward, side = transform.right;
+            for (int i = 0; i < 4; i++)
+            {
+                bool hand = i < 2, left = i % 2 == 0;
+                float half = hand == left ? 0f : pace * 0.5f, reach = hand ? 1.62f : 0.18f;
+                float wanted = Mathf.Round((_motor.Climbed + half) / pace) * pace - half + reach;
+                if (Mathf.Abs(_holds[i] - wanted) > 1.2f) _holds[i] = wanted;
+                _holds[i] = Mathf.MoveTowards(_holds[i], wanted, 2.4f * Time.deltaTime);
+                float r = tree.RadiusAt(_holds[i]) + (hand ? 0.03f : 0.07f), round = (hand ? 62f : 48f) * (left ? -1f : 1f) * Mathf.Deg2Rad;
+                Vector3 at = tree.Middle(_holds[i]) + (side * Mathf.Sin(round) - ahead * Mathf.Cos(round)) * r;
+                float move = Mathf.Abs(_holds[i] - wanted);
+                at -= ahead * Mathf.Min(0.07f, move * 0.5f); // off the bark while it moves
+                Transform a = hand ? _arms[left ? 0 : 3] : _legs[left ? 0 : 1].Thigh, b = hand ? _arms[left ? 1 : 4] : _legs[left ? 0 : 1].Calf, c = hand ? _arms[left ? 2 : 5] : _legs[left ? 0 : 1].Foot;
+                Reach(a, b, c, Vector3.Lerp(c.position, at, _grip));
+                if (!hand) continue;
+                Vector3 fingers = (c.childCount > 0 ? c.GetChild(0).position - c.position : c.up).normalized;
+                Vector3 round2 = Vector3.Lerp(Vector3.up, side * (left ? 1f : -1f), 0.35f).normalized;
+                c.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(fingers, round2), _grip * 0.8f) * c.rotation;
+            }
         }
 
         private void Place(Leg leg, Vector3 foot, Quaternion turn)

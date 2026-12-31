@@ -87,6 +87,19 @@ namespace Kaalvan.UI
             return button;
         }
 
+        /// <summary>A round button with a picture instead of a word.</summary>
+        public static TapButton IconButton(string icon, Transform parent, Vector2 anchor, Vector2 offset, float size)
+        {
+            RectTransform rect = Box(icon, parent, anchor, offset, Vector2.one * size);
+            Image image = Paint(rect, new Color(0.08f, 0.1f, 0.08f, 0.55f), true, true);
+            RectTransform inner = Box("Picture", rect, Vector2.one * 0.5f, Vector2.zero, Vector2.one * size * 0.58f);
+            Image picture = Paint(inner, new Color(1f, 0.98f, 0.92f, 0.95f));
+            picture.sprite = Icons.Get(icon);
+            var button = rect.gameObject.AddComponent<TapButton>();
+            button.Initialise(image, picture);
+            return button;
+        }
+
         private static Sprite Circle
         {
             get

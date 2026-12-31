@@ -15,7 +15,7 @@ namespace Kaalvan.Tests
     {
         private static PeopleSet Set => AssetDatabase.LoadAssetAtPath<PeopleSet>("Assets/_Project/ScriptableObjects/People.asset");
 
-        [TestCase("Tahsildar")] [TestCase("Ganga")] [TestCase("Bir")] [TestCase("Mohan")] [TestCase("Basanti")] [TestCase("Hira")]
+        [TestCase("Tahsildar")] [TestCase("Ganga")] [TestCase("Bir")] [TestCase("Mohan")] [TestCase("Basanti")] [TestCase("Hira")] [TestCase("Kishan")] [TestCase("Parvati")]
         public void EveryMovementKeepsThePersonOnTheGround(string kind) // R-21.01
         {
             PersonKind k = Set.Find(kind);

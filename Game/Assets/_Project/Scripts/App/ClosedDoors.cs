@@ -89,6 +89,44 @@ namespace Kaalvan.App
             _hud.Task("Go to the houses");
         }
 
+        // ---------------------------------------------------------------- saving and houses
+
+        /// <summary>Something happened that is worth keeping.</summary>
+        public event System.Action Moment;
+
+        public void Store(SaveData d)
+        {
+            d.step = (int)Course.Step;
+            d.fields = Course.FieldsCut;
+            d.headman = Course.HeardHeadman;
+            d.woman = Course.HeardWoman;
+            d.fear = _life.Mood.Fear;
+            d.cartridges = _gun.Magazine.Total;
+            Vector3 p = _player.StandPlace;
+            d.x = p.x;
+            d.z = p.z;
+        }
+
+        public void Restore(SaveData d)
+        {
+            var step = (VillageStep)d.step;
+            _gun.Restart(d.cartridges);
+            for (int i = 0; i < d.fields && i < VillagePlan.Fields; i++) _life.Wheat.Finish(i);
+            if (step > VillageStep.Fire) _life.Fire.Light();
+            if (step > VillageStep.Doors) _life.Called = 2;
+            _life.Mood.Set(d.fear);
+            _hud.Curtain(false, 1.6f);
+            _hud.Task("Go to the houses");
+            Course.Restore(step, d.fields, d.headman, d.woman);
+        }
+
+        /// <summary>Asks at a door. In the first days nobody opens.</summary>
+        public void Knock(int house)
+        {
+            if (_life.Knock(house)) _hud.Say("The bar is lifted. \"Come in, Sahib.\"", 4f);
+            else _hud.Say("Somebody breathes behind the door. Nobody opens.", 4f);
+        }
+
         // ---------------------------------------------------------------- steps
 
         private void OnStep(VillageStep step)
@@ -128,6 +166,7 @@ namespace Kaalvan.App
                 case VillageStep.End:
                     _over = true;
                     _gun.SetAim(false);
+                    SaveGame.Close(3);
                     _hud.Curtain(true, 2.5f, "That night the people of Pali eat fresh bread.\nThe doors are barred again at dark, but nobody whispers any more.\n\nThe tigress is still alive.\nTomorrow you will ask them to show you where she went.", true);
                     break;
             }
@@ -276,6 +315,7 @@ namespace Kaalvan.App
             who.Play(PersonMove.Idle);
             _life.Mood.Feel(MoodCause.Listened);
             Course.Heard(_speechOfHeadman);
+            Moment?.Invoke();
         }
 
         private Vector3? Harvest(float dt)
@@ -294,6 +334,7 @@ namespace Kaalvan.App
                 _life.Mood.Feel(MoodCause.FieldCut);
                 _life.Reap(Mathf.Min(field + 1, VillagePlan.Fields - 1));
                 Course.CutField();
+                Moment?.Invoke();
             }
             return Course.Working ? (Vector3?)null : Above(new Vector2(middle, VillagePlan.FieldMiddle(Course.Field)), 1.6f);
         }

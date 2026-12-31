@@ -53,7 +53,7 @@ This replaces the older idea in `UI_UX_DESIGN.md` that the player sees their pla
 | R-24.43 | Aim from the tree | Automatic run |
 
 ## 7. Remaining gaps of the village
-Children, more faces, cattle. Voices need volunteers with signed permission (R-21.11) and stay open.
+More faces and cattle. Children were tried and left out: the way we sew clothes does not work on small bodies, and half-dressed children must never be shown. Voices need volunteers with signed permission (R-21.11) and stay open.
 
 ## 8. Change history
 

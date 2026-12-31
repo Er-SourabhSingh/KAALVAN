@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Kaalvan.Data;
 using Kaalvan.Gameplay.Gorge;
+using Kaalvan.Gameplay.World;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -10,6 +11,7 @@ namespace Kaalvan.Gameplay.Village
     public sealed class HouseDoor : MonoBehaviour
     {
         private Transform _left, _right;
+        private Collider[] _wood;
         private float _now, _wanted;
 
         public float Wanted { get => _wanted; set => _wanted = value; }
@@ -18,13 +20,28 @@ namespace Kaalvan.Gameplay.Village
 
         public static float Angle(DoorState state) => state == DoorState.Barred ? 0f : state == DoorState.Crack ? 17f : state == DoorState.Half ? 42f : 96f;
 
-        public void Initialise(Transform left, Transform right) { _left = left; _right = right; }
+        public void Initialise(Transform left, Transform right) 
+        {
+            _left = left;
+            _right = right;
+            _wood = new Collider[2];
+            for (int i = 0; i < 2; i++)
+            {
+                Transform leaf = i == 0 ? left : right;
+                Bounds b = leaf.GetComponent<MeshFilter>().sharedMesh.bounds;
+                var box = leaf.gameObject.AddComponent<BoxCollider>();
+                box.center = b.center;
+                box.size = new Vector3(b.size.x, b.size.y, 0.09f);
+                _wood[i] = box;
+            }
+        }
 
         private void Update()
         {
             _now = Mathf.MoveTowards(_now, _wanted, 55f * Time.deltaTime);
             _left.localRotation = Quaternion.Euler(0f, -_now, 0f);
             _right.localRotation = Quaternion.Euler(0f, _now * 0.93f, 0f);
+            foreach (Collider c in _wood) c.enabled = !Passable; // an open wing never holds anybody fast in the narrow way
         }
     }
 
@@ -34,7 +51,7 @@ namespace Kaalvan.Gameplay.Village
         public sealed class Result
         {
             public HouseDoor[] Doors;
-            public HearthFire Fire;
+            public HearthFire Fire, RoomFire;
         }
 
         public static Result Build(Land land, VillageSet set, PlantSet plants, Material smoke, Transform parent)
@@ -50,6 +67,7 @@ namespace Kaalvan.Gameplay.Village
                 VillageSet.Thing look = h.Wide ? set.houseB : set.houseA;
                 Transform house = Detail($"House {i}", look, root, new Vector3(at.x, h.Floor, at.y), down, 0.16f);
                 house.localScale = new Vector3(1f, h.Height, 1f);
+                // The last mesh is the simple shape for walkers: walls, floor, ceiling and the open door.
                 house.gameObject.AddComponent<MeshCollider>().sharedMesh = look.meshes[look.meshes.Length - 1];
                 doors[i] = house.gameObject.AddComponent<HouseDoor>();
                 Transform left = Single("Door left", set.doorLeaf, house, new Vector3(0.44f, 0.13f, -0.12f)), right = Single("Door right", set.doorLeaf, house, new Vector3(-0.44f, 0.13f, -0.12f));
@@ -71,7 +89,7 @@ namespace Kaalvan.Gameplay.Village
             Put("Spring", set.spring, VillagePlan.SpringPlace, 0f, 1f, true, 0.1f);
             Put("Hearth", set.hearth, VillagePlan.Hearth, 0f, 1f, false, 0.03f);
             foreach (Vector2 p in new[] { new Vector2(12.2f, 5.35f), new Vector2(12.6f, 5.5f), new Vector2(31.2f, 5.4f), new Vector2(-35.9f, 4.4f), new Vector2(20.4f, 34.9f) }) Put("Pot", set.pot, p, p.x * 40f, 1f, false, 0.03f);
-            Tree(land, plants, VillagePlan.StrawTree, 0.85f, 40f, root);
+            Tree(land, plants, VillagePlan.StrawTree, 0.85f, 40f, root, false);
             Put("Straw", set.straw, VillagePlan.StrawTree, 0f, 1f, false, 1.7f);
             Tree(land, plants, new Vector2(-24f, -9.5f), 0.9f, 200f, root);
             Tree(land, plants, new Vector2(-50f, 9f), 1.05f, 300f, root);
@@ -79,16 +97,48 @@ namespace Kaalvan.Gameplay.Village
             Tree(land, plants, new Vector2(4f, 40f), 1.1f, 10f, root);
             Tree(land, plants, new Vector2(-14f, 24f), 0.95f, 150f, root);
 
+            Cow(land, set, new Vector2(45.0f, 2.9f), 68f, 5f, root);
+            Cow(land, set, new Vector2(38.4f, 31.2f), 30f, 0f, root);
+
             var fire = new GameObject("Fire").AddComponent<HearthFire>();
             Vector2 hearth = VillagePlan.World(VillagePlan.Hearth);
+            Obstacles.Add(hearth, 0.45f);
             fire.transform.SetParent(root, false);
             fire.transform.position = land.Point(hearth.x, hearth.y) + Vector3.up * 0.06f;
             fire.Initialise(set.fire, smoke);
-            return new Result { Doors = doors, Fire = fire };
+            var small = new GameObject("Fire in a room").AddComponent<HearthFire>();
+            small.transform.SetParent(root, false);
+            small.transform.localScale = Vector3.one * 0.55f;
+            small.Initialise(set.fire, smoke);
+            return new Result { Doors = doors, Fire = fire, RoomFire = small };
+        }
+
+        /// <summary>Turn is measured from the way down the slope.</summary>
+        private static void Cow(Land land, VillageSet set, Vector2 p, float turn, float start, Transform root)
+        {
+            Vector2 w = VillagePlan.World(p);
+            GameObject cow = Object.Instantiate(set.cowModel, land.Point(w.x, w.y), Quaternion.Euler(0f, VillagePlan.Down + turn, 0f), root);
+            cow.name = "Cow";
+            cow.transform.localScale *= YardCow.Size;
+            SkinnedMeshRenderer full = null, low = null;
+            foreach (SkinnedMeshRenderer r in cow.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                r.sharedMaterial = set.cow;
+                if (r.name.EndsWith("Low")) low = r; else full = r;
+            }
+            var group = cow.AddComponent<LODGroup>();
+            group.SetLODs(new[] { new LOD(0.22f, new Renderer[] { full }), new LOD(0.012f, new Renderer[] { low }) });
+            var body = new GameObject("Body").AddComponent<BoxCollider>();
+            body.transform.SetParent(root, false);
+            body.transform.SetPositionAndRotation(cow.transform.position + Vector3.up * 0.75f, cow.transform.rotation);
+            body.size = new Vector3(0.52f, 0.75f, 1.75f);
+            Vector3 ahead = cow.transform.forward, peg = cow.transform.position + ahead * 1.9f + cow.transform.right * 0.5f; // the rope is tied in front of her
+            for (int i = -1; i <= 1; i++) Obstacles.Add(w + new Vector2(ahead.x, ahead.z) * (i * 0.62f), 0.42f);
+            cow.AddComponent<YardCow>().Initialise(set.cowMoves, land.Point(peg.x, peg.z) + Vector3.up * 0.06f, set.doorLeaf.materials[0], start);
         }
 
         /// <summary>One oak that the people have left standing.</summary>
-        private static void Tree(Land land, PlantSet plants, Vector2 p, float size, float turn, Transform root)
+        private static void Tree(Land land, PlantSet plants, Vector2 p, float size, float turn, Transform root, bool climbed = true)
         {
             PlantSet.Plant oak = System.Array.Find(plants.plants, q => q.kind == PlantSet.Kind.Tree);
             Vector2 w = VillagePlan.World(p);
@@ -106,6 +156,8 @@ namespace Kaalvan.Gameplay.Village
             trunk.radius = 0.34f;
             trunk.height = 8f;
             trunk.center = Vector3.up * 3.5f;
+            if (climbed) Obstacles.AddTree(oak.levels[1].mesh, tree.transform.localToWorldMatrix, 3.3f);
+            else Obstacles.Add(w, 0.36f);
         }
 
         private static MeshRenderer Draw(string name, Mesh mesh, Material[] materials, Transform parent)

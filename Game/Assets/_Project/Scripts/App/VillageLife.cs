@@ -19,7 +19,8 @@ namespace Kaalvan.App
             public Villager Body;
             public Duty Duty;
             public int House, Group;
-            public bool Inside = true, Peeks, OnTheWay;
+            public bool Inside = true, OnTheWay;
+            public int Peeks; // 0 not seen, 1 behind the door, 2 in the room with the guest
             public float Wait;
             public int Row = -1; // the piece of field he cuts
             public Transform Tool, Pot;
@@ -65,6 +66,7 @@ namespace Kaalvan.App
                 var soul = new Soul { Duty = duty, House = house, Group = group };
                 soul.Body = Villager.Create(people.Find(kind), land, at, VillagePlan.Down, PersonMove.Idle, view, size);
                 soul.Body.Floor = (x, z) => VillagePlan.Floor(land, x, z);
+                soul.Body.MayStand = p => VillagePlan.Free(VillagePlan.Local(p));
                 soul.Body.PutAt(at, VillagePlan.Down, PersonMove.Idle);
                 Transform Thing(string name, VillageSet.Thing thing)
                 {
@@ -79,14 +81,14 @@ namespace Kaalvan.App
                 soul.Body.gameObject.SetActive(false);
                 _souls.Add(soul);
             }
-            Add("Bir", Duty.Headman, 1, 1f);
+            Add("Kishan", Duty.Headman, 1, 1f);
             Add("Basanti", Duty.Witness, 2, 1f, 1);
             Add("Ganga", Duty.Reaper, 0, 1f, 0);
             Add("Hira", Duty.Reaper, 0, 1f, 0);
             Add("Mohan", Duty.Reaper, 3, 1f, 1);
             Add("Ganga", Duty.Reaper, 4, 0.965f, 2);
             Add("Mohan", Duty.Reaper, 5, 1.02f, 2);
-            Add("Basanti", Duty.Water, 6, 0.97f);
+            Add("Parvati", Duty.Water, 6, 1f);
             Add("Bir", Duty.OldMan, 5, 0.97f);
             Add("Hira", Duty.Grinder, 7, 1.02f);
             SetDoors();
@@ -116,16 +118,47 @@ namespace Kaalvan.App
             return false;
         }
 
+        private DoorState StateOf(int house)
+        {
+            DoorState s = Mood.Now.Doors;
+            if (s == DoorState.Crack && house % 3 == 2) s = DoorState.Barred; // not every house dares at the same time
+            if (s == DoorState.Half && house % 4 == 3) s = DoorState.Crack;
+            return s;
+        }
+
         private void SetDoors()
         {
-            DoorState state = Mood.Now.Doors;
-            for (int i = 0; i < _village.Doors.Length; i++)
-            {
-                DoorState s = state;
-                if (s == DoorState.Crack && i % 3 == 2) s = DoorState.Barred; // not every house dares at the same time
-                if (s == DoorState.Half && i % 4 == 3) s = DoorState.Crack;
-                _village.Doors[i].Wanted = Uses(i, 3.4f) ? 100f : HouseDoor.Angle(s);
-            }
+            for (int i = 0; i < _village.Doors.Length; i++) _village.Doors[i].Wanted = i == Guest || Uses(i, 3.4f) ? 100f : HouseDoor.Angle(StateOf(i));
+        }
+
+        /// <summary>The house whose door is open for the player, or -1.</summary>
+        public int Guest { get; private set; } = -1;
+        public bool DoorOpen(int house) => _village.Doors[house].Passable;
+        public int InTheRoom => _souls.FindAll(s => s.Peeks == 2).Count;
+
+        /// <summary>The house whose closed door he stands at, or -1.</summary>
+        public int DoorAt(Vector2 me)
+        {
+            for (int i = 0; i < VillagePlan.Houses.Length; i++)
+                if (i != Guest && Mathf.Abs(me.x - VillagePlan.Houses[i].U) < 1.4f && me.y < VillagePlan.Houses[i].Front && me.y > VillagePlan.Houses[i].Front - 2.4f) return i;
+            return -1;
+        }
+
+        /// <summary>He asks to come in. Behind a barred door nobody answers.</summary>
+        public bool Knock(int house)
+        {
+            if (StateOf(house) == DoorState.Barred) return false;
+            Guest = house;
+            return true;
+        }
+
+        private void MindTheGuest(Vector2 me)
+        {
+            if (VillagePlan.Indoors(me, out int house)) Guest = house;
+            else if (Guest >= 0 && Vector2.Distance(me, VillagePlan.Doorstep(Guest)) > 4f) Guest = -1;
+            if (Guest < 0) { _village.RoomFire.InRoom(null); return; }
+            Vector2 at = VillagePlan.World(VillagePlan.Houses[Guest].U + 2.5f, VillagePlan.Houses[Guest].Front + 4.95f);
+            _village.RoomFire.InRoom(new Vector3(at.x, VillagePlan.Houses[Guest].Floor + 0.30f, at.y));
         }
 
         // ---------------------------------------------------------------- orders
@@ -141,7 +174,8 @@ namespace Kaalvan.App
                 s.Body.ShowDetail(_full);
                 s.Body.PutAt(VillagePlan.World(VillagePlan.InsideOf(s.House)), VillagePlan.Down, PersonMove.Idle);
             }
-            s.Inside = s.Peeks = false;
+            s.Inside = false;
+            s.Peeks = 0;
             s.OnTheWay = true;
             List<Vector2> way = VillagePlan.Way(Here(s), to).ConvertAll(VillagePlan.World);
             float length = 0f;
@@ -230,7 +264,7 @@ namespace Kaalvan.App
         public void Jump(float fear)
         {
             Mood.Set(fear);
-            foreach (Soul s in _souls) { s.Body.gameObject.SetActive(false); s.Inside = true; s.Row = -1; s.OnTheWay = false; s.Peeks = false; s.Wait = 0f; }
+            foreach (Soul s in _souls) { s.Body.gameObject.SetActive(false); s.Inside = true; s.Row = -1; s.OnTheWay = false; s.Peeks = 0; s.Wait = 0f; }
         }
 
         // ---------------------------------------------------------------- every frame
@@ -239,8 +273,9 @@ namespace Kaalvan.App
         {
             if (_player == null) return;
             Daring now = Mood.Now;
-            SetDoors();
             Vector2 me = VillagePlan.Local(_player.position);
+            MindTheGuest(me);
+            SetDoors();
             foreach (Soul s in _souls)
             {
                 if (s.Tool != null) { s.Tool.gameObject.SetActive(!s.Inside && s.Duty != Duty.Witness | s.Row >= 0); s.Body.Tool = s.Tool; }
@@ -281,12 +316,22 @@ namespace Kaalvan.App
         {
             if (!s.Inside) return;
             bool first = _souls.Find(o => o.House == s.House && o.Inside) == s;
-            bool peeks = first && now.Doors != DoorState.Barred && !(now.Doors == DoorState.Crack && s.House % 3 == 2) && Vector2.Distance(me, VillagePlan.Doorstep(s.House)) < 26f;
+            int peeks = s.House == Guest ? 2 : first && now.Doors != DoorState.Barred && !(now.Doors == DoorState.Crack && s.House % 3 == 2) && Vector2.Distance(me, VillagePlan.Doorstep(s.House)) < 26f ? 1 : 0;
             if (peeks == s.Peeks) return;
+            int before = s.Peeks;
             s.Peeks = peeks;
-            s.Body.gameObject.SetActive(peeks);
-            if (!peeks) return;
+            s.Body.gameObject.SetActive(peeks > 0);
+            if (peeks == 0) return;
             s.Body.ShowDetail(_full);
+            if (peeks == 2)
+            {
+                // The family steps back into the room and makes way.
+                int who = _souls.FindAll(o => o.House == s.House && o.Inside).IndexOf(s);
+                Vector2 room = VillagePlan.World(VillagePlan.RoomOf(s.House, who));
+                if (before == 1) s.Body.Follow(new List<Vector2> { room }, false, PersonMove.Idle);
+                else s.Body.PutAt(room, VillagePlan.Down + (who % 2 == 0 ? 25f : -25f), who % 2 == 0 ? PersonMove.Idle : PersonMove.Squat);
+                return;
+            }
             s.Body.PutAt(VillagePlan.World(VillagePlan.BehindDoor(s.House)), VillagePlan.Down, PersonMove.Idle);
         }
 

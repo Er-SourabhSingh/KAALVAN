@@ -4,6 +4,7 @@ using Kaalvan.Data;
 using Kaalvan.Gameplay.Animals;
 using Kaalvan.Gameplay.Gorge;
 using Kaalvan.Gameplay.Player;
+using Kaalvan.Gameplay.World;
 using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
@@ -46,6 +47,9 @@ namespace Kaalvan.Gameplay.People
         public Func<float, float, float> Floor { get; set; }
         /// <summary>Called once at the end of the way.</summary>
         public Action WhenThere { get; set; }
+        /// <summary>Where he may step aside to. Null means everywhere.</summary>
+        public Func<Vector3, bool> MayStand { get; set; }
+        private float _stuck;
 
         /// <summary>Speeds the clips were made for; the same numbers are in corbett_moves.py.</summary>
         public float WalkMade => 1.15f;
@@ -96,6 +100,13 @@ namespace Kaalvan.Gameplay.People
             _head = FourLegs.Bone(transform, "head");
             string[] names = { "thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r" };
             _legs = Array.ConvertAll(names, n => FourLegs.Bone(transform, n));
+            var solid = gameObject.AddComponent<CapsuleCollider>();
+            solid.radius = 0.25f / transform.localScale.y;
+            solid.height = 1.65f / transform.localScale.y;
+            solid.center = Vector3.up * (0.86f / transform.localScale.y);
+            var body = gameObject.AddComponent<Rigidbody>();
+            body.isKinematic = true;
+            Obstacles.Movers.Add(transform);
             _pace = UnityEngine.Random.Range(0.9f, 1.1f);
             for (int i = 0; i < _times.Length; i++) _times[i] = UnityEngine.Random.value * kind.moves[i].length; // nobody moves in step with his neighbour
         }
@@ -122,6 +133,18 @@ namespace Kaalvan.Gameplay.People
 
         public void Play(PersonMove move) => Move = move;
 
+        /// <summary>Steps aside for trees, for the player and for each other, but never through a wall.</summary>
+        private Vector3 GoRound(Vector3 before, Vector3 here, float dt)
+        {
+            Vector3 free = Obstacles.OutOfTrees(here, 0.3f);
+            // When two block each other for a while, one goes through rather than both standing for ever.
+            if (_stuck < 4f) free += Vector3.ClampMagnitude(Obstacles.FromOthers(transform, free, 0.72f), 2.2f * dt);
+            if (MayStand != null && !MayStand(free) && MayStand(before)) free = MayStand(here) ? here : before;
+            float done = Vector3.Distance(new Vector3(free.x, 0f, free.z), new Vector3(before.x, 0f, before.z));
+            _stuck = done < _speed * dt * 0.3f ? _stuck + dt : Mathf.Max(0f, _stuck - dt * 2f);
+            return free;
+        }
+
         private float Ground(float x, float z) => Floor != null ? Floor(x, z) : _land.Height(x, z);
 
         /// <summary>Walks from point to point. Only the last one is a stop.</summary>
@@ -137,6 +160,7 @@ namespace Kaalvan.Gameplay.People
             _way.Clear();
             WhenThere = null;
             _goal = new Vector3(place.x, 0f, place.y);
+            if (MayStand == null) _goal = Obstacles.OutOfTrees(_goal, 0.4f);
             _wanted = (run ? RunMade : WalkMade) * _pace;
             _then = then;
             Arrived = false;
@@ -175,7 +199,9 @@ namespace Kaalvan.Gameplay.People
                     _wantedYaw = Mathf.Atan2(gap.x, gap.z) * Mathf.Rad2Deg;
                     _speed = Mathf.MoveTowards(_speed, Mathf.Min(_wanted, _way.Count > 0 ? 1.1f + gap.magnitude * 2f : 0.5f + gap.magnitude * 1.5f), 5f * dt);
                     Play(_speed > 2f ? PersonMove.Run : PersonMove.Walk);
+                    Vector3 before = here;
                     here += Quaternion.Euler(0f, _yaw, 0f) * Vector3.forward * (_speed * dt);
+                    here = GoRound(before, here, dt);
                     here.y = Mathf.MoveTowards(here.y, Ground(here.x, here.z), Mathf.Max(1.2f, _speed) * dt); // up a step in a short time, not at once
                 }
             }
@@ -230,6 +256,7 @@ namespace Kaalvan.Gameplay.People
 
         private void OnDestroy()
         {
+            Obstacles.Movers.Remove(transform);
             if (_graph.IsValid()) _graph.Destroy();
         }
     }

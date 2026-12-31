@@ -20,7 +20,9 @@ P = dict(
     Bir=dict(sex=1, age=.86, weight=.34, muscle=.40, height=.30, seed=23, skin='old_asian_male/', tint=(.56, .60, .66), hair='short02', grey=1, moustache=1, top='Shirt', legs='Trousers', head='Turban', vest=1, colours=dict(Shirt=WHITE, Trousers=CREAM, Turban=(.30, .27, .22), Vest=BROWN)),
     Mohan=dict(sex=1, age=.50, weight=.40, muscle=.62, height=.40, seed=37, skin='young_asian_male/', tint=(.60, .45, .36), hair='short01', top='Shirt', legs='Trousers', head='Cap', vest=1, colours=dict(Shirt=GREY, Trousers=CREAM, Cap=BROWN, Vest=(.055, .060, .050))),
     Basanti=dict(sex=0, age=.55, weight=.42, muscle=.50, height=.34, seed=41, skin='young_asian_female/', tint=(.54, .40, .31), hair='short02', scalp=1, top='Bodice', legs='Skirt', veil=1, colours=dict(Bodice=(.040, .052, .10), Skirt=(.21, .035, .028), Veil=(.30, .19, .06))),
-    Hira=dict(sex=0, age=.82, weight=.46, muscle=.42, height=.26, seed=53, skin='old_asian_female/', tint=(.60, .52, .47), hair='short02', scalp=1, grey=.8, top='Bodice', legs='Skirt', veil=1, colours=dict(Bodice=BROWN, Skirt=(.050, .046, .075), Veil=(.28, .26, .22))))
+    Hira=dict(sex=0, age=.82, weight=.46, muscle=.42, height=.26, seed=53, skin='old_asian_female/', tint=(.60, .52, .47), hair='short02', scalp=1, grey=.8, top='Bodice', legs='Skirt', veil=1, colours=dict(Bodice=BROWN, Skirt=(.050, .046, .075), Veil=(.28, .26, .22))),
+    Kishan=dict(sex=1, age=.63, weight=.30, muscle=.58, height=.44, seed=67, skin='middleage_asian_male/', tint=(.66, .52, .43), hair='short02', grey=.1, moustache=1, top='Shirt', legs='Loincloth', head='Turban', colours=dict(Shirt=GREY, Loincloth=CREAM, Turban=(.16, .035, .026))),
+    Parvati=dict(sex=0, age=.49, weight=.36, muscle=.52, height=.38, seed=71, skin='young_asian_female/', tint=(.58, .43, .33), hair='short02', scalp=1, top='Bodice', legs='Skirt', veil=1, colours=dict(Bodice=(.13, .030, .036), Skirt=(.036, .062, .058), Veil=(.30, .16, .045))))
 W = P[NAME]
 C.COL.update(W['colours'])
 
@@ -81,9 +83,10 @@ def outside(o, inner, gap, z):
     put(o, a)
 
 def build():
-    o, rig = body(); c = coords(o); real = weights(o, 'body') > .5; height = c[real, 2].max(); k = height / TALL; full = part(o, 'Tights', weights(o, 'helper-tights') > .5); every = lambda q: np.ones(len(q.data.vertices), bool); print('height', round(height, 3), 'share', round(k, 3))
+    o, rig = body()
+    c = coords(o); real = weights(o, 'body') > .5; height = c[real, 2].max(); k = height / TALL; full = part(o, 'Tights', weights(o, 'helper-tights') > .5); every = lambda q: np.ones(len(q.data.vertices), bool); print('height', round(height, 3), 'share', round(k, 3))
     collider = part(full, 'Collider', every(full)); new = lambda n: part(full, n, every(full)); parts, highs, extra = [], [], []
-    male = W['sex'] == 1; neck = 1.555 * k; mid = np.array([0, coords(full)[np.abs(coords(full)[:, 2] - 1.1 * k) < .03 * k][:, 1].mean()])
+    male = W['top'] != 'Bodice'; neck = W.get('neck', 1.555) * k; mid = np.array([0, coords(full)[np.abs(coords(full)[:, 2] - 1.1 * k) < .03 * k][:, 1].mean()])
     # Legs first, so that the upper cloth can be laid over them.
     if W['legs'] in ('Trousers', 'Loincloth'):
         low = (.085 if W['legs'] == 'Trousers' else .40) * k; leg = new(W['legs']); cut(leg, 1.0 * k, False); cut(leg, low); smooth(leg, 5); a = coords(leg); n = normals(leg); t = np.clip((.86 * k - a[:, 2]) / (.46 * k), 0, 1); n[:, 2] *= .2
@@ -106,7 +109,7 @@ def build():
         for q in (sh, h): hang(q, .92 * k, end)
         [clear(q, lambda v: v.z > .84 * k) for q in (parts[0], highs[0])]; [outside(q, highs[0], .012, .90 * k) for q in (sh, h)]; smooth(sh, 5, lambda v: .74 * k < v.z < 1.04 * k); smooth(h, 14, lambda v: .74 * k < v.z < 1.04 * k); parts.append(sh); highs.append(h)
     else:                                                                            # fitted, short sleeves to the elbow
-        sh = new('Bodice'); cut(sh, 1.47 * k, False); cut(sh, .97 * k); smooth(sh, 1); put(sh, coords(sh) + normals(sh) * .010); el = np.array(rig.data.bones['lowerarm_l'].head_local); el2 = np.array(rig.data.bones['lowerarm_l'].tail_local); d = (el2 - el) / np.linalg.norm(el2 - el); clear(sh, lambda v: (np.array((abs(v.x), v.y, v.z)) - el) @ d > .03); parts.append(sh)
+        sh = new('Bodice'); cut(sh, 1.47 * k, False); cut(sh, .97 * k); smooth(sh, 1); put(sh, coords(sh) + normals(sh) * .010); el = np.array(rig.data.bones['lowerarm_l'].head_local); el2 = np.array(rig.data.bones['lowerarm_l'].tail_local); d = (el2 - el) / np.linalg.norm(el2 - el); clear(sh, lambda v: abs(v.x) > .25 * k and (np.array((abs(v.x), v.y, v.z)) - el) @ d > .03); parts.append(sh)
     if W.get('vest'):
         v_ = new('Vest'); cut(v_, 1.52 * k, False); cut(v_, .885 * k); hem(v_, .885 * k, .84 * k, 1, .004); smooth(v_, 4); side = np.abs(np.array(rig.data.bones['upperarm_l'].head_local)[0]) + .004; score(v_, ((side, 0, 0), (1, 0, 0)), ((-side, 0, 0), (1, 0, 0))); clear(v_, lambda v: abs(v.x) > side + .0005); t = bvh(highs[-1]); a = coords(v_); n = normals(v_)
         for gap in (.013, .013, .013):                                               # smooth, then outside the shirt again
@@ -188,6 +191,7 @@ def build():
             i, j = e.vertices
             if see[i] or see[j]: g[i] = g[j] = True
         see = g
+    if not male: see &= ~((a[:, 2] < 1.32 * k) & (a[:, 2] > .30 * k) & (weights(skin, 'arm_', 'hand_', 'index', 'middle', 'ring', 'pinky', 'thumb') < .5))   # bodice and skirt cover her from chest to shin: no skin under them that could show through
     if W.get('shoes'): see &= weights(skin, 'foot_', 'ball_', 'calf') < .2
     sk = part(skin, 'Skin2', see); bpy.data.objects.remove(skin); sk.name = 'Skin'; bm = bmesh.new(); bm.from_mesh(sk.data); from_ = C.BVHTree.FromBMesh(bm); rng = np.random.default_rng(1); dirs = [Vector(q / np.linalg.norm(q)) for q in rng.normal(size=(48, 3))]; cover = zb + .02 if W.get('head') else 9
     gone = [f for f in bm.faces if f.calc_center_median().z > cover or f.calc_center_median().z > 1.42 * k and not any(q.dot(f.normal) > .05 and from_.ray_cast(f.calc_center_median() + f.normal * .0008, q, .4)[0] is None for q in dirs)]; bmesh.ops.delete(bm, geom=gone, context='FACES'); bm.to_mesh(sk.data); bm.free()

@@ -1,5 +1,6 @@
 using Kaalvan.Core;
 using Kaalvan.Data;
+using Kaalvan.Gameplay.World;
 using UnityEngine;
 
 namespace Kaalvan.Gameplay.Player
@@ -9,6 +10,7 @@ namespace Kaalvan.Gameplay.Player
     public sealed class PlayerMotor : MonoBehaviour, IThreat
     {
         private const float StandHeight = 1.75f, CrouchHeight = 1.25f;
+        private const float ClimbSpeed = 0.75f, HandReach = 0.95f, Chest = 0.24f;
 
         private PlayerMovementConfig _config;
         private CharacterController _controller;
@@ -29,7 +31,25 @@ namespace Kaalvan.Gameplay.Player
         public float FallLimit { get; set; } = -30f;
 
         public float CurrentSpeed { get; private set; }
-        public bool Grounded => _controller.isGrounded;
+        public bool Grounded => Tree != null || _controller.isGrounded;
+
+        /// <summary>The tree he is on, or null.</summary>
+        public Trunk Tree { get; private set; }
+        /// <summary>Metres that his feet are above the foot of the tree.</summary>
+        public float Climbed { get; private set; }
+        /// <summary>He stands in the fork and has his hands free.</summary>
+        public bool Perched => Tree != null && Climbed >= Tree.Perch - 0.02f;
+        public float ClimbRate { get; private set; }
+        /// <summary>Middle and half width of the built land. He cannot leave it.</summary>
+        public Vector2 LandMiddle { get; set; }
+        public float LandHalf { get; set; } = float.MaxValue;
+        /// <summary>True while he pushes against the end of the land.</summary>
+        public bool AtTheEnd { get; private set; }
+        private float _round;
+        /// <summary>He climbs down by himself until the stick is pushed up.</summary>
+        public bool GoingDown { get; set; }
+        /// <summary>Ground where he can stand if the game is opened again here.</summary>
+        public Vector3 StandPlace => Tree == null ? transform.position : Tree.Foot + new Vector3(Mathf.Sin(_round), 0f, Mathf.Cos(_round)) * (Tree.RadiusAt(0.6f) + 0.45f);
         public bool Crouching { get; private set; }
 
         /// <summary>With the gun at the shoulder he moves slowly and faces where he aims.</summary>
@@ -59,9 +79,9 @@ namespace Kaalvan.Gameplay.Player
             float dt = Time.deltaTime;
             if (_config == null || dt <= 0f) return;
 
+            if (Tree != null) { Climb(dt); return; }
             bool grounded = _controller.isGrounded;
             _sinceGrounded = grounded ? 0f : _sinceGrounded + dt;
-            _sinceJumpAsked += dt;
 
             if (_intent.Crouch != Crouching && (_intent.Crouch || RoomToStand()))
             {
@@ -69,7 +89,9 @@ namespace Kaalvan.Gameplay.Player
                 SetHeight(Crouching ? CrouchHeight : StandHeight);
             }
             MoveHorizontally(grounded, dt);
+            StayOnTheLand();
             float fall = MoveVertically(grounded, dt);
+            _sinceJumpAsked += dt; // after it was looked at: one long frame must not swallow the jump
 
             Vector3 before = transform.position;
             CollisionFlags hit = _controller.Move(_horizontal * dt + Vector3.up * fall);
@@ -83,9 +105,71 @@ namespace Kaalvan.Gameplay.Player
             RecoverFromFall();
         }
 
+        private void StayOnTheLand()
+        {
+            float x = transform.position.x - LandMiddle.x, z = transform.position.z - LandMiddle.y;
+            AtTheEnd = false;
+            if (Mathf.Abs(x) > LandHalf && x * _horizontal.x > 0f) { _horizontal.x = 0f; AtTheEnd = true; }
+            if (Mathf.Abs(z) > LandHalf && z * _horizontal.z > 0f) { _horizontal.z = 0f; AtTheEnd = true; }
+        }
+
+        // ---------------------------------------------------------------- trees
+
+        public Trunk TreeInReach => Tree == null && _controller.isGrounded ? Obstacles.TreeNear(transform.position, HandReach) : null;
+
+        public bool TakeHold()
+        {
+            Trunk tree = TreeInReach;
+            if (tree == null) return false;
+            Vector3 gap = transform.position - tree.Middle(0.6f);
+            _round = Mathf.Atan2(gap.x, gap.z);
+            Tree = tree;
+            Climbed = 0.15f;
+            Crouching = Aiming = GoingDown = false;
+            SetHeight(StandHeight);
+            _controller.enabled = false;
+            _horizontal = Vector3.zero;
+            _vertical = 0f;
+            return true;
+        }
+
+        /// <summary>Steps off at the bottom, or lets go.</summary>
+        public void LetGo()
+        {
+            if (Tree == null) return;
+            Tree = null;
+            Crouching = false;
+            _controller.enabled = true;
+            _safePosition = transform.position;
+        }
+
+        private void Climb(float dt)
+        {
+            float push = _intent.Move.magnitude > 0.2f ? _intent.Move.y : 0f;
+            if (push > 0f) GoingDown = false;
+            if (GoingDown) push = -1f;
+            if (Aiming) push = 0f;
+            ClimbRate = Mathf.MoveTowards(ClimbRate, push * ClimbSpeed, 3f * dt);
+            Climbed = Mathf.Min(Tree.Perch, Climbed + ClimbRate * dt);
+            if (Climbed <= 0.02f && push < 0f) { LetGo(); return; }
+            Climbed = Mathf.Max(0f, Climbed);
+            Crouching = Perched;
+            CurrentSpeed = 0f;
+            // Up in the fork he leans with his back against the stem and faces where he looks; below it he hangs at its side.
+            if (Perched) _round = Mathf.MoveTowardsAngle(_round * Mathf.Rad2Deg, _viewYaw, 260f * dt) * Mathf.Deg2Rad;
+            else if (Mathf.Abs(_intent.Move.x) > 0.5f && _intent.Move.magnitude > 0.2f) _round -= _intent.Move.x * 0.9f * dt; // round the trunk
+            Vector3 side = new Vector3(Mathf.Sin(_round), 0f, Mathf.Cos(_round));
+            Vector3 p = Tree.Middle(Climbed + 0.9f) + side * (Tree.RadiusAt(Climbed + 0.9f) + (Perched ? 0.19f : Chest));
+            p.y = Tree.Foot.y + Climbed;
+            transform.position = Vector3.MoveTowards(transform.position, p, 2.6f * dt);
+            Quaternion look = Perched ? Quaternion.Euler(0f, _viewYaw, 0f) : Quaternion.LookRotation(-side);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, look, 320f * dt);
+        }
+
         /// <summary>Moves the person at once, for a new start.</summary>
         public void PutAt(Vector3 point, float yaw)
         {
+            Tree = null;
             _controller.enabled = false;
             transform.SetPositionAndRotation(point, Quaternion.Euler(0f, yaw, 0f));
             _controller.enabled = true;

@@ -22,7 +22,7 @@ namespace Kaalvan.Editor
         private static PlayerInputReader _input;
         private static FollowCamera _follow;
         private static VillageStep _seen = (VillageStep)(-1);
-        private static int _errors, _part, _wait, _left, _walls, _most;
+        private static int _errors, _part, _wait, _left, _walls, _most, _trunks;
         private static float _until;
         private static bool _looks, _ran, _refused;
         private static int _aimed;
@@ -81,6 +81,8 @@ namespace Kaalvan.Editor
             }
             foreach (Villager v in Life.Everybody)
                 if (!VillagePlan.Free(VillagePlan.Local(v.transform.position)) && _walls++ < 6) Debug.Log($"GORGECHECK {v.Kind} is outside the allowed places at {VillagePlan.Local(v.transform.position)}");
+            foreach (Villager v in Life.Everybody)
+                if (!v.Arrived && Kaalvan.Gameplay.World.Obstacles.Within(v.transform.position, 0.1f)) _trunks++;
             if (_wait-- > 0 || Time.time < _until) return;
             _wait = 0;
             try { if (_looks) Look(); else Play(); }
@@ -175,8 +177,8 @@ namespace Kaalvan.Editor
                     else
                     {
                         Shot("17-end");
-                        bool good = _errors == 0 && _walls == 0 && _left == 1 && _refused;
-                        Finish(good ? 0 : 1, $"village finished with {_errors} errors, {_walls} frames with somebody outside the allowed places, left alone {_left} time (1 planned), most people at work {_most}, fear {Life.Mood.Fear:0}");
+                        bool good = _errors == 0 && _walls == 0 && _trunks == 0 && _left == 1 && _refused;
+                        Finish(good ? 0 : 1, $"village finished with {_errors} errors, {_walls} frames with somebody outside the allowed places, {_trunks} inside a trunk, left alone {_left} time (1 planned), most people at work {_most}, fear {Life.Mood.Fear:0}");
                     }
                     break;
             }
@@ -234,7 +236,7 @@ namespace Kaalvan.Editor
                 case 5: Shot(name + "d-fields"); Eye(new Vector2(14f, -26f), 1.6f, new Vector2(20f, -6f), 3.2f); break;
                 case 6: Shot(name + "e-walls"); Eye(new Vector2(-33f, 0f), 1.7f, new Vector2(-38f, 5f), 0.9f); break;
                 case 7: Shot(name + "f-spring"); Eye(new Vector2(13f, 24.5f), 7.5f, new Vector2(27f, 36f), 3f); break;
-                case 8: Shot(name + "g-upper"); Eye(new Vector2(-80f, -62f), 26f, new Vector2(18f, 8f), 2f); break;
+                case 8: Shot(name + "g-upper"); if (n == 1) Eye(new Vector2(41.4f, -0.6f), 1.5f, new Vector2(45f, 2.9f), 0.8f); else if (n == 2) Eye(new Vector2(34.6f, 28.6f), 1.5f, new Vector2(38.4f, 31.2f), 0.8f); else Eye(new Vector2(-80f, -62f), 26f, new Vector2(18f, 8f), 2f); break;
                 case 9: Shot(name + "h-far"); break;
             }
             Next(0f, 3);

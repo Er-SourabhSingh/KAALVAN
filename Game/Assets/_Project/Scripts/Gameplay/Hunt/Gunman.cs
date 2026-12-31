@@ -17,6 +17,8 @@ namespace Kaalvan.Gameplay.Hunt
         private const float SightHeight = 0.0515f, EyeBehind = 0.25f, WideView = 58f, AimView = 19f;
         private const float RifleShootsHigh = 0.2f; // degrees: it was sighted for sea level (chapter 1)
 
+        private static readonly int LeavesOpen = Shader.PropertyToID("_LeavesOpen");
+
         private Transform _body, _eye;
         private Camera _camera;
         private FollowCamera _follow;
@@ -105,7 +107,7 @@ namespace Kaalvan.Gameplay.Hunt
 
         public void SetAim(bool on)
         {
-            if (on && Loading) return;
+            if (on && (Loading || _motor.Tree != null && !_motor.Perched)) return; // both hands are on the bark
             Aiming = on;
             _motor.Aiming = on;
         }
@@ -160,10 +162,11 @@ namespace Kaalvan.Gameplay.Hunt
             _head.localScale = eye ? Vector3.one * 0.001f : Vector3.one; // the camera stands where the head is
             _camera.fieldOfView = Mathf.Lerp(WideView, AimView, Mathf.InverseLerp(0.55f, 1f, raise));
             _camera.nearClipPlane = eye ? 0.03f : 0.1f;
+            Shader.SetGlobalFloat(LeavesOpen, eye && _motor.Perched ? 3.2f : 0.35f); // he bends the twigs aside
             Quaternion look = Quaternion.Euler(_follow.Pitch, _follow.Yaw, 0f);
             if (eye)
             {
-                Vector3 at = _motor.transform.position + Vector3.up * (_motor.Crouching ? 1.02f : 1.56f) + Quaternion.Euler(0f, _follow.Yaw, 0f) * new Vector3(0.06f, 0f, 0.04f);
+                Vector3 at = _motor.transform.position + Quaternion.Euler(0f, _follow.Yaw, 0f) * EyePlace;
                 _eye.SetPositionAndRotation(at, look * Quaternion.Euler(-2.5f * _kick * _kick, 0f, 0f));
             }
 
@@ -173,9 +176,9 @@ namespace Kaalvan.Gameplay.Hunt
             _aim = look * Quaternion.Euler(-up, side, 0f);
 
             Transform gun = Gun;
-            Pose hip = Carried();
+            Pose hip = _motor.Tree != null && !_motor.Perched ? OnTheBack() : Carried();
             Quaternion turn = _aim * Quaternion.Euler(-9f * _kick * _kick, 0f, 0f);
-            Vector3 shoulder = (eye ? _eye.position : _motor.transform.position + Vector3.up * (_motor.Crouching ? 1.02f : 1.56f) + look * new Vector3(0.06f, 0f, 0.04f)) + turn * new Vector3(0f, -SightHeight, EyeBehind - 0.05f * _kick);
+            Vector3 shoulder = (eye ? _eye.position : _motor.transform.position + Quaternion.Euler(0f, _follow.Yaw, 0f) * EyePlace) + turn * new Vector3(0f, -SightHeight, EyeBehind - 0.05f * _kick);
             if (Loading)
             {
                 // Held low and open in both hands, muzzles down.
@@ -191,8 +194,19 @@ namespace Kaalvan.Gameplay.Hunt
             }
             // The right hand lies at the cheek, too close to be seen sharply; the sights must stay free.
             _right.Upper.localScale = eye ? Vector3.one * 0.001f : Vector3.one;
-            Curl(_right, 46f);
+            Curl(_right, _motor.Tree != null && !_motor.Perched ? 14f : 46f);
             Curl(_left, 40f * raise);
+        }
+
+        /// <summary>In the fork of a tree he leans forward, away from the stem: there the eye is higher and further out, or it would look into his own coat.</summary>
+        private Vector3 EyePlace => _motor.Perched ? new Vector3(0.03f, 1.20f, 0.28f) : new Vector3(0.06f, _motor.Crouching ? 1.02f : 1.56f, 0.04f);
+
+        /// <summary>Slung across the back while he climbs.</summary>
+        private Pose OnTheBack()
+        {
+            Transform t = _motor.transform;
+            Quaternion turn = Quaternion.LookRotation(t.up * 0.88f + t.right * 0.47f, -t.forward);
+            return new Pose(t.position + t.up * 1.12f - t.forward * 0.21f - turn * new Vector3(0f, 0f, 0.2f), turn);
         }
 
         /// <summary>At the trail: the gun hangs level in the right hand, at its balance point.</summary>

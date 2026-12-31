@@ -7,6 +7,7 @@ using Kaalvan.Gameplay.Animals;
 using Kaalvan.Gameplay.Gorge;
 using Kaalvan.Gameplay.People;
 using Kaalvan.Gameplay.Player;
+using Kaalvan.Gameplay.Village;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.SceneManagement;
@@ -112,14 +113,14 @@ namespace Kaalvan.Editor
         private static PeopleSet CreatePeople()
         {
             PeopleSet set = Data<PeopleSet>("People");
-            set.kinds = new[] { "Tahsildar", "Ganga", "Bir", "Mohan", "Basanti", "Hira" }.Select(name =>
+            set.kinds = new[] { "Tahsildar", "Ganga", "Bir", "Mohan", "Basanti", "Hira", "Kishan", "Parvati" }.Select(name =>
             {
                 string file = $"{People}{name}/{name}.fbx";
                 AnimationClip[] clips = AssetDatabase.LoadAllAssetsAtPath(file).OfType<AnimationClip>().ToArray();
                 return new PersonKind
                 {
                     name = name,
-                    woman = name == "Basanti" || name == "Hira",
+                    woman = name == "Basanti" || name == "Hira" || name == "Parvati",
                     model = AssetDatabase.LoadAssetAtPath<GameObject>(file) ?? throw new BuildFailedException("Missing person: " + name),
                     body = PersonMaterial(name, name, false),
                     hair = PersonMaterial(name + "Hair", name, true),
@@ -312,6 +313,14 @@ namespace Kaalvan.Editor
             Material iron = GunMaterial("VillageIron", null, new Color(0.10f, 0.10f, 0.11f), 0.5f);
 
             VillageSet set = Data<VillageSet>("Village");
+            const string cow = Animals + "Cow/";
+            set.cowModel = AssetDatabase.LoadAssetAtPath<GameObject>(cow + "Cow.fbx") ?? throw new BuildFailedException("Missing cow");
+            AnimationClip[] cowClips = AssetDatabase.LoadAllAssetsAtPath(cow + "Cow.fbx").OfType<AnimationClip>().ToArray();
+            set.cowMoves = YardCow.Moves.Select(m => cowClips.FirstOrDefault(c => c.name == m) ?? throw new BuildFailedException("The cow has no movement " + m)).ToArray();
+            set.cow = Material("Cow", "Kaalvan/Person");
+            set.cow.SetTexture("_BaseMap", Picture(cow + "cow_albedo.png"));
+            set.cow.SetFloat("_Bright", 1.1f);
+            set.cow.SetFloat("_Cull", 2f);
             VillageSet.Thing Thing(string file, params Material[] materials)
             {
                 Mesh[] meshes = AssetDatabase.LoadAllAssetsAtPath(Homes + file + ".fbx").OfType<Mesh>().OrderBy(m => m.name).ToArray();

@@ -63,7 +63,7 @@ Free roaming opens after M09. There is no character selection: the player is Cor
 
 | Page | Content |
 |---|---|
-| Map | Hand-drawn. Shows places visited or told about. The player sees their place only near a landmark |
+| Map | Hand-drawn. Shows places visited or told about. The player's place and direction are always shown (owner's wish, SPEC-24, R-24.20); there is also a small map in the corner |
 | Story | Current mission in Corbett's words, earlier events, history notes |
 | Signs | Found signs, sketched, with animal, direction and freshness as the player judged |
 | Animals | Drawing, habits, where the vital areas lie, evidence label |

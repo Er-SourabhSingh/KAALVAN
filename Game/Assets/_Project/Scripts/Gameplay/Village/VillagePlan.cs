@@ -136,6 +136,19 @@ namespace Kaalvan.Gameplay.Village
             return Lower.Area.Contains(p) || Upper.Area.Contains(p) || FieldAt(p) >= 0 && p.x > WheatFrom;
         }
 
+        /// <summary>For the map: 0 nothing, 1 path, 2 yard, 3 wheat, 4 house, 5 spring.</summary>
+        public static int OnMap(float x, float z)
+        {
+            if (Far(x, z)) return 0;
+            Vector2 p = Local(x, z);
+            foreach (House h in Houses) if (Mathf.Abs(p.x - h.U) < HouseWide / 2f - 0.3f && p.y > h.Front && p.y < h.Front + HouseDeep) return 4;
+            if (Vector2.Distance(p, SpringPlace) < 2f) return 5;
+            if (Lower.Area.Contains(p) || Upper.Area.Contains(p)) return 2;
+            foreach (Vector2[] line in Paths)
+                for (int i = 0; i + 1 < line.Length; i++) if (ToLine(p, line[i], line[i + 1]) < 0.9f) return 1;
+            return FieldAt(p) >= 0 && Mathf.Repeat(FieldTop - p.y, FieldDeep) > 0.8f ? 3 : 0;
+        }
+
         private static readonly Vector2[][] Paths =
         {
             new[] { new Vector2(-90f, -1f), new Vector2(-38f, 1f), new Vector2(-4f, 0f), new Vector2(7f, 0f) }, new[] { new Vector2(-4f, 33f), new Vector2(-4f, -46f) },
@@ -182,12 +195,12 @@ namespace Kaalvan.Gameplay.Village
             public readonly List<(int to, Vector2 near, Vector2 far)> Doors = new List<(int, Vector2, Vector2)>();
         }
 
-        private const int West = 0, Lane = 1, LowerGate = 2, LowerYard = 3, UpperGate = 4, UpperYard = 5, FirstField = 6, FirstHouse = FirstField + Fields;
+        private const int West = 0, Lane = 1, LowerGate = 2, LowerYard = 3, UpperGate = 4, UpperYard = 5, FirstField = 6, FirstHouse = FirstField + Fields, FirstRoom = FirstHouse + 8;
         private static readonly Place[] Places = MakePlaces();
 
         private static Place[] MakePlaces()
         {
-            var all = new Place[FirstHouse + Houses.Length];
+            var all = new Place[FirstRoom + Houses.Length];
             for (int i = 0; i < all.Length; i++) all[i] = new Place();
             void Area(int i, float u0, float v0, float u1, float v1) => all[i].Area = Rect.MinMaxRect(u0, v0, u1, v1);
             void Join(int a, int b, Vector2 near, Vector2 far) { all[a].Doors.Add((b, near, far)); all[b].Doors.Add((a, far, near)); }
@@ -211,7 +224,9 @@ namespace Kaalvan.Gameplay.Village
             for (int h = 0; h < Houses.Length; h++)
             {
                 House house = Houses[h];
-                Area(FirstHouse + h, house.U - 0.42f, house.Front - 1.05f, house.U + 0.42f, house.Front + 2.6f);
+                Area(FirstHouse + h, house.U - 0.42f, house.Front - 1.05f, house.U + 0.42f, house.Front + 2.75f);
+                Area(FirstRoom + h, house.U - 1.6f, house.Front + 2.7f, house.U + 1.5f, house.Front + 4.6f);
+                Join(FirstHouse + h, FirstRoom + h, new Vector2(house.U, house.Front + 2.5f), new Vector2(house.U, house.Front + 3f));
                 Join(h < 5 ? LowerYard : UpperYard, FirstHouse + h, new Vector2(house.U, house.Front - 1.6f), new Vector2(house.U, house.Front - 0.7f));
             }
             return all;
@@ -260,6 +275,15 @@ namespace Kaalvan.Gameplay.Village
 
         public static Vector2 Doorstep(int house) => new Vector2(Houses[house].U, Houses[house].Front - 1.7f);
         public static Vector2 InsideOf(int house) => new Vector2(Houses[house].U, Houses[house].Front + 1.7f);
+        /// <summary>Where people of the house stand or sit in their room.</summary>
+        public static Vector2 RoomOf(int house, int who) => new Vector2(Houses[house].U + (who % 2 == 0 ? -1.2f : 1.2f), Houses[house].Front + 3.9f);
+        public static bool Indoors(Vector2 p, out int house)
+        {
+            for (house = 0; house < Houses.Length; house++)
+                if (Mathf.Abs(p.x - Houses[house].U) < HouseWide / 2f - 0.4f && p.y > Houses[house].Front + 0.3f && p.y < Houses[house].Front + HouseDeep - 0.4f) return true;
+            house = -1;
+            return false;
+        }
         public static Vector2 BehindDoor(int house) => new Vector2(Houses[house].U + 0.05f, Houses[house].Front + 0.85f);
 
         /// <summary>Where feet stand: the ground, or the steps and floor of a house.</summary>
@@ -271,7 +295,8 @@ namespace Kaalvan.Gameplay.Village
             foreach (House h in Houses)
             {
                 float side = Mathf.Abs(p.x - h.U), deep = p.y - h.Front;
-                if (side < 1.3f && deep > -0.98f && deep < 3.2f) return h.Floor + (side < 1f && deep > -0.62f ? 0.12f : -0.03f);
+                if (deep > 0f && deep < HouseDeep && side < HouseWide / 2f) return h.Floor + 0.12f;
+                if (side < 1.3f && deep > -0.98f && deep <= 0f) return h.Floor + (side < 1f && deep > -0.62f ? 0.12f : -0.03f);
             }
             return ground;
         }

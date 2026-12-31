@@ -4,7 +4,16 @@ Changes to the game and its documents. Versions: `0.<milestone>.<fix>` before re
 
 ## [Unreleased]
 
+### Menu, map and abilities (SPEC-24)
+- 2026-12-31: The game opens in a menu: Continue, New game with the list of missions, free walk, settings, how to play. It saves by itself at every step and goes on from there.
+- 2026-12-31: A small round map with direction and goal, and a large map with slopes, water, paths, houses and names.
+- 2026-12-31: Trees, closed doors, people and animals are solid. The player is stopped at the end of the land and told why.
+- 2026-12-31: Corbett can climb oaks and pines, look round and aim from the tree, jump, and go into a house when the people open.
+- 2026-12-31: Buttons show pictures. The app is called KAALVAN and has its own icon.
+- 2026-12-31: Fixed: a jump could be lost when the picture rate was low.
+
 ### Village
+- 2026-12-31: Two cows tied in the yards; they eat, look up and chew. Two new people, Kishan and Parvati. The women's clothes are whole at the waist.
 - 2026-12-31: First village on the real land: eight stone houses with slate roofs, two yards, five terraced wheat fields, spring, paths. Doors and people follow a fear value from 0 to 100.
 - 2026-12-31: New mission "Closed Doors": light a fire, wait for the doors, hear the headman and a woman, guard five fields, answer an alarm call, come back in the evening. First entry in the menu.
 

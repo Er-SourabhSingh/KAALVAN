@@ -47,7 +47,7 @@ Shader "Kaalvan/Metal"
                 half3 middle = normalize(eye + sun.direction);
                 colour += sun.color * sun.shadowAttenuation * pow(saturate(dot(n, middle)), 20 + 110 * _Shine) * _Shine * 0.5;
                 half edge = pow(1 - saturate(dot(n, eye)), 4);
-                colour += SampleSH(reflect(-eye, n)) * (0.05 + 0.5 * edge) * _Shine;
+                colour += SkyLight(reflect(-eye, n)) * (0.05 + 0.5 * edge) * _Shine;
                 return half4(AddHaze(colour, i.world), 1);
             }
             ENDHLSL

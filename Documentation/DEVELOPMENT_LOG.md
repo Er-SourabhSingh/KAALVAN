@@ -2,6 +2,25 @@
 
 One entry per working session, newest first: what was done, what was learned, what is next, hours spent.
 
+## 2026-12-31: Menu, map, climbing, houses (SPEC-24)
+
+**Done**
+- Menu, saving, settings, button pictures, app icon, small and large map, solid world, climbing, jump, rooms. `AbilityCheck` plays all of it.
+- Two cows and two more people in the village.
+
+**Learned**
+- An automatic check that says "ok" is not enough: aiming from the tree passed all points while the player saw only his own coat. The picture showed it.
+- A plane that cuts a sleeve goes through the waist too.
+
+**Known gaps**
+- Children were tried and dropped; the village has grown-ups only.
+- No voices, no night. The byre doors never open. The tigress's mouth does not open, and her growl is a house cat.
+- Waistcoats look torn at the back. Twelve of 14 missions are not built.
+- Nothing of this has been seen on a phone.
+
+**Next**
+- The rest of M02 and M03, then the next missions.
+
 ## 2026-12-31: The village and "Closed Doors"
 
 **Done**

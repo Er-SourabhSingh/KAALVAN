@@ -180,11 +180,26 @@ namespace Kaalvan.Editor
 
         private static void Turn(float yaw, float pitch) => _follow.Rotate(new Vector2(Mathf.DeltaAngle(_follow.Yaw, yaw), _follow.Pitch - pitch) / _follow.TurnFactor);
 
+        private static Vector3 _last;
+        private static float _lastTime, _asideUntil, _aside = -1f;
+
         private static void Towards(Vector2 place, bool run)
         {
             Vector3 gap = new Vector3(place.x, 0f, place.y) - _game.Player.position;
             Turn(Mathf.Atan2(gap.x, gap.z) * Mathf.Rad2Deg, 8f);
-            _input.SetStick(Vector2.up);
+            // Stopped by something solid: one or two steps to the side, as a person would do, first right, then left.
+            Vector3 here = _game.Player.position;
+            if ((here - _last).magnitude > 0.5f) { _last = here; _lastTime = Time.time; }
+            if (Time.time - _lastTime > 0.7f && Time.time > _asideUntil)
+            {
+                _aside = -_aside;
+                _asideUntil = Time.time + 1.1f;
+                _lastTime = Time.time + 1.1f;
+                string by = "";
+                foreach (Collider c in Physics.OverlapCapsule(here + Vector3.up * 0.3f, here + Vector3.up * 1.5f, 0.6f)) if (!c.transform.IsChildOf(_game.Player)) by += $"{c.name} ({c.GetType().Name}) ";
+                Debug.Log($"GORGECHECK stopped at {here} on the way to {place} by {by}");
+            }
+            _input.SetStick(Time.time < _asideUntil ? new Vector2(_aside, 0.1f) : Vector2.up);
             if (run && !_input.RunOn) _input.ToggleRun();
         }
 

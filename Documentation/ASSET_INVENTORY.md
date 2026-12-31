@@ -135,6 +135,6 @@ The search on 29 December 2026 found **no free tiger that is realistic, rigged, 
 | AST-027 | bass-tom-3 | Joseph Sardin | [BigSoundBank](https://bigsoundbank.com/bass-tom-3-s2340.html) | [CC0](https://bigsoundbank.com/licenses.html), stated on the page of each sound | 2026-12-30 | Not required; thanked in the game | Drums of the beat |
 | AST-028 | Fantozzi's Footsteps (Grass/Sand & Stone) | Fantozzi, page on OpenGameArt | [OpenGameArt](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone) | CC0, stated on the page | 2026-12-30 | Not required; thanked in the game | Steps on soil and rock |
 
-Made by us with scripts, no licence needed: Corbett's clothes, hat, moustache and movements, tigress, banj oak, chir pine, grass, heartbeat sound.
+Made by us with scripts, no licence needed: Corbett's clothes, hat, moustache and movements, clothes and movements of the village people, button pictures, app icon (from our own tigress), cow, tigress, banj oak, chir pine, grass, heartbeat sound.
 
 The in-game Credits screen is made from this table.

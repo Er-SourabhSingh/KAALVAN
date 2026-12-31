@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Kaalvan.Core;
 using Kaalvan.Gameplay.Animals;
 using Kaalvan.Gameplay.Gorge;
+using Kaalvan.Gameplay.World;
 using UnityEngine;
 
 namespace Kaalvan.Gameplay.Hunt
@@ -80,7 +81,7 @@ namespace Kaalvan.Gameplay.Hunt
         public void Go(float speed, TigressMove then, params Vector2[] places)
         {
             _way.Clear();
-            foreach (Vector2 p in places) _way.Add(new Vector3(p.x, 0f, p.y));
+            foreach (Vector2 p in places) _way.Add(Obstacles.OutOfTrees(new Vector3(p.x, 0f, p.y), 0.65f)); // never a place inside a trunk
             _wanted = speed;
             _then = then;
             Arrived = false;
@@ -129,7 +130,7 @@ namespace Kaalvan.Gameplay.Hunt
             _yaw = Mathf.MoveTowardsAngle(_yaw, to, Mathf.Lerp(130f, 240f, _speed / 9f) * dt);
             _moves.Speed = _speed;
             _moves.Play(_speed > 2.4f ? TigressMove.Run : TigressMove.Walk);
-            Settle(here + Quaternion.Euler(0f, _yaw, 0f) * Vector3.forward * (_speed * dt));
+            Settle(Obstacles.OutOfTrees(here + Quaternion.Euler(0f, _yaw, 0f) * Vector3.forward * (_speed * dt), 0.45f));
         }
 
         /// <summary>Turns on the spot towards a point, a little each frame.</summary>

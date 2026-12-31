@@ -13,6 +13,7 @@ Status order: `Draft` → `In Review` → `Approved` → `In Progress` → `Veri
 | [SPEC-21](SPEC-21_Village_People.md) | Village people | Full | In Progress |
 | [SPEC-22](SPEC-22_The_Last_Hunt.md) | The last hunt (M11) | Full | In Review |
 | [SPEC-23](SPEC-23_Closed_Doors.md) | The village and "Closed Doors" (M03) | Full | In Review |
+| [SPEC-24](SPEC-24_Menu_Map_Abilities.md) | Menu, saving, map, solid world, climbing, houses | Full | In Review |
 | [SPEC-01](SPEC-01_Project_Foundation.md) | Project foundation | Full | Superseded |
 | [SPEC-02](SPEC-02_Player_Foundation.md) | Player | Full | Superseded |
 | [SPEC-03](SPEC-03_Mobile_Controls.md) | Mobile controls | Full | Superseded |

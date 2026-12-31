@@ -27,7 +27,10 @@ namespace Kaalvan.Editor
             try
             {
                 PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.kaalvan.gorge");
-                PlayerSettings.productName = "KAALVAN Gorge";
+                PlayerSettings.productName = "KAALVAN";
+                PlayerSettings.bundleVersion = "0.2.0";
+                PlayerSettings.Android.bundleVersionCode = Mathf.Max(PlayerSettings.Android.bundleVersionCode, 1) + 1; // so that a new file installs over the old one
+                SetIcon();
                 Build(GorgeOutput, BuildOptions.None, GorgeSetup.ScenePath);
             }
             finally
@@ -35,6 +38,37 @@ namespace Kaalvan.Editor
                 PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, id);
                 PlayerSettings.productName = name;
                 AssetDatabase.SaveAssets();
+            }
+        }
+
+        /// <summary>Our own picture in every size: two layers for new phones, one square for old ones (app_icon.py).</summary>
+        private static void SetIcon()
+        {
+            const string folder = "Assets/_Project/Art/Icon/";
+            Texture2D Load(string name)
+            {
+                var importer = (TextureImporter)AssetImporter.GetAtPath(folder + name + ".png");
+                if (importer == null) throw new BuildFailedException("Missing icon: " + name);
+                if (importer.mipmapEnabled || importer.textureCompression != TextureImporterCompression.Uncompressed)
+                {
+                    importer.mipmapEnabled = false;
+                    importer.textureCompression = TextureImporterCompression.Uncompressed;
+                    importer.alphaIsTransparency = true;
+                    importer.SaveAndReimport();
+                }
+                return AssetDatabase.LoadAssetAtPath<Texture2D>(folder + name + ".png");
+            }
+            Texture2D whole = Load("icon"), front = Load("icon_front"), back = Load("icon_back"), oneColour = Load("icon_mono"); // the last one is for phones that colour all icons alike
+            foreach (PlatformIconKind kind in PlayerSettings.GetSupportedIconKinds(NamedBuildTarget.Android))
+            {
+                PlatformIcon[] icons = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, kind);
+                foreach (PlatformIcon icon in icons)
+                {
+                    if (icon.minLayerCount >= 3) icon.SetTextures(back, front, oneColour);
+                    else if (icon.minLayerCount == 2) icon.SetTextures(back, front);
+                    else icon.SetTexture(whole);
+                }
+                PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, kind, icons);
             }
         }
 

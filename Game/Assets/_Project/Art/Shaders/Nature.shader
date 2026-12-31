@@ -62,6 +62,15 @@ Shader "Kaalvan/Nature"
             #endif
             return c;
         }
+
+        float _LeavesOpen; // metres in front of the eye that are free of leaves; larger while he aims out of a tree
+        void OpenNear(float3 world, float2 pixel)
+        {
+            #if _CLIP
+            float grain = frac(52.9829189 * frac(dot(floor(pixel), float2(0.06711056, 0.00583715))));
+            clip((distance(world, _WorldSpaceCameraPos) - _LeavesOpen) * 2.5 + 1 - grain - 0.001);
+            #endif
+        }
         ENDHLSL
 
         Pass
@@ -108,6 +117,7 @@ Shader "Kaalvan/Nature"
 
             half4 Frag(Between i, bool front : SV_IsFrontFace) : SV_Target
             {
+                OpenNear(i.world, i.position.xy);
                 half4 c = Picture(i.uv);
                 half3 n = normalize(i.normal);
                 #if _BUMPS
@@ -159,16 +169,17 @@ Shader "Kaalvan/Nature"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            struct Between { float4 position : SV_POSITION; float2 uv : TEXCOORD0; };
+            struct Between { float4 position : SV_POSITION; float2 uv : TEXCOORD0; float3 world : TEXCOORD1; };
             Between Vert(Input v)
             {
                 UNITY_SETUP_INSTANCE_ID(v);
                 Between o;
-                o.position = TransformWorldToHClip(Sway(TransformObjectToWorld(v.position.xyz), v.colour.r));
+                o.world = Sway(TransformObjectToWorld(v.position.xyz), v.colour.r);
+                o.position = TransformWorldToHClip(o.world);
                 o.uv = TRANSFORM_TEX(v.uv, _BaseMap);
                 return o;
             }
-            half4 Frag(Between i) : SV_Target { Picture(i.uv); return i.position.z; }
+            half4 Frag(Between i) : SV_Target { OpenNear(i.world, i.position.xy); Picture(i.uv); return i.position.z; }
             ENDHLSL
         }
     }

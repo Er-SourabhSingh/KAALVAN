@@ -59,6 +59,17 @@ Add one row per execution. Never edit old rows; a retest is a new row.
 | 2026-12-31 | Editor | Development PC | R-21.09, R-23.08 | Passed | Rifle pointed at the headman: it was lowered, no cartridge used | AI |
 | 2026-12-31 | Editor | Development PC | `HuntCheck` after the village | Passed | 0 errors, 1 planned retry, 4 shots | AI |
 | 2026-12-31 | Editor | Development PC | `GorgeCheck` (free walk) after the village | Passed | 0 errors | AI |
+| 2026-12-31 | Editor | Development PC | EditMode suite with SPEC-24 | Passed | 95 of 95; 97 of 97 after two more people were added | AI |
+| 2026-12-31 | Editor | Development PC | SPEC-24, `AbilityCheck`, first run | Failed | Nobody was in the room. The check had set a fear at which the family is outside | AI |
+| 2026-12-31 | Editor | Development PC | SPEC-24, `AbilityCheck`, second run | Failed | He jumped 0.00 m: BUG-0008 | AI |
+| 2026-12-31 | Editor | Development PC | SPEC-24, `AbilityCheck`, third run | Failed | All 21 automatic points were met, but the picture from the tree was dark: BUG-0009 | AI |
+| 2026-12-31 | Editor | Development PC | SPEC-24, `AbilityCheck`, last run | Partial | 0 errors, 21 of 21, picture from the tree is clear. All four sides of the land stop him at 132 m. Walking into rocks and people, and pines, were not tried by themselves. `Evidence/2026-12-31/20` to `23` | AI |
+| 2026-12-31 | Editor | Development PC | `HuntCheck` with solid trees | Failed | Timed out: the automatic hunter walked straight against a mossy rock. The check now steps aside as a person would | AI |
+| 2026-12-31 | Editor | Development PC | `HuntCheck` again | Passed | 0 errors, 1 planned retry, 4 shots | AI |
+| 2026-12-31 | Editor | Development PC | `VillageCheck` with cows and new people | Passed | 0 errors, 0 frames outside the allowed places, 0 frames inside a trunk, rifle at the headman refused | AI |
+| 2026-12-31 | Editor | Development PC | `GorgeCheck` (free walk) | Passed | 0 errors | AI |
+| 2026-12-31 | `KAALVAN-gorge.apk` | Development PC | Build with own icon | Failed | Unity asks for three icon layers, two were given | AI |
+| 2026-12-31 | `KAALVAN-gorge.apk` 13:20, 0.2.0 (4) | Development PC | Build, R-24.11 | Passed | 94.5 MB. Name KAALVAN and own adaptive icon seen inside the file. A small Unity picture stays as a reserve that only phones older than Android 8 would read; the game needs Android 10. Not run on any phone | AI |
 
 ## Performance history
 

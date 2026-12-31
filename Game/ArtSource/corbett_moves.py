@@ -22,7 +22,7 @@ MOVES = dict(
     Crouch=dict(v=.9, n=36, duty=.66, drop=.33, bob=.010, lean=33, wide=.095, ahead=.50, lift=.09, strike=4, off=34, yaw=5, arm=12, flex=58, flexs=6, curl=30, flight=0))
 
 if OTHER:                                                                    # shorter legs, calmer steps
-    SH = H0['pelvis'].z / .98; WOMAN = 'thigh_l' in H0 and NAME in ('Basanti', 'Hira')
+    SH = H0['pelvis'].z / .98; WOMAN = 'thigh_l' in H0 and NAME in ('Basanti', 'Hira', 'Parvati')
     MOVES = dict(
         Walk=dict(MOVES['Walk'], v=1.15, n=32, duty=.62, drop=.035, bob=.012, lean=3, lift=.07, strike=10, off=44, arm=12 if WOMAN else 18, yaw=4),
         Run=dict(MOVES['Jog'], v=3.4 if WOMAN else 4.2, n=21, duty=.36, drop=.075, lift=.20, off=48, lean=11))

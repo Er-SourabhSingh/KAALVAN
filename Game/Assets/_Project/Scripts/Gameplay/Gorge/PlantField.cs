@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Kaalvan.Data;
 using Kaalvan.Gameplay.Village;
+using Kaalvan.Gameplay.World;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -45,7 +46,7 @@ namespace Kaalvan.Gameplay.Gorge
             for (int j = -count; j < count; j++)
                 for (int i = -count; i < count; i++)
                 {
-                    bool walked = Mathf.Max(Mathf.Abs(i + 0.5f), Mathf.Abs(j + 0.5f)) * CellSize < 130f;
+                    bool walked = Mathf.Max(Mathf.Abs(i + 0.5f), Mathf.Abs(j + 0.5f)) * CellSize < 151f; // a little further than the player may go
                     _cells.Add(Fill(land, i + east, j + north, seed, walked));
                     yield return _cells.Count / (4f * count * count);
                 }
@@ -108,12 +109,15 @@ namespace Kaalvan.Gameplay.Gorge
                 trunk.radius = plant.solid * size;
                 trunk.height = 8f;
                 trunk.center = Vector3.up * 3.5f;
+                Obstacles.AddTree(plant.levels[1].mesh, Matrix4x4.TRS(point - rotation * Vector3.up * plant.sink * size, rotation, Vector3.one * size), plant.name.StartsWith("Oak") ? 3.3f : 4.6f);
                 return;
             }
             body.transform.position = point - rotation * Vector3.up * plant.sink * size;
             body.transform.localScale = Vector3.one * size;
             var rock = body.AddComponent<MeshCollider>();
             rock.sharedMesh = plant.levels[plant.levels.Length - 1].mesh;
+            Vector3 wide = rock.sharedMesh.bounds.extents * size;
+            Obstacles.Add(new Vector2(point.x, point.z), Mathf.Min(wide.x, wide.z) * 0.9f);
         }
 
         private void LateUpdate()

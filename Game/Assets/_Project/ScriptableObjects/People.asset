@@ -103,5 +103,35 @@ MonoBehaviour:
     - {fileID: 4110077872733403530, guid: b1d243da4b40fa14f99d670cf85bf0c0, type: 3}
     - {fileID: 7343925793478575752, guid: b1d243da4b40fa14f99d670cf85bf0c0, type: 3}
     - {fileID: 8813292058735266611, guid: b1d243da4b40fa14f99d670cf85bf0c0, type: 3}
+  - name: Kishan
+    woman: 0
+    model: {fileID: 919132149155446097, guid: a6f2ac74c085e2f45919a0b30713c2e3, type: 3}
+    body: {fileID: 2100000, guid: 7c4917c4f7ca616459a713563b17a195, type: 2}
+    hair: {fileID: 2100000, guid: a3173a6a887c6324485519927094f937, type: 2}
+    moves:
+    - {fileID: -711677439759923271, guid: a6f2ac74c085e2f45919a0b30713c2e3, type: 3}
+    - {fileID: -1222214919698107280, guid: a6f2ac74c085e2f45919a0b30713c2e3, type: 3}
+    - {fileID: -6493709652848007359, guid: a6f2ac74c085e2f45919a0b30713c2e3, type: 3}
+    - {fileID: 687381990147760793, guid: a6f2ac74c085e2f45919a0b30713c2e3, type: 3}
+    - {fileID: 991577157751278617, guid: a6f2ac74c085e2f45919a0b30713c2e3, type: 3}
+    - {fileID: 1446948967191695095, guid: a6f2ac74c085e2f45919a0b30713c2e3, type: 3}
+    - {fileID: -3404685609817611547, guid: a6f2ac74c085e2f45919a0b30713c2e3, type: 3}
+    - {fileID: 143709666744827494, guid: a6f2ac74c085e2f45919a0b30713c2e3, type: 3}
+    - {fileID: -5601428453622665921, guid: a6f2ac74c085e2f45919a0b30713c2e3, type: 3}
+  - name: Parvati
+    woman: 1
+    model: {fileID: 919132149155446097, guid: d8bd89937e0e7b641a9569478bff3c5d, type: 3}
+    body: {fileID: 2100000, guid: f958aa5993be9104e887703f17e2797c, type: 2}
+    hair: {fileID: 2100000, guid: afc1f5c03d3a6414aa583eebe5e2d87c, type: 2}
+    moves:
+    - {fileID: 1627293065738982331, guid: d8bd89937e0e7b641a9569478bff3c5d, type: 3}
+    - {fileID: 5780343792163029781, guid: d8bd89937e0e7b641a9569478bff3c5d, type: 3}
+    - {fileID: 3117506327347945218, guid: d8bd89937e0e7b641a9569478bff3c5d, type: 3}
+    - {fileID: 9166864908927052864, guid: d8bd89937e0e7b641a9569478bff3c5d, type: 3}
+    - {fileID: 3435622399111050173, guid: d8bd89937e0e7b641a9569478bff3c5d, type: 3}
+    - {fileID: -943239174408084591, guid: d8bd89937e0e7b641a9569478bff3c5d, type: 3}
+    - {fileID: 3802242531979778161, guid: d8bd89937e0e7b641a9569478bff3c5d, type: 3}
+    - {fileID: -4859210731036481191, guid: d8bd89937e0e7b641a9569478bff3c5d, type: 3}
+    - {fileID: -2814464673460054156, guid: d8bd89937e0e7b641a9569478bff3c5d, type: 3}
   drum: {fileID: 919132149155446097, guid: 4c7e73ad5dbcc1748a83cd36bb4faf26, type: 3}
   drumSkin: {fileID: 2100000, guid: e54b042832499334ea3c17fca2fac06b, type: 2}

@@ -8,6 +8,9 @@ namespace Kaalvan.Gameplay.Village
         private ParticleSystem _flames, _smoke;
         private AudioSource _sound;
 
+        private static readonly int Shine = Shader.PropertyToID("_HearthLight");
+        private bool _room;
+
         public bool Burning { get; private set; }
 
         public void Initialise(Material flame, Material smoke)
@@ -22,6 +25,37 @@ namespace Kaalvan.Gameplay.Village
             _sound.maxDistance = 30f;
             _sound.volume = 0.6f;
         }
+
+        /// <summary>The small fire in a house. It lights the room, and moves to the house whose door is open.</summary>
+        public void InRoom(Vector3? place)
+        {
+            if (place == null)
+            {
+                if (!_room) return;
+                _room = Burning = false;
+                _flames.Stop();
+                _smoke.Stop();
+                _sound.Stop();
+                Shader.SetGlobalVector(Shine, Vector4.zero);
+                return;
+            }
+            transform.position = place.Value;
+            if (_room) return;
+            _room = true;
+            _sound.maxDistance = 8f;
+            _sound.volume = 0.35f;
+            Light();
+        }
+
+        private void Update()
+        {
+            if (!_room) return;
+            float t = Time.time, flicker = 0.82f + 0.36f * (Mathf.PerlinNoise(t * 3.1f, 0.4f) * 0.6f + Mathf.PerlinNoise(8.2f, t * 7.7f) * 0.4f);
+            Vector3 p = transform.position + Vector3.up * 0.28f;
+            Shader.SetGlobalVector(Shine, new Vector4(p.x, p.y, p.z, 2.6f * flicker));
+        }
+
+        private void OnDestroy() => Shader.SetGlobalVector(Shine, Vector4.zero);
 
         public void Light()
         {

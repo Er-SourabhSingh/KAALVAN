@@ -111,7 +111,7 @@ namespace Kaalvan.Gameplay.Animals
         private bool Hidden(Vector3 eyes, IThreat who)
         {
             return Physics.Linecast(eyes, who.ChestPosition, out RaycastHit hit, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
-                   && !hit.transform.IsChildOf(who.Root);
+                   && !hit.transform.IsChildOf(who.Root) && !hit.transform.IsChildOf(transform);
         }
 
         private void Feed(float dt)
@@ -200,7 +200,8 @@ namespace Kaalvan.Gameplay.Animals
             if (Speed > 0.3f) GoRound(dt);
             float turn = State == KakarState.Flee ? 330f : State == KakarState.Alert ? 140f : 80f;
             float yaw = Mathf.MoveTowardsAngle(transform.eulerAngles.y, _heading, turn * dt);
-            Settle(Flat(transform.position) + Direction(yaw) * (Speed * dt), yaw);
+            Vector2 next = Flat(transform.position) + Direction(yaw) * (Speed * dt);
+            Settle(Speed > 0.05f ? Flat(Kaalvan.Gameplay.World.Obstacles.OutOfTrees(new Vector3(next.x, 0f, next.y), 0.25f)) : next, yaw);
         }
 
         private void GoRound(float dt)

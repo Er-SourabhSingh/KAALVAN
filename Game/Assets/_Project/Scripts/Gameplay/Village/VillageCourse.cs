@@ -28,6 +28,17 @@ namespace Kaalvan.Gameplay.Village
 
         private void To(VillageStep step) { Step = step; _away = _back = 0f; Changed?.Invoke(step); }
 
+        /// <summary>Goes on from a saved place. The alarm is taken as over.</summary>
+        public void Restore(VillageStep step, int fields, bool headman, bool woman)
+        {
+            FieldsCut = Math.Max(0, Math.Min(VillagePlan.Fields, fields));
+            HeardHeadman = headman;
+            HeardWoman = woman;
+            _alarmed = FieldsCut >= AlarmAfter;
+            Working = false;
+            To(step == VillageStep.Alarm ? VillageStep.Harvest : step == VillageStep.End ? VillageStep.Evening : step);
+        }
+
         public void InTheYard() { if (Step == VillageStep.Arrival) To(VillageStep.Fire); }
         public void Lit() { if (Step == VillageStep.Fire) To(VillageStep.Doors); }
         public void PeopleCameOut() { if (Step == VillageStep.Doors) To(VillageStep.Listening); }
