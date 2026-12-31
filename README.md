@@ -2,7 +2,7 @@
 
 A historical, story-driven Android game set in Kumaon in about 1907. The player is Jim Corbett, following the tigress of the first chapter of *Man-Eaters of Kumaon*. It is a game about tracking, fear and restraint. All text is newly written.
 
-**State: stages 0 to 2 approved, work on stage 1 has started.** The 1907 game cannot be played yet. A small technical prototype (a 300 m test forest from the earlier 1974 idea) exists in `Game/`; it runs on the PC and slowly in the Android emulator, with open bugs.
+**State (31 December 2026): version 0.3.0. The whole story can be played from start to end, two missions in full and twelve in a simple form. It has not yet run on a real phone.** What is left is in the [handoff](Documentation/HANDOFF.md).
 
 ## Start here
 
