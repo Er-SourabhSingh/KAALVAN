@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Kaalvan.Gameplay.Village
 {
     public enum DoorState { Barred, Crack, Half, Open }
-    public enum MoodCause { FireLit, HeadmanCame, Listened, FieldCut, AllClear, Alarm, LeftAlone, Shot }
+    public enum MoodCause { FireLit, HeadmanCame, Listened, FieldCut, AllClear, Alarm, LeftAlone, Shot, AnimalShot }
 
     /// <summary>What people dare to do.</summary>
     public readonly struct Daring
@@ -30,6 +30,7 @@ namespace Kaalvan.Gameplay.Village
                 case MoodCause.Alarm: Fear += 10f; break;
                 case MoodCause.LeftAlone: Fear += 3f; break;
                 case MoodCause.Shot: Fear += 12f; break;
+                case MoodCause.AnimalShot: Fear += 8f; break;
             }
             // Once they trust him, one fright does not bar the doors again.
             Fear = Mathf.Clamp(Fear, 5f, 95f);

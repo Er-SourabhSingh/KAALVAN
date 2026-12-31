@@ -50,6 +50,8 @@ namespace Kaalvan.App
         public HuntHud Hud => _hud;
         public VillageLife Life => _life;
         public Gunman Gun => _gun;
+        private VillageTalk _talk;
+        public VillageTalk Talk => _talk;
         /// <summary>How much danger the player feels now, 0 to 1.</summary>
         public float Pressure { get; private set; }
 
@@ -63,8 +65,9 @@ namespace Kaalvan.App
             _hud.LoadTapped += _gun.Load;
             _hud.StoryTapped += Next;
             _hud.ActTapped += Act;
-            _gun.Fired += _ => Shot();
-            _gun.PersonInLine = _life.InLine;
+            _gun.Fired += Shot;
+            _talk = gameObject.AddComponent<VillageTalk>();
+            _talk.Initialise(life, player.transform, _hud, false);
             _bark = new GameObject("Kakar far away").AddComponent<AudioSource>();
             _bark.clip = KakarVoice.Make();
             _bark.spatialBlend = 1f;
@@ -84,7 +87,8 @@ namespace Kaalvan.App
 
         private void Next()
         {
-            if (_over) { GorgeBootstrap.BackToMenu(); return; }
+            if (_over) { GorgeBootstrap.StartMission(4); return; }
+            if (Failed) { GorgeBootstrap.Repeat(GameMode.Village); return; }
             _hud.Curtain(false, 1.6f);
             _hud.Task("Go to the houses");
         }
@@ -172,8 +176,10 @@ namespace Kaalvan.App
             }
         }
 
-        /// <summary>What the round button does here, or null.</summary>
-        private string Offer()
+        /// <summary>What the round button does here, or null. Whoever has no part in the story still has a word for him.</summary>
+        private string Offer() => OfferOfTheStory() ?? (_speech == null && !_gun.Aiming && !_hud.Black && _talk.Near() != null ? "CHAT" : null);
+
+        private string OfferOfTheStory()
         {
             if (_speech != null || _gun.Aiming || _hud.Black) return null;
             switch (Course.Step)
@@ -193,6 +199,7 @@ namespace Kaalvan.App
         {
             switch (Offer())
             {
+                case "CHAT": _talk.Speak(_talk.Near()); break;
                 case "LIGHT":
                     _life.Fire.Light();
                     _life.Mood.Feel(MoodCause.FireLit);
@@ -212,12 +219,45 @@ namespace Kaalvan.App
             }
         }
 
-        private void Shot()
+        private void Shot(Ray line)
         {
+            Strike s = Targets.Shoot(line, _player.transform, 400f);
+            LastStrike = s;
             _life.Mood.Feel(MoodCause.Shot);
+            _talk.Tell(s.Who == null ? News.Shot : News.DeadAnimal);
             _life.Flee();
             Course.Frighten();
-            _hud.Say("The shot rolls through the valley. Every door slams.", 5f);
+            _speech = null;
+            if (s.Who == null) { _hud.Say("The shot rolls through the valley. Every door slams.", 5f); return; }
+            if (s.Who.IsPerson) { Fail(s); return; }
+            _life.Mood.Feel(MoodCause.AnimalShot);
+            _hud.Say(s.Effect == Effect.Wounded ? "The animal is hit and runs. A family lives from it." : "You have shot an animal of the village. A family lived from it.", 6f);
+        }
+
+        public Strike LastStrike { get; private set; }
+        /// <summary>He has shot a person. The story ends here and goes on from the last saved step (R-25.20).</summary>
+        public bool Failed { get; private set; }
+        private float _failedFor;
+
+        private void Fail(Strike s)
+        {
+            Failed = true;
+            _gun.SetAim(false);
+            _life.Mood.Set(95f);
+            _hud.Task("");
+            _hud.OfferAct(null);
+            _hud.Say(s.Effect == Effect.Falls ? "He has shot one of us!" : "He shoots at us! Inside, inside!", 4f);
+        }
+
+        private void AfterTheShot(float dt)
+        {
+            float before = _failedFor;
+            _failedFor += dt;
+            _hud.ShowGun(false, false, false, "");
+            _hud.Mark(_view, null);
+            Pressure = 0.9f;
+            if (before < 4.5f && _failedFor >= 4.5f)
+                _hud.Curtain(true, 1.5f, "You have shot a person who had asked you for help.\n\nNo door in Pali will open for you again.\nJim Corbett never did this, and the story cannot go on from here.\n\nYou go back to the last saved moment.", true);
         }
 
         // ---------------------------------------------------------------- every frame
@@ -228,6 +268,8 @@ namespace Kaalvan.App
             float dt = Time.deltaTime;
             _at = VillagePlan.Local(_player.Position);
             _stepTime += dt;
+            _talk.Quiet = _speech != null || _hud.Black || Failed || Course.Step == VillageStep.Alarm;
+            if (Failed) { AfterTheShot(dt); return; }
             _hud.ShowGun(_gun.Aiming, _gun.Aiming, _gun.Magazine.CanLoad && !_gun.Loading, $"{_gun.Magazine.Loaded} in the rifle, {_gun.Magazine.Pocket} in the pocket");
             _hud.OfferAct(Offer());
             _barkIn -= dt;

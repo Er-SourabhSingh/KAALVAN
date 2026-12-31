@@ -15,8 +15,5 @@ namespace Kaalvan.Data
 
         public Thing houseA, houseB, doorLeaf, gothLeaf, spring, straw, pot, hearth, sickle, sheaf, wheat, stubble;
         public Material wall, paving, fire;
-        public GameObject cowModel;
-        public AnimationClip[] cowMoves; // in the order of YardCow.Moves
-        public Material cow;
     }
 }

@@ -139,7 +139,7 @@ namespace Kaalvan.Tests
         [Test]
         public void EveryButtonHasItsPicture()
         {
-            foreach (string name in new[] { "run", "crouch", "jump", "climb", "down", "aim", "fire", "load", "pause", "talk", "light", "door", "you", "goal", "north" })
+            foreach (string name in new[] { "run", "crouch", "jump", "climb", "down", "aim", "fire", "load", "pause", "talk", "light", "door", "store", "lead", "swap", "you", "goal", "north" })
                 Assert.IsNotNull(Resources.Load<Texture2D>("Icons/" + name), name);
         }
     }

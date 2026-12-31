@@ -100,13 +100,6 @@ namespace Kaalvan.App
             for (int i = 0; i < _beaters.Count; i++) _beaters[i].gameObject.SetActive(level > 0 || i * BeatersOnLow / _beaters.Count != (i - 1) * BeatersOnLow / _beaters.Count || i == 0);
         }
 
-        /// <summary>The far beaters are left out: there no bullet reaches a person anyway.</summary>
-        public bool InLine(Ray line)
-        {
-            bool Near(Villager v) => HitRules.Near(line.origin, line.direction, v.transform.position + Vector3.up * 0.3f, v.transform.position + Vector3.up * 1.5f) < 0.6f;
-            return Near(Tahsildar) || _runners.Exists(Near);
-        }
-
         public void OnStep(HuntStep step)
         {
             if (step == HuntStep.SheTurns) foreach (Villager b in _beaters) if (b.Move == PersonMove.Shout) b.Play(PersonMove.Idle); // they have seen her break out

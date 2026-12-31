@@ -2,6 +2,26 @@
 
 One entry per working session, newest first: what was done, what was learned, what is next, hours spent.
 
+## 2026-12-31: Animals, shots, work and life in Pali (SPEC-25, SPEC-26, SPEC-27)
+
+**Done**
+- Seven new animal models from two scripts that reuse the skeleton of the barking deer; hens have their own.
+- One list of living things (`Targets`) for every bullet. It replaces three different rules.
+- Free roaming with work, purse, store, hunger, meat and talk. `RoamCheck` plays all of it.
+
+**Learned**
+- A test that names no animal in its message cost time: the buffalo pushed her muzzle into the ground, and the cow was changed first.
+- Animals that walk through a door block it for the player. They are not solid while they are on their way.
+- Two shots at one goat were paid twice. Found by reading, not by a test.
+
+**Known gaps**
+- He does not move his hand to his mouth when he eats. No sleep, no night, no voices.
+- Shot wild animals come back only when Pali is entered again.
+- Nothing of this has been seen on a phone.
+
+**Next**
+- M04, "Meat and Trust": the ghooral for it exist now.
+
 ## 2026-12-31: Menu, map, climbing, houses (SPEC-24)
 
 **Done**

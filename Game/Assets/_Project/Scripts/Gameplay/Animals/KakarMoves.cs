@@ -9,12 +9,12 @@ namespace Kaalvan.Gameplay.Animals
     [RequireComponent(typeof(Animator))]
     public sealed class KakarMoves : MonoBehaviour
     {
-        public static readonly string[] Names = { "Graze", "Stand", "Alert", "Bark", "Walk", "Run" };
-        private const int Graze = 0, Stand = 1, Alert = 2, Bark = 3, Walk = 4, Run = 5;
+        public static readonly string[] Names = { "Graze", "Stand", "Alert", "Bark", "Walk", "Run", "Fall" };
+        private const int Graze = 0, Stand = 1, Alert = 2, Bark = 3, Walk = 4, Run = 5, Fall = 6;
         private const float WalkMade = 0.7f, RunMade = 7f, MaxStep = 0.16f;
 
-        private readonly float[] _weights = new float[6];
-        private readonly float[] _times = new float[6];
+        private readonly float[] _weights = new float[7];
+        private readonly float[] _times = new float[7];
         private FourLegs _legs;
         private KakarBrain _brain;
         private AnimationClip[] _clips;
@@ -51,6 +51,7 @@ namespace Kaalvan.Gameplay.Animals
 
         private int Wanted()
         {
+            if (_brain.Dead) return Fall;
             if (_brain.Speed > 2f) return Run;
             if (_brain.Speed > 0.12f) return Walk;
             if (_times[Bark] < _clips[Bark].length) return Bark;
@@ -63,23 +64,24 @@ namespace Kaalvan.Gameplay.Animals
             float dt = Time.deltaTime, sum = 0f;
             int wanted = Wanted();
             // The head comes up fast when it is startled, and goes down slowly.
-            float quick = wanted == Bark ? 14f : wanted == Alert || wanted == Run ? 6f : 2.2f;
-            for (int i = 0; i < 6; i++)
+            if (_brain.Dead) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(transform.forward, Vector3.up), dt);
+            float quick = wanted == Fall ? 9f : wanted == Bark ? 14f : wanted == Alert || wanted == Run ? 6f : 2.2f;
+            for (int i = 0; i < 7; i++)
             {
                 _weights[i] = Mathf.MoveTowards(_weights[i], i == wanted ? 1f : 0f, quick * dt);
                 sum += _weights[i];
-                _times[i] += dt * (i == Walk ? _brain.Speed / WalkMade : i == Run ? _brain.Speed / RunMade : 1f);
+                _times[i] += dt * (i == Walk ? _brain.Speed / WalkMade : i == Run ? _brain.Speed / RunMade : i == Fall && !_brain.Dead ? 0f : 1f);
             }
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < 7; i++)
             {
                 _mixer.SetInputWeight(i, _weights[i] / Mathf.Max(sum, 0.001f));
-                _players[i].SetTime(i == Bark ? Mathf.Min(_times[i], _clips[i].length) : Mathf.Repeat(_times[i], _clips[i].length));
+                _players[i].SetTime(i == Bark || i == Fall ? Mathf.Min(_times[i], _clips[i].length - 0.001f) : Mathf.Repeat(_times[i], _clips[i].length));
             }
         }
 
         private void LateUpdate()
         {
-            if (_brain == null || _weights[Run] > 0.9f) return; // at a gallop nobody sees the difference
+            if (_brain == null || _brain.Dead || _weights[Run] > 0.9f) return; // at a gallop nobody sees the difference
             _legs.Fit(MaxStep, 1f - _weights[Run]);
         }
 

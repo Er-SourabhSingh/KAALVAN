@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Kaalvan.Data;
 using Kaalvan.Gameplay.Animals;
 using Kaalvan.Gameplay.Gorge;
+using Kaalvan.Gameplay.Hunt;
 using Kaalvan.Gameplay.Player;
 using Kaalvan.Gameplay.World;
 using UnityEngine;
@@ -11,10 +12,10 @@ using UnityEngine.Playables;
 
 namespace Kaalvan.Gameplay.People
 {
-    public enum PersonMove { Idle, Walk, Run, Talk, Greet, Shout, Drum, Squat, Reap }
+    public enum PersonMove { Idle, Walk, Run, Talk, Greet, Shout, Drum, Squat, Reap, Fall }
 
     /// <summary>One person: stands, works, walks to a place and turns to somebody. What to do is decided by others.</summary>
-    public sealed class Villager : MonoBehaviour
+    public sealed class Villager : MonoBehaviour, ITarget
     {
         public static readonly string[] Names = Enum.GetNames(typeof(PersonMove));
         private const float Arrive = 0.35f, FitWithin = 45f;
@@ -34,6 +35,45 @@ namespace Kaalvan.Gameplay.People
         private PersonMove _then;
         private float _speed, _wanted, _yaw, _wantedYaw, _pace = 1f, _offsetLeft, _offsetRight;
         private bool _alwaysLow;
+        private BodyMarks _marks;
+        private CapsuleCollider _solid;
+        private Quaternion _lies = Quaternion.identity;
+
+        public bool Alive { get; private set; } = true;
+        public bool Hurt { get; private set; }
+        public bool IsPerson => true;
+        public string Name => _kind.name;
+        public Transform Root => transform;
+        public float Thick => 0.8f;
+        public BodyPose Pose() => _marks.Pose();
+
+        public Effect Struck(BodyPart part, Vector3 from)
+        {
+            Effect e = Alive ? Targets.Rule(part, true, false, Hurt) : Effect.None;
+            if (e == Effect.Wounded) Hurt = true;
+            else if (e == Effect.Falls) Die();
+            return e;
+        }
+
+        /// <summary>He falls and stays there. What he carried is put away.</summary>
+        private void Die()
+        {
+            Alive = false;
+            Arrived = true;
+            _way.Clear();
+            WhenThere = null;
+            _speed = 0f;
+            foreach (Transform t in new[] { Held, OnHead, Tool }) if (t != null) t.gameObject.SetActive(false);
+            Held = OnHead = Tool = null;
+            _solid.enabled = false;
+            Obstacles.Movers.Remove(transform);
+            _times[(int)PersonMove.Fall] = 0f;
+            Move = PersonMove.Fall;
+            Vector3 p = transform.position;
+            const float s = 0.7f; // he lies along the slope
+            var up = new Vector3(Ground(p.x - s, p.z) - Ground(p.x + s, p.z), 2f * s, Ground(p.x, p.z - s) - Ground(p.x, p.z + s));
+            _lies = Quaternion.LookRotation(Vector3.ProjectOnPlane(transform.forward, up), up);
+        }
 
         public PersonMove Move { get; private set; }
         public bool Arrived { get; private set; } = true;
@@ -50,6 +90,8 @@ namespace Kaalvan.Gameplay.People
         /// <summary>Where he may step aside to. Null means everywhere.</summary>
         public Func<Vector3, bool> MayStand { get; set; }
         private float _stuck;
+        /// <summary>Seconds without getting on. Whoever sent him should find a new way.</summary>
+        public float Stuck => Arrived ? 0f : _stuck;
 
         /// <summary>Speeds the clips were made for; the same numbers are in corbett_moves.py.</summary>
         public float WalkMade => 1.15f;
@@ -100,7 +142,10 @@ namespace Kaalvan.Gameplay.People
             _head = FourLegs.Bone(transform, "head");
             string[] names = { "thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r" };
             _legs = Array.ConvertAll(names, n => FourLegs.Bone(transform, n));
-            var solid = gameObject.AddComponent<CapsuleCollider>();
+            kind.moves[0].SampleAnimation(gameObject, 0f);
+            _marks = BodyMarks.Person(transform);
+            Targets.All.Add(this);
+            var solid = _solid = gameObject.AddComponent<CapsuleCollider>();
             solid.radius = 0.25f / transform.localScale.y;
             solid.height = 1.65f / transform.localScale.y;
             solid.center = Vector3.up * (0.86f / transform.localScale.y);
@@ -131,7 +176,7 @@ namespace Kaalvan.Gameplay.People
             _weights[(int)move] = 1f;
         }
 
-        public void Play(PersonMove move) => Move = move;
+        public void Play(PersonMove move) { if (Alive) Move = move; }
 
         /// <summary>Steps aside for trees, for the player and for each other, but never through a wall.</summary>
         private Vector3 GoRound(Vector3 before, Vector3 here, float dt)
@@ -150,6 +195,7 @@ namespace Kaalvan.Gameplay.People
         /// <summary>Walks from point to point. Only the last one is a stop.</summary>
         public void Follow(List<Vector2> way, bool run, PersonMove then, Action there = null)
         {
+            if (!Alive) return;
             Go(way[0], run, then);
             for (int i = 1; i < way.Count; i++) _way.Enqueue(way[i]);
             WhenThere = there;
@@ -157,18 +203,20 @@ namespace Kaalvan.Gameplay.People
 
         public void Go(Vector2 place, bool run, PersonMove then)
         {
+            if (!Alive) return;
             _way.Clear();
             WhenThere = null;
             _goal = new Vector3(place.x, 0f, place.y);
             if (MayStand == null) _goal = Obstacles.OutOfTrees(_goal, 0.4f);
-            _wanted = (run ? RunMade : WalkMade) * _pace;
+            _wanted = (run ? RunMade : WalkMade) * _pace * (Hurt ? 0.6f : 1f);
             _then = then;
             Arrived = false;
+            _stuck = 0f;
         }
 
         public void Face(Vector3 point)
         {
-            if (Arrived) _wantedYaw = Mathf.Atan2(point.x - transform.position.x, point.z - transform.position.z) * Mathf.Rad2Deg;
+            if (Arrived && Alive) _wantedYaw = Mathf.Atan2(point.x - transform.position.x, point.z - transform.position.z) * Mathf.Rad2Deg;
         }
 
         private void Update()
@@ -206,25 +254,26 @@ namespace Kaalvan.Gameplay.People
                 }
             }
             _yaw = Mathf.MoveTowardsAngle(_yaw, _wantedYaw, (Arrived ? 110f : 220f + _speed * 40f) * dt);
-            transform.SetPositionAndRotation(here, Quaternion.Euler(0f, _yaw, 0f));
+            transform.SetPositionAndRotation(here, Alive ? Quaternion.Euler(0f, _yaw, 0f) : Quaternion.Slerp(transform.rotation, _lies, 3f * dt));
 
             float sum = 0f;
             for (int i = 0; i < _weights.Length; i++)
             {
-                _weights[i] = Mathf.MoveTowards(_weights[i], i == (int)Move ? 1f : 0f, 3.3f * dt);
+                _weights[i] = Mathf.MoveTowards(_weights[i], i == (int)Move ? 1f : 0f, (Alive ? 3.3f : 7f) * dt);
                 sum += _weights[i];
                 _times[i] += dt * (i == (int)PersonMove.Walk ? _speed / WalkMade : i == (int)PersonMove.Run ? _speed / RunMade : _pace);
             }
             for (int i = 0; i < _weights.Length; i++)
             {
                 _mixer.SetInputWeight(i, _weights[i] / Mathf.Max(sum, 0.001f));
-                _players[i].SetTime(Mathf.Repeat(_times[i], _kind.moves[i].length));
+                float length = _kind.moves[i].length;
+                _players[i].SetTime(i == (int)PersonMove.Fall ? Mathf.Min(_times[i], length - 0.001f) : Mathf.Repeat(_times[i], length));
             }
         }
 
         private void LateUpdate()
         {
-            if (_land == null) return;
+            if (_land == null || !Alive) return;
             if (_view == null || (_view.position - transform.position).sqrMagnitude < FitWithin * FitWithin) FitFeet();
             if (OnHead != null) OnHead.SetPositionAndRotation(_head.position + Vector3.up * 0.155f, Quaternion.Euler(0f, _yaw, 0f));
             if (Tool != null)
@@ -256,6 +305,7 @@ namespace Kaalvan.Gameplay.People
 
         private void OnDestroy()
         {
+            Targets.All.Remove(this);
             Obstacles.Movers.Remove(transform);
             if (_graph.IsValid()) _graph.Destroy();
         }

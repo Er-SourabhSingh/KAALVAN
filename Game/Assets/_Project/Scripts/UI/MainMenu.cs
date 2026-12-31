@@ -18,7 +18,7 @@ namespace Kaalvan.UI
         public Action Continue;
         public string ContinueNote = "";
         public Chapter[] Chapters;
-        public Action Walk;
+        public Action Walk, Roam;
     }
 
     /// <summary>The first screen: go on, start a mission, settings, help, and thanks to those whose work is used.</summary>
@@ -30,7 +30,8 @@ namespace Kaalvan.UI
             "At a tree a climbing man appears; in the tree, push the stick up or down. At a door, a door appears.\n\n" +
             "The cross brings the gun to your shoulder. Put the bright bead into the notch and on the target, then touch the bullet.\n" +
             "An animal dies only from a hit in the head or the heart area, just behind and below the shoulder. This rifle shoots a little high. Aim a little low.\n\n" +
-            "In the village people work only while you guard them. A shot frightens everybody.\n\n" +
+            "In the village people work only while you guard them. A shot frightens everybody, and it kills people and cattle as well.\n" +
+            "Free roaming: the headman gives work and pays in annas; the storeman sells cartridges and a second gun.\n\n" +
             "Your heart moves the sights. Stand still and it slows down.";
         private const string About =
             "After chapter 1 of \"Man-Eaters of Kumaon\" by Jim Corbett, about 1907. Places and events follow the chapter; distances and some details are changed for the game.\n\n" +
@@ -87,10 +88,11 @@ namespace Kaalvan.UI
             if (offer.Continue != null)
             {
                 Line(main, "Continue", () => { Close(); offer.Continue(); });
-                UiFactory.Label(UiFactory.Box("Saved", main, left, new Vector2(660f, -330f), new Vector2(900f, 105f)), offer.ContinueNote, 32, TextAnchor.MiddleLeft);
+                UiFactory.Label(UiFactory.Box("Saved", main, left, new Vector2(660f, -300f), new Vector2(900f, 92f)), offer.ContinueNote, 32, TextAnchor.MiddleLeft);
             }
             Line(main, "New game", () => Turn(_chapters));
-            Line(main, "Free walk", () => { Close(); offer.Walk(); });
+            Line(main, "Free roaming", () => { Close(); offer.Roam(); });
+            Line(main, "Walk in the gorge", () => { Close(); offer.Walk(); });
             Line(main, "Settings", () => { _main.SetActive(false); _settings.Show(true); });
             Line(main, "How to play", () => Open(Help));
             Line(main, "About and thanks", () => Open(About));
@@ -136,7 +138,7 @@ namespace Kaalvan.UI
         private Action _start;
 
         private void Line(Transform parent, string text, Action tapped) =>
-            UiFactory.Button(text, parent, new Vector2(0f, 1f), new Vector2(110f, -330f - _row++ * 115f), new Vector2(520f, 103f), false, out _).Tapped += tapped;
+            UiFactory.Button(text, parent, new Vector2(0f, 1f), new Vector2(110f, -300f - _row++ * 102f), new Vector2(520f, 92f), false, out _).Tapped += tapped;
 
         private void Open(string text)
         {

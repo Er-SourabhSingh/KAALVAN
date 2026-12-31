@@ -7,6 +7,7 @@ using Kaalvan.Gameplay.Animals;
 using Kaalvan.Gameplay.Fear;
 using Kaalvan.Gameplay.Gorge;
 using Kaalvan.Gameplay.Hunt;
+using Kaalvan.Gameplay.People;
 using Kaalvan.Gameplay.Player;
 using Kaalvan.Gameplay.Sound;
 using Kaalvan.Gameplay.Village;
@@ -17,7 +18,7 @@ using UnityEngine.SceneManagement;
 
 namespace Kaalvan.App
 {
-    public enum GameMode { Menu, Village, Hunt, Walk }
+    public enum GameMode { Menu, Village, Hunt, Walk, Roam, Story }
 
     /// <summary>Shows the menu, then builds the real gorge with its plants, animals and the player, for a free walk (SPEC-20), the last hunt (SPEC-22) or the village (SPEC-23).</summary>
     public sealed class GorgeBootstrap : MonoBehaviour
@@ -38,6 +39,7 @@ namespace Kaalvan.App
         [SerializeField] private FearConfig fearConfig;
         [SerializeField] private PeopleSet people;
         [SerializeField] private VillageSet village;
+        [SerializeField] private AnimalSet animals;
         [SerializeField] private GameObject tigressModel;
         [SerializeField] private AnimationClip[] tigressMoves; // in the order of TigressMove
         [SerializeField] private Material skin, face, fur;
@@ -76,6 +78,34 @@ namespace Kaalvan.App
         public LastHunt Hunt { get; private set; }
         public HuntPeople Folk { get; private set; }
         public ClosedDoors Doors { get; private set; }
+        public Roaming Roam { get; private set; }
+        /// <summary>Plays the missions that are told in simple steps (SPEC-28).</summary>
+        public Teller Story { get; private set; }
+        /// <summary>The number of the told mission.</summary>
+        public static int Telling { get; set; }
+        private static int _next = -1;
+        private Tale _tale;
+        public VillageHerd Herd { get; private set; }
+        public VillageLife Life => Doors != null ? Doors.Life : Roam != null ? Roam.Life : Story != null ? Story.Life : null;
+        private HuntHud StoryHud => Doors != null ? Doors.Hud : Hunt != null ? Hunt.Hud : Roam != null ? Roam.Hud : Story != null ? Story.Hud : null;
+        private bool InPali => Mode == GameMode.Village || Mode == GameMode.Roam || _tale != null && _tale.Area == Area.Pali;
+        private bool AtTheHunt => Mode == GameMode.Hunt || _tale != null && _tale.Area == Area.Hunt;
+        private static GameMode _repeat;
+
+        /// <summary>Loads the scene again and goes on from the last saved step.</summary>
+        public static void Repeat(GameMode mode)
+        {
+            _repeat = mode;
+            BackToMenu();
+        }
+
+        /// <summary>Goes straight to the next mission of the story, or to the menu after the last one.</summary>
+        public static void StartMission(int number)
+        {
+            _next = number < Missions.All.Length ? number : -1;
+            BackToMenu();
+        }
+
         public BodySound Body => _body;
         public Land Land { get; private set; }
         public Transform Tigress { get; private set; }
@@ -93,15 +123,20 @@ namespace Kaalvan.App
             GoOn = false;
             // An automatic check never touches the player's own saved game.
             if (Mode != GameMode.Menu && SaveGame.Folder == null) SaveGame.Folder = Application.temporaryCachePath;
+            if (_repeat != GameMode.Menu) { Mode = _repeat; _goOn = true; _repeat = GameMode.Menu; }
+            if (_next >= 0) { Choose(Missions.All[_next]); _goOn = false; _next = -1; }
             Obstacles.Clear();
+            Targets.Clear();
+            AudioListener.volume = GameSettings.Sound;
+            GameSettings.Changed += ApplySettings;
+            if (Mode == GameMode.Menu) Menu = MainMenu.Show(menuPicture, Offer());
+            while (Mode == GameMode.Menu) yield return null;
+            _tale = Mode == GameMode.Story ? Tales.Of(Telling) : null;
+            if (_tale != null && _tale.Night) MakeNight();
             Shader.SetGlobalColor("_SkyAbove", RenderSettings.ambientSkyColor.linear);
             Shader.SetGlobalColor("_SkyAround", RenderSettings.ambientEquatorColor.linear);
             Shader.SetGlobalColor("_SkyBelow", RenderSettings.ambientGroundColor.linear);
-            GameSettings.Changed += ApplySettings;
-            AudioListener.volume = GameSettings.Sound;
-            if (Mode == GameMode.Menu) Menu = MainMenu.Show(menuPicture, Offer());
-            while (Mode == GameMode.Menu) yield return null;
-            Vector2Int middle = Mode == GameMode.Hunt ? LastHunt.Middle : Mode == GameMode.Village ? VillagePlan.Middle : Vector2Int.zero;
+            Vector2Int middle = AtTheHunt ? LastHunt.Middle : InPali ? VillagePlan.Middle : Vector2Int.zero;
             float began = Time.realtimeSinceStartup;
             LoadingScreen screen = LoadingScreen.Show();
             yield return null;
@@ -111,10 +146,10 @@ namespace Kaalvan.App
             _field = new GameObject("Plants").AddComponent<PlantField>();
             yield return InParts(_field.Initialise(Land, plants, levels[0], view, PlantReach, 1907, middle), screen, 0.55f, 0.88f);
             var sheet = new Texture2D(MapPainter.Size, MapPainter.Size, TextureFormat.RGB24, true) { name = "Map", wrapMode = TextureWrapMode.Clamp };
-            yield return InParts(MapPainter.Paint(sheet, Land, middle, MapHalf, Mode == GameMode.Village), screen, 0.88f, 1f);
+            yield return InParts(MapPainter.Paint(sheet, Land, middle, MapHalf, InPali), screen, 0.88f, 1f);
             WaterBuilder.Build(Land, water, world);
-            VillageBuilder.Result houses = Mode == GameMode.Village ? VillageBuilder.Build(Land, village, plants, smoke, world) : null;
-            if (houses == null) AddTigress(); // near Pali she is heard and feared, not seen
+            VillageBuilder.Result houses = InPali ? VillageBuilder.Build(Land, village, plants, smoke, world) : null;
+            if (houses == null && (_tale == null || _tale.DeadTigress)) AddTigress(); // near Pali and in the told missions she is heard and feared, not seen
             Physics.SyncTransforms();
             AddPlayer();
             _player.LandMiddle = middle;
@@ -126,13 +161,15 @@ namespace Kaalvan.App
             _forest.Initialise(sounds, Land, view.transform);
             _body = _player.gameObject.AddComponent<BodySound>();
             _body.Initialise(sounds, Land, _player, _person);
-            if (houses != null) AddVillage(houses);
+            if (_tale != null && AtTheHunt) AddRock();
+            if (_tale != null && houses == null) AddTale(null);
+            else if (houses != null) AddVillage(houses);
             else if (Mode == GameMode.Hunt) AddHunt();
             else AddKakar();
             SetLevel(FirstLevel());
             _map = new GameObject("Map").AddComponent<MapView>();
             _map.Initialise(sheet, middle, MapHalf, MapPlaces(), _player.transform, view.transform);
-            _map.Goal = () => Doors != null ? Doors.Hud.Goal : Hunt != null ? Hunt.Hud.Goal : null;
+            _map.Goal = () => StoryHud != null ? StoryHud.Goal : null;
             BeginStory();
             screen.Close();
             Ready = true;
@@ -164,26 +201,50 @@ namespace Kaalvan.App
 
         private MenuOffer Offer()
         {
-            var offer = new MenuOffer { Walk = () => Mode = GameMode.Walk };
+            var offer = new MenuOffer { Walk = () => Mode = GameMode.Walk, Roam = () => Mode = GameMode.Roam };
             if (SaveGame.CanContinue)
             {
                 Missions.Mission open = Missions.Of((GameMode)SaveGame.Now.mission);
                 offer.ContinueNote = $"{open.Title}\n{SaveGame.Now.when}";
-                offer.Continue = () => { _goOn = true; Mode = open.Mode; };
+                offer.Continue = () => { _goOn = true; Choose(open); };
             }
             offer.Chapters = Array.ConvertAll(Missions.All, m => new MenuOffer.Chapter
             {
                 Title = $"{m.Number}.  {m.Title}",
                 Note = m.Mode == GameMode.Menu ? "not built yet" : Array.IndexOf(SaveGame.Now.finished, m.Number) >= 0 ? "finished" : "play",
-                Start = m.Mode == GameMode.Menu ? (Action)null : () => Mode = m.Mode
+                Start = m.Mode == GameMode.Menu ? (Action)null : () => Choose(m)
             });
             return offer;
+        }
+
+        private void Choose(Missions.Mission m)
+        {
+            Telling = m.Number;
+            Mode = m.Mode;
         }
 
         private void BeginStory()
         {
             if (Mode == GameMode.Walk) return;
             SaveData d = SaveGame.Now;
+            if (Story != null)
+            {
+                int step = _goOn && d.told == Telling ? d.step : 0;
+                (Vector3 place, float yaw) = Story.Place(step);
+                _player.PutAt(place, yaw);
+                _follow.Follow(_player.transform, yaw);
+                Story.Restore(step);
+                Story.Changed += Save;
+                d.mission = (int)Mode;
+                Save();
+                return;
+            }
+            if (Roam != null)
+            {
+                Roam.Restore(d);
+                Roam.Changed += Save;
+                return;
+            }
             if (_goOn)
             {
                 if (Doors != null)
@@ -204,6 +265,16 @@ namespace Kaalvan.App
         public void Save()
         {
             SaveData d = SaveGame.Now;
+            if (Roam != null) { Roam.Store(d); SaveGame.Write(); return; }
+            if (Story != null)
+            {
+                if (Story.Over || Story.Failed || d.mission != (int)Mode) return;
+                d.told = Telling;
+                d.step = Story.Step;
+                SaveGame.Write();
+                return;
+            }
+            if (Doors != null && Doors.Failed || Hunt != null && Hunt.Failed) return; // the last good moment is kept
             if (Mode == GameMode.Walk || d.mission != (int)Mode || _player == null) return;
             d.yaw = _follow.Yaw;
             if (Doors != null) Doors.Store(d);
@@ -236,7 +307,32 @@ namespace Kaalvan.App
         {
             MapView.Place At(string name, Vector2 p) => new MapView.Place { Name = name, At = p };
             MapView.Place In(string name, float u, float v) => At(name, VillagePlan.World(u, v));
-            if (Mode == GameMode.Village) return new[] { In("Pali, lower houses", 26f, 9f), In("Upper houses", 27f, 39f), In("Spring", -38f, 5f), In("Wheat fields", 18f, -25f), In("Forest edge", 20f, -50f), In("Path from Dhunaghat", -75f, -1f) };
+            if (InPali)
+            {
+                MapView.Place Sign(string name, string icon, Vector2 local) => new MapView.Place { Name = name, Icon = icon, At = VillagePlan.World(local) };
+                MapView.Place Who(string name, string icon, Func<Villager> who) => new MapView.Place { Name = name, Icon = icon, InKey = true, Where = () =>
+                {
+                    Villager v = who();
+                    return v != null && v.Alive && v.gameObject.activeSelf ? new Vector2(v.transform.position.x, v.transform.position.z) : (Vector2?)null;
+                } };
+                var places = new List<MapView.Place>
+                {
+                    In("Pali, lower houses", 30f, 13f), In("Upper houses", 27f, 39f), In("Wheat fields", 18f, -25f), In("Forest edge", 20f, -50f),
+                    Sign("Spring", "drink", VillagePlan.SpringPlace), new MapView.Place { Name = "Fire in the yard", Icon = "light", InKey = true, At = VillagePlan.World(VillagePlan.Hearth) }, Who("Headman", "talk", () => Life.Headman)
+                };
+                if (Roam == null) places.Add(In("Path from Dhunaghat", -75f, -1f));
+                else
+                {
+                    places.Add(Who("Store", "store", () => Life.Storeman));
+                    places.Add(Sign("Runner", "post", Roaming.RunnerPlace));
+                    places.Add(Sign("Barking deer", "deer", new Vector2(34f, -72f)));
+                    places.Add(Sign("Barking deer", "deer", new Vector2(-58f, 58f)));
+                    places.Add(Sign("Ghooral grass", "deer", new Vector2(95f, 16f)));
+                    places.Add(Sign("Ghooral grass", "deer", new Vector2(-96f, -40f)));
+                }
+                return places;
+            }
+            if (_tale != null && AtTheHunt) return new[] { At("The rock", LastHunt.RockPlace) };
             if (Mode == GameMode.Hunt) return new[] { At("Short grass by the stream", LastHunt.Cover), At("Your place above", LastHunt.StartPlace), At("The Tahsildar", LastHunt.ShotgunPlace), At("The rock", LastHunt.RockPlace) };
             Vector3 a = Land.Trail[Land.Trail.Count / 2], b = Land.Trail[Mathf.Min(Land.Trail.Count - 1, Land.Trail.Count / 2 + 90)];
             return new[] { At("Forest path", new Vector2(a.x, a.z)), At("The path goes on", new Vector2(b.x, b.z)) };
@@ -248,8 +344,8 @@ namespace Kaalvan.App
 
         private void OfferPlace()
         {
-            bool black = Doors != null && Doors.Hud.Black || Hunt != null && Hunt.Hud.Black;
-            _door = Doors != null && !black && !_player.Aiming && _player.Tree == null ? Doors.Life.DoorAt(VillagePlan.Local(_player.Position)) : -1;
+            bool black = StoryHud != null && StoryHud.Black;
+            _door = Life != null && !black && !_player.Aiming && _player.Tree == null ? Life.DoorAt(VillagePlan.Local(_player.Position)) : -1;
             string icon = black || _player.Aiming ? null : _player.Tree != null ? _player.GoingDown ? null : "down" : _door >= 0 ? "door" : _player.TreeInReach != null ? "climb" : null;
             _hud.OfferPlace(icon);
             _hud.OnTree(_player.Tree != null);
@@ -260,7 +356,7 @@ namespace Kaalvan.App
         public void UsePlace()
         {
             if (_player.Tree != null) { _player.GoingDown = true; return; }
-            if (_door >= 0) { Doors.Knock(_door); return; }
+            if (_door >= 0) { if (Doors != null) Doors.Knock(_door); else Life.Knock(_door); return; }
             if (_player.TreeInReach == null) return;
             if (_input.CrouchOn) _input.ToggleCrouch();
             _player.TakeHold();
@@ -299,7 +395,8 @@ namespace Kaalvan.App
             else Shader.DisableKeyword("KAALVAN_GROUND_BUMPS");
             _field.SetQuality(q);
             if (_coat != null) _coat.SetLayers(q.furLayers);
-            if (Doors != null) Doors.Life.SetLevel(_level);
+            if (Life != null) Life.SetLevel(_level);
+            if (Herd != null) Herd.SetLevel(_level);
             _bodyFull.enabled = _level > 0;
             _bodyLow.enabled = _level == 0;
             if (Folk != null) Folk.SetLevel(_level);
@@ -322,6 +419,13 @@ namespace Kaalvan.App
             var moves = animal.AddComponent<TigressMoves>();
             moves.Initialise(tigressMoves, Land.Height);
             moves.Speed = 0.85f;
+            if (_tale != null)
+            {
+                Vector2 lies = TigressLies;
+                animal.transform.SetPositionAndRotation(Land.Point(lies.x, lies.y), Quaternion.Euler(0f, 70f, 0f));
+                moves.Play(TigressMove.Dead);
+                return;
+            }
             if (Mode == GameMode.Hunt)
             {
                 animal.AddComponent<HuntedTigress>().Initialise(Land, moves, tigressMoves[(int)TigressMove.Stand]);
@@ -329,6 +433,8 @@ namespace Kaalvan.App
             }
             animal.AddComponent<TrailWalker>().Initialise(Land, Land.Trail, 0.85f, Land.Trail.Count * 0.5f + 16f);
         }
+
+        public static readonly Vector2 TigressLies = new Vector2(93.5f, -141f);
 
         /// <summary>One barking deer feeds beside the trail, further along than the tigress.</summary>
         private void AddKakar()
@@ -345,7 +451,7 @@ namespace Kaalvan.App
             Kakar = animal.AddComponent<KakarBrain>();
             Kakar.Initialise(kakarConfig, Land, FeedingPlace(Land.Trail.Count / 2 + 62), Wind, _player.transform);
             Kakar.Fears(_player, 1f);
-            Kakar.Fears(Tigress.GetComponent<TrailWalker>(), kakarConfig.tigressFear);
+            if (Tigress != null) Kakar.Fears(Tigress.GetComponent<TrailWalker>(), kakarConfig.tigressFear);
             animal.AddComponent<KakarMoves>().Initialise(Kakar, kakarMoves, Land.Height);
             animal.AddComponent<KakarVoice>().Initialise(Kakar, view.transform);
         }
@@ -358,9 +464,93 @@ namespace Kaalvan.App
             var wheat = new GameObject("Wheat").AddComponent<WheatFields>();
             wheat.Initialise(Land, village, view);
             var life = gameObject.AddComponent<VillageLife>();
-            life.Initialise(Land, people, village, houses, wheat, _player.transform, view.transform);
+            life.Initialise(Land, people, village, houses, wheat, _player.transform, view.transform, Mode == GameMode.Roam);
+            Herd = gameObject.AddComponent<VillageHerd>();
+            Herd.Initialise(Land, animals, life, _player.transform, view.transform, village.doorLeaf.materials[0]);
+            if (Mode == GameMode.Roam)
+            {
+                Roam = gameObject.AddComponent<Roaming>();
+                Roam.Initialise(Land, view, _player, _input, gunman, life, _forest, people, animals, village.doorLeaf.materials[0]);
+                AddWild();
+                return;
+            }
+            if (_tale != null) { AddTale(gunman, life); return; }
             Doors = gameObject.AddComponent<ClosedDoors>();
             Doors.Initialise(Land, view, _player, gunman, life, _forest);
+        }
+
+        private static readonly (string kind, float u, float v)[] FeedingPlaces = { ("Kakar", 34f, -72f), ("Kakar", -58f, 58f), ("Ghooral", 92f, 20f), ("Ghooral", 98f, 12f), ("Ghooral", -96f, -40f) };
+
+        /// <summary>One of the told missions.</summary>
+        private void AddTale(VillageLife life)
+        {
+            var gunman = _player.gameObject.AddComponent<Gunman>();
+            gunman.Initialise(_person.transform, view, _follow, _player, sounds, _fear, Weapon(rifleModel, "Rifle"), Weapon(shotgunModel, "Shotgun"), smoke);
+            if (!AtTheHunt) AddKakar();
+            AddTale(gunman, life);
+        }
+
+        private void AddTale(Gunman gunman, VillageLife life)
+        {
+            Story = gameObject.AddComponent<Teller>();
+            Story.Initialise(_tale, Land, view, _player, _input, gunman, life, _forest, _fear, sounds, people);
+            for (int i = 0; i < _tale.Ghooral; i++) Story.AddGame(AddWild("Ghooral", 88f + i * 6f, 22f - i * 5f));
+        }
+
+        /// <summary>Moonlight, made from the light of the day: weak and blue. A first form (SPEC-28).</summary>
+        private static void MakeNight()
+        {
+            Color dark = new Color(0.035f, 0.05f, 0.085f);
+            RenderSettings.ambientSkyColor = new Color(0.10f, 0.13f, 0.20f);
+            RenderSettings.ambientEquatorColor = new Color(0.06f, 0.08f, 0.12f);
+            RenderSettings.ambientGroundColor = new Color(0.02f, 0.025f, 0.035f);
+            RenderSettings.fogColor = dark;
+            if (RenderSettings.sun != null)
+            {
+                RenderSettings.sun.color = new Color(0.55f, 0.68f, 1f);
+                RenderSettings.sun.intensity = 0.32f;
+            }
+            var sky = new Material(RenderSettings.skybox);
+            sky.SetColor("_Top", new Color(0.01f, 0.018f, 0.045f));
+            sky.SetColor("_Middle", dark);
+            RenderSettings.skybox = sky;
+        }
+
+        /// <summary>Barking deer and ghooral round the village (R-26.08).</summary>
+        private void AddWild()
+        {
+            foreach ((string kind, float u, float v) in FeedingPlaces) Roam.AddWild(AddWild(kind, u, v));
+        }
+
+        private KakarBrain AddWild(string kind, float u, float v)
+        {
+            {
+                bool deer = kind == "Kakar";
+                AnimalKind k = animals.Find(kind);
+                GameObject animal = Instantiate(deer ? kakarModel : k.model);
+                animal.name = kind;
+                if (!deer) animal.transform.localScale *= k.size;
+                SkinnedMeshRenderer full = null, low = null;
+                foreach (SkinnedMeshRenderer body in animal.GetComponentsInChildren<SkinnedMeshRenderer>())
+                {
+                    body.sharedMaterial = deer ? kakar : k.coats[0];
+                    if (body.name.EndsWith("Low")) low = body; else full = body;
+                }
+                animal.AddComponent<LODGroup>().SetLODs(new[] { new LOD(0.2f, new Renderer[] { full }), new LOD(0.008f, new Renderer[] { low }) });
+                AnimationClip[] clips = deer ? kakarMoves : new[] { k.moves[1], k.moves[0], k.moves[0], k.moves[0], k.moves[2], k.moves[3], k.moves[4] };
+                clips[1].SampleAnimation(animal, 0f);
+                var life = animal.AddComponent<Quarry>();
+                life.Initialise(kind, BodyMarks.FourLegged(animal.transform), deer ? 0.55f : 0.66f, false);
+                Solid(animal, 0.14f, 0.45f, 0.8f);
+                var brain = animal.AddComponent<KakarBrain>();
+                Vector2 at = VillagePlan.World(u, v);
+                brain.Initialise(kakarConfig, Land, Land.Point(at.x, at.y), Wind, _player.transform, VillagePlan.Middle);
+                brain.Fears(_player, 1f);
+                brain.MayBeShot(life);
+                animal.AddComponent<KakarMoves>().Initialise(brain, clips, Land.Height);
+                if (deer) animal.AddComponent<KakarVoice>().Initialise(brain, view.transform);
+                return brain;
+            }
         }
 
         private GameObject Weapon(GameObject model, string name)
@@ -372,7 +562,8 @@ namespace Kaalvan.App
             return gun;
         }
 
-        private void AddHunt()
+        /// <summary>The rock of the last stand. Gives back the place on its top.</summary>
+        private Vector3 AddRock()
         {
             Vector2 at = LastHunt.RockPlace;
             var rock = new GameObject("The last rock", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
@@ -383,7 +574,12 @@ namespace Kaalvan.App
             rock.transform.position = Land.Point(at.x, at.y) - Vector3.up * (0.7f + boulderMesh.bounds.min.y * rock.transform.localScale.y);
             Obstacles.Add(at, 2.7f);
             Physics.SyncTransforms();
-            Vector3 ledge = Physics.Raycast(Land.Point(at.x, at.y) + Vector3.up * 12f, Vector3.down, out RaycastHit top, 14f) ? top.point : Land.Point(at.x, at.y);
+            return Physics.Raycast(Land.Point(at.x, at.y) + Vector3.up * 12f, Vector3.down, out RaycastHit top, 14f) ? top.point : Land.Point(at.x, at.y);
+        }
+
+        private void AddHunt()
+        {
+            Vector3 ledge = AddRock();
 
             GameObject rifle = Weapon(rifleModel, "Rifle"), shotgun = Weapon(shotgunModel, "Shotgun");
             Vector2 lean = LastHunt.ShotgunPlace;
@@ -425,14 +621,14 @@ namespace Kaalvan.App
         {
             Vector3 start = Land.Trail[Land.Trail.Count / 2];
             Vector3 ahead = Land.Trail[Land.Trail.Count / 2 + 6];
-            if (Mode == GameMode.Hunt)
+            if (AtTheHunt)
             {
                 start = Land.Point(LastHunt.StartPlace.x, LastHunt.StartPlace.y);
                 ahead = Land.Point(LastHunt.Cover.x, LastHunt.Cover.y);
             }
-            if (Mode == GameMode.Village)
+            if (InPali)
             {
-                Vector2 a = VillagePlan.World(VillagePlan.StartPlace), b = VillagePlan.World(VillagePlan.Hearth);
+                Vector2 a = VillagePlan.World(Mode == GameMode.Roam ? new Vector2(-9f, 0f) : VillagePlan.StartPlace), b = VillagePlan.World(VillagePlan.Hearth);
                 start = Land.Point(a.x, a.y);
                 ahead = Land.Point(b.x, b.y);
             }
@@ -451,7 +647,7 @@ namespace Kaalvan.App
                 else _bodyFull = body;
             }
             _person = person.AddComponent<PersonMoves>();
-            _person.Initialise(_player, corbettMoves, Mode == GameMode.Village ? (x, z) => VillagePlan.Floor(Land, x, z) : Land.Height);
+            _person.Initialise(_player, corbettMoves, InPali ? (x, z) => VillagePlan.Floor(Land, x, z) : Land.Height);
             _follow = view.gameObject.AddComponent<FollowCamera>();
             _follow.Follow(player.transform, Quaternion.LookRotation(ahead - start).eulerAngles.y);
             _input = player.AddComponent<PlayerInputReader>();
@@ -470,14 +666,16 @@ namespace Kaalvan.App
             if (_fear == null || !Ready) return;
             OfferPlace();
             float distance = Tigress != null ? Vector3.Distance(Tigress.position, _player.Position) : 999f;
-            float pressure = Doors != null ? Doors.Pressure : Hunt != null ? Hunt.Pressure : Mathf.InverseLerp(45f, 6f, distance);
-            if (Hunt == null && Doors == null) _forest.Danger = distance < 30f ? 1f : 0f;
+            float pressure = Story != null ? Story.Pressure : Roam != null ? Roam.Pressure : Doors != null ? Doors.Pressure : Hunt != null ? Hunt.Pressure : Mathf.InverseLerp(45f, 6f, distance);
+            if (Hunt == null && Doors == null && Roam == null && Story == null) _forest.Danger = distance < 30f ? 1f : 0f;
             _body.Fear = _fear.Fear;
             int beats = _fear.Tick(Time.deltaTime, pressure, _player.CurrentSpeed < 0.2f);
             if (beats <= 0) return;
             _heart.Beat(_fear.HeartVolume);
             if (Hunt != null) Hunt.Gun.Beat();
             if (Doors != null) Doors.Gun.Beat();
+            if (Roam != null) Roam.Gun.Beat();
+            if (Story != null) Story.Gun.Beat();
         }
     }
 }

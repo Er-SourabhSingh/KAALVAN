@@ -10,6 +10,9 @@ namespace Kaalvan.Gameplay.Hunt
         public int Total => Loaded + Pocket;
         public bool CanLoad => Loaded < Barrels && Pocket > 0;
 
+        /// <summary>New cartridges go into the pocket.</summary>
+        public void Add(int cartridges) => Pocket += cartridges;
+
         public Magazine(int cartridges)
         {
             Pocket = cartridges;

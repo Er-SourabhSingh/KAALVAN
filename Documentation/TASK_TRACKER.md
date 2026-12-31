@@ -84,6 +84,27 @@ T-2101 is `Done`. T-2104 is `Done` (owner approved, 2026-12-30). T-2102, T-2103 
 | T-2407 | Going into the houses | In Review |
 | T-2408 | Judgement on the phone | Blocked |
 
+## Animals, shots, free roaming (SPEC-25 and SPEC-26, asked for by the owner on 2026-12-31)
+
+| ID | Task | Status |
+|---|---|---|
+| T-2501 | Goat, buffalo, dog, hen, cock, ghooral: models, movements, voices | In Review |
+| T-2502 | Village herd: comes out and goes in with the people | In Review |
+| T-2503 | Every living thing can be hit, wounded, killed | In Review |
+| T-2504 | A mission ends when a person is shot, and goes on from the saved step | In Review |
+| T-2601 | Work: field, goat, post | In Review |
+| T-2602 | Purse, store, second gun, saving | In Review |
+| T-2603 | Kakar and ghooral round the village | In Review |
+| T-2604 | Bait and machan in the forest, sold in the store | Backlog |
+| T-2605 | Judgement on the phone | Blocked |
+| T-2701 | Hunger, thirst, meat, roasting, bread, spring, fainting | In Review |
+| T-2702 | Talking to everybody; neighbours who talk to each other | In Review |
+| T-2703 | Headman, store, fire, spring, runner and feeding places on the map | In Review |
+| T-2801 | Told missions: steps, saving, going on to the next mission | In Review |
+| T-2802 | Texts of M00, M01, M02, M04 to M10, M12, M13 | In Review; a Kumaoni reader should check them |
+| T-2803 | Visible signs, own places and full gameplay for the told missions, one by one, M04 first | Backlog |
+| T-2704 | A movement for eating and drinking; sleep and night | Backlog |
+
 ## Idea backlog
 
 | Date | Idea | Decision |

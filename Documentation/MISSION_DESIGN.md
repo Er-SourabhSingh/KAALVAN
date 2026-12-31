@@ -21,6 +21,8 @@
 | M12 | Torches | Calm the crowd; examine her teeth; follow the procession | Speak to the bereaved man | Broken right canines | No |
 | M13 | The Voice | Ride to Pali; climb to the hut | n/a | She speaks | No |
 
+**Built on 2026-12-31:** M03 and M11 in their full form. The other twelve are a simple first form (SPEC-28, with a list of what is missing); the table above is still the goal.
+
 Each mission has a checkpoint at every objective. Planned length: 8 to 25 minutes each.
 
 ## 2. Hunting rules (owner's request)
@@ -31,6 +33,7 @@ Each mission has a checkpoint at every objective. Planned length: 8 to 25 minute
 | Heart and lung area, behind the shoulder | Runs a short way, then dies |
 | Anywhere else | **Does not die from that shot.** It flees and leaves a blood trail. The player must follow and finish it. Trust falls |
 | Miss | Animals nearby flee. The cartridge is gone |
+| A person is hit | He dies, or is wounded when only an arm or leg is hit. The mission ends and goes on from the last saved step (D-29, SPEC-25) |
 
 - Vital areas are invisible. The journal teaches them with drawings. The game never draws an X-ray view.
 - An animal walking towards or away offers a smaller vital area, so angle matters.
@@ -46,6 +49,8 @@ Ammunition is counted one by one. There is no refill at checkpoints beyond what 
 |---|---|---|
 | Where cartridges come from | Fixed by the chapter: enough for M04, **exactly three** in M11 | Earned |
 | Paying for things | Never | Village work earns *credit* |
+
+Built so far (SPEC-26, in Pali): guard a field, find a lost goat, carry the post; the store sells rifle and shotgun cartridges, an old shotgun and bread. Meat from wild animals is eaten or shared, never sold (SPEC-27). Everything else in this section is a plan.
 
 **Village work (all fiction):** guard a field, carry the post between villages, find a lost cow, watch a cattle shed at night, repair a path, escort wood gatherers.
 **Supply post at Champawat (R/F):** cartridges, rope and poles for a machan, bait, lamp oil, bandage, a second-hand muzzle-loader or shotgun. Special cartridges must be ordered and arrive next day by runner.

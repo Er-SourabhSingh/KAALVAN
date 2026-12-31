@@ -14,6 +14,10 @@ Status order: `Draft` → `In Review` → `Approved` → `In Progress` → `Veri
 | [SPEC-22](SPEC-22_The_Last_Hunt.md) | The last hunt (M11) | Full | In Review |
 | [SPEC-23](SPEC-23_Closed_Doors.md) | The village and "Closed Doors" (M03) | Full | In Review |
 | [SPEC-24](SPEC-24_Menu_Map_Abilities.md) | Menu, saving, map, solid world, climbing, houses | Full | In Review |
+| [SPEC-25](SPEC-25_Animals_And_Shots.md) | Village animals; what a bullet does | Full | In Review |
+| [SPEC-26](SPEC-26_Free_Roaming.md) | Free roaming: work, pay, store | Full | In Review |
+| [SPEC-27](SPEC-27_Living_In_Pali.md) | Food, water, talk, places on the map | Full | In Review |
+| [SPEC-28](SPEC-28_Told_Missions.md) | The whole story in simple steps | First form | In Review |
 | [SPEC-01](SPEC-01_Project_Foundation.md) | Project foundation | Full | Superseded |
 | [SPEC-02](SPEC-02_Player_Foundation.md) | Player | Full | Superseded |
 | [SPEC-03](SPEC-03_Mobile_Controls.md) | Mobile controls | Full | Superseded |

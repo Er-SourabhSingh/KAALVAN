@@ -24,7 +24,7 @@ namespace Kaalvan.Editor
         private static VillageStep _seen = (VillageStep)(-1);
         private static int _errors, _part, _wait, _left, _walls, _most, _trunks;
         private static float _until;
-        private static bool _looks, _ran, _refused;
+        private static bool _looks, _ran, _wentOn;
         private static int _aimed;
         private static double _deadline;
 
@@ -77,10 +77,13 @@ namespace Kaalvan.Editor
                 _input = UnityEngine.Object.FindAnyObjectByType<PlayerInputReader>();
                 _follow = Camera.main.GetComponent<FollowCamera>();
                 _game.SetLevel(2);
+                if (_aimed == 3) { _part = 0; _wentOn = Step == VillageStep.Evening && Life.Headman.Alive; Debug.Log($"GORGECHECK went on from {Step}, the headman is alive: {Life.Headman.Alive}"); }
                 _wait = 5;
             }
             foreach (Villager v in Life.Everybody)
                 if (!VillagePlan.Free(VillagePlan.Local(v.transform.position)) && _walls++ < 6) Debug.Log($"GORGECHECK {v.Kind} is outside the allowed places at {VillagePlan.Local(v.transform.position)}");
+            foreach (Kaalvan.Gameplay.Animals.Beast b in _game.Herd.Everybody)
+                if (!VillagePlan.Free(VillagePlan.Local(b.transform.position)) && _walls++ < 6) Debug.Log($"GORGECHECK {b.name} is outside the allowed places at {VillagePlan.Local(b.transform.position)}");
             foreach (Villager v in Life.Everybody)
                 if (!v.Arrived && Kaalvan.Gameplay.World.Obstacles.Within(v.transform.position, 0.1f)) _trunks++;
             if (_wait-- > 0 || Time.time < _until) return;
@@ -160,14 +163,18 @@ namespace Kaalvan.Editor
                         else if (_aimed == 0) { Stop(); Turn(head, 3f); Mission.Gun.SetAim(true); _aimed = 1; Next(1.2f); }
                         else if (_aimed == 1)
                         {
-                            // He points the rifle at the headman: it must go down, not fire (R-23.08).
-                            int before = Mission.Gun.Magazine.Total;
-                            bool aiming = Mission.Gun.Aiming, inLine = Life.InLine(Mission.Gun.Line);
+                            // He shoots the headman: the story stops and goes on from the last saved step (R-25.20).
                             Mission.Gun.Fire();
-                            _refused = aiming && inLine && !Mission.Gun.Aiming && Mission.Gun.Magazine.Total == before;
-                            Debug.Log($"GORGECHECK rifle at the headman: aiming {aiming}, in line {inLine}, refused {_refused}");
-                            _aimed = 2;
-                            Next(1f);
+                            Debug.Log($"GORGECHECK rifle at the headman: hit {Mission.LastStrike.Part}, {Mission.LastStrike.Effect}, story stopped {Mission.Failed}");
+                            _aimed = Mission.Failed ? 2 : 0;
+                            Next(6.5f);
+                        }
+                        else if (_aimed == 2)
+                        {
+                            Shot("18-shot-a-person");
+                            _aimed = 3;
+                            Mission.SendMessage("Next"); // the scene is loaded again
+                            _game = null;
                         }
                         else { Stop(); Mission.Act(); }
                     }
@@ -177,7 +184,7 @@ namespace Kaalvan.Editor
                     else
                     {
                         Shot("17-end");
-                        bool good = _errors == 0 && _walls == 0 && _trunks == 0 && _left == 1 && _refused;
+                        bool good = _errors == 0 && _walls == 0 && _trunks == 0 && _left == 1 && _wentOn;
                         Finish(good ? 0 : 1, $"village finished with {_errors} errors, {_walls} frames with somebody outside the allowed places, {_trunks} inside a trunk, left alone {_left} time (1 planned), most people at work {_most}, fear {Life.Mood.Fear:0}");
                     }
                     break;

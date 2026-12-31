@@ -8,14 +8,19 @@ namespace Kaalvan.UI
     public sealed class HuntHud : MonoBehaviour
     {
         private Text _task, _words, _cartridges, _mark;
-        private TapButton _aim, _fire, _load, _again, _act;
+        private TapButton _aim, _fire, _load, _again, _act, _swap;
         private string _offered;
         private RectTransform _canvas, _markBox;
         private Image _curtain;
         private Text _story;
+        private Text _speech;
+        private RectTransform _speechBox;
+        private Transform _speaker;
+        private float _speakerUp, _speechFor;
+        private bool _toPlayer;
         private float _wordsFor, _curtainWanted, _curtainSpeed = 1f, _curtainNow;
 
-        public event Action AimTapped, FireTapped, LoadTapped, StoryTapped, ActTapped;
+        public event Action AimTapped, FireTapped, LoadTapped, StoryTapped, ActTapped, SwapTapped;
         public bool Black => _curtainNow > 0.98f;
         public string TaskText => _task.text;
         /// <summary>The marked place, also for the map.</summary>
@@ -31,7 +36,7 @@ namespace Kaalvan.UI
             _task = UiFactory.Label(UiFactory.Box("Task", safe, new Vector2(0.5f, 1f), new Vector2(0f, -26f), new Vector2(1000f, 90f)), "", 34, TextAnchor.UpperCenter);
             _words = UiFactory.Label(UiFactory.Box("Words", safe, new Vector2(0.5f, 0f), new Vector2(0f, 70f), new Vector2(1000f, 130f)), "", 36, TextAnchor.LowerCenter);
             _words.fontStyle = FontStyle.Italic;
-            _cartridges = UiFactory.Label(UiFactory.Box("Cartridges", safe, new Vector2(1f, 0f), new Vector2(-70f, 640f), new Vector2(420f, 50f)), "", 32, TextAnchor.LowerRight);
+            _cartridges = UiFactory.Label(UiFactory.Box("Cartridges", safe, new Vector2(1f, 0f), new Vector2(-70f, 620f), new Vector2(520f, 90f)), "", 32, TextAnchor.LowerRight);
             _aim = UiFactory.IconButton("aim", safe, new Vector2(1f, 0f), new Vector2(-60f, 255f), 170f);
             _aim.Tapped += () => AimTapped?.Invoke();
             _fire = UiFactory.IconButton("fire", safe, new Vector2(1f, 0f), new Vector2(-255f, 255f), 170f);
@@ -39,6 +44,9 @@ namespace Kaalvan.UI
             _fire.Tapped += () => FireTapped?.Invoke();
             _load = UiFactory.IconButton("load", safe, new Vector2(1f, 0f), new Vector2(-75f, 450f), 140f);
             _load.Tapped += () => LoadTapped?.Invoke();
+            _swap = UiFactory.IconButton("swap", safe, new Vector2(1f, 0f), new Vector2(-255f, 450f), 140f);
+            _swap.Tapped += () => SwapTapped?.Invoke();
+            _swap.gameObject.SetActive(false);
             _act = UiFactory.IconButton("talk", safe, new Vector2(0.5f, 0f), new Vector2(-95f, 225f), 160f);
             _act.Lit = true;
             _act.Tapped += () => ActTapped?.Invoke();
@@ -47,6 +55,11 @@ namespace Kaalvan.UI
             _markBox.pivot = Vector2.one * 0.5f;
             _mark = UiFactory.Label(_markBox, "", 28, TextAnchor.MiddleCenter);
             _mark.color = new Color(1f, 0.93f, 0.75f, 0.9f);
+
+            _speechBox = UiFactory.Box("Speech", _canvas, Vector2.zero, Vector2.zero, new Vector2(620f, 190f));
+            _speechBox.pivot = new Vector2(0.5f, 0f);
+            _speech = UiFactory.Label(_speechBox, "", 32, TextAnchor.LowerCenter);
+            _speech.supportRichText = true;
 
             RectTransform dark = UiFactory.Rect("Curtain", _canvas, Vector2.zero, Vector2.one);
             _curtain = UiFactory.Paint(dark, Color.clear);
@@ -59,6 +72,34 @@ namespace Kaalvan.UI
         }
 
         public void Task(string text) => _task.text = text;
+
+        /// <summary>Words above the head of the one who speaks. Words for the player are also read when the speaker is out of the picture.</summary>
+        public void Speak(Transform who, float up, string text, float seconds, bool toPlayer)
+        {
+            _speaker = who;
+            _speakerUp = up;
+            _speech.text = text;
+            _speechFor = seconds;
+            _toPlayer = toPlayer;
+            _speech.color = Color.clear;
+        }
+
+        public void Hush() => _speechFor = Mathf.Min(_speechFor, 0.2f);
+
+        private void PlaceSpeech()
+        {
+            _speechFor -= Time.deltaTime;
+            Camera view = _speechFor > 0f && _speaker != null ? Camera.main : null;
+            if (view == null || _curtainNow > 0.3f) { _speech.color = Color.clear; return; }
+            Vector3 p = view.WorldToViewportPoint(_speaker.position + Vector3.up * _speakerUp);
+            bool seen = p.z > 0f && p.x > 0f && p.x < 1f && p.y > 0f && p.y < 1f;
+            if (!seen && !_toPlayer) { _speech.color = Color.clear; return; }
+            if (!seen) p = new Vector3(0.5f, 0.62f, 1f);
+            Vector2 size = _canvas.rect.size;
+            _speechBox.anchoredPosition = new Vector2(Mathf.Clamp(p.x, 0.2f, 0.8f) * size.x, Mathf.Clamp(p.y, 0.34f, 0.80f) * size.y);
+            float far = _toPlayer ? 0f : Mathf.InverseLerp(9f, 16f, Vector3.Distance(view.transform.position, _speaker.position));
+            _speech.color = new Color(1f, 0.97f, 0.88f, Mathf.Clamp01(_speechFor * 2.5f) * (1f - far));
+        }
 
         public void Say(string text, float seconds = 5f)
         {
@@ -74,6 +115,9 @@ namespace Kaalvan.UI
             _offered = what;
             _act.Icon = what.ToLowerInvariant();
         }
+
+        /// <summary>Only when he owns a second gun.</summary>
+        public void OfferSwap(bool on) { if (_swap.gameObject.activeSelf != on) _swap.gameObject.SetActive(on); }
 
         public void ShowGun(bool aiming, bool canFire, bool canLoad, string cartridges)
         {
@@ -106,6 +150,7 @@ namespace Kaalvan.UI
         private void Update()
         {
             if (_curtain == null) return;
+            PlaceSpeech();
             _curtainNow = Mathf.MoveTowards(_curtainNow, _curtainWanted, _curtainSpeed * Time.unscaledDeltaTime);
             _curtain.color = new Color(0.01f, 0.012f, 0.01f, _curtainNow);
             _story.color = new Color(0.93f, 0.91f, 0.85f, Mathf.InverseLerp(0.6f, 1f, _curtainNow));

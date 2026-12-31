@@ -70,6 +70,17 @@ Add one row per execution. Never edit old rows; a retest is a new row.
 | 2026-12-31 | Editor | Development PC | `GorgeCheck` (free walk) | Passed | 0 errors | AI |
 | 2026-12-31 | `KAALVAN-gorge.apk` | Development PC | Build with own icon | Failed | Unity asks for three icon layers, two were given | AI |
 | 2026-12-31 | `KAALVAN-gorge.apk` 13:20, 0.2.0 (4) | Development PC | Build, R-24.11 | Passed | 94.5 MB. Name KAALVAN and own adaptive icon seen inside the file. A small Unity picture stays as a reserve that only phones older than Android 8 would read; the game needs Android 10. Not run on any phone | AI |
+| 2026-12-31 | Editor | Development PC | EditMode tests, 16:23, before the told missions | Passed | 130 of 130 | AI |
+| 2026-12-31 | Editor | Development PC | `AbilityCheck` with the new animals | Passed | 0 errors, 0 failed | AI |
+| 2026-12-31 | Editor | Development PC | `RoamCheck` 16:22 (free roaming, SPEC-25 to 27) | Failed | 0 errors, 4 wrong answers: headman and storeman did not come back after many shots. A repair is in the code; see the next rows for the repeat | AI |
+| 2026-12-31 | Editor | Development PC | `StoryCheck` 16:47: missions 0, 1, 2, 4 to 10, 12, 13 from first to last step | Passed | 0 errors, 0 wrong. The player is put at each place and shots are given from close by, so walking, aiming and feeling are not checked. Pictures 33 to 36 | AI |
+| 2026-12-31 | `KAALVAN-gorge.apk` 17:08, 0.3.0 (7) | Development PC | Build with the whole story | Passed | 100.7 MB, arm64, file is whole. Never started on a phone | AI |
+| 2026-12-31 | Editor | Development PC | EditMode tests on the code of that APK | Passed | 133 of 133 | AI |
+| 2026-12-31 | Editor | Development PC | `StoryCheck` again, after changes to some words and people | Passed | 0 errors, 0 wrong | AI |
+| 2026-12-31 | Editor | Development PC | `RoamCheck` again, after the repair | Passed | 0 errors, 0 wrong answers. Headman and storeman come back | AI |
+| 2026-12-31 | Editor | Development PC | `VillageCheck` | Passed | 0 errors, 0 frames outside the allowed places; story stops when the headman is shot and goes on from Evening | AI |
+| 2026-12-31 | Editor | Development PC | `HuntCheck` | Passed | 0 errors, 1 planned retry, 4 shots | AI |
+| 2026-12-31 | Editor | Development PC | `GorgeCheck` (free walk) | Passed | 0 errors | AI |
 
 ## Performance history
 

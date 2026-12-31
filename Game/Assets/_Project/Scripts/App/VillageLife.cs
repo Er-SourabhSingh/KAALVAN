@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using Kaalvan.Data;
 using Kaalvan.Gameplay.Animals;
 using Kaalvan.Gameplay.Gorge;
-using Kaalvan.Gameplay.Hunt;
 using Kaalvan.Gameplay.People;
 using Kaalvan.Gameplay.Village;
 using UnityEngine;
@@ -12,7 +11,10 @@ namespace Kaalvan.App
     /// <summary>The people of the village: who lives where, who works, who hides. The fear decides what they dare (SPEC-21, SPEC-23).</summary>
     public sealed class VillageLife : MonoBehaviour
     {
-        private enum Duty { Headman, Witness, Reaper, Water, OldMan, Grinder }
+        /// <summary>Those who are in a talk look at each other, not at the stranger.</summary>
+        public HashSet<Villager> Busy { get; } = new HashSet<Villager>();
+        public Duty DutyOf(Villager who) => _souls.Find(s => s.Body == who)?.Duty ?? Duty.Reaper;
+        public IEnumerable<(Villager, Duty)> OutsideNow { get { foreach (Soul s in _souls) if (!s.Inside && !s.OnTheWay && s.Body.gameObject.activeSelf) yield return (s.Body, s.Duty); } }
 
         private sealed class Soul
         {
@@ -24,6 +26,7 @@ namespace Kaalvan.App
             public float Wait;
             public int Row = -1; // the piece of field he cuts
             public Transform Tool, Pot;
+            public System.Action Again; // the last order, for one who is stuck at a corner
         }
 
         private const float Piece = 2.9f, LooksWithin = 6f;
@@ -46,14 +49,21 @@ namespace Kaalvan.App
         public bool FieldDone => Reaping && _pieces.Count == 0 && _souls.TrueForAll(s => s.Row < 0);
         public Villager Headman => Of(Duty.Headman).Body;
         public Villager Witness => Of(Duty.Witness).Body;
+        /// <summary>Only in free roaming: the man who sells cartridges.</summary>
+        public Villager Storeman => Of(Duty.Store)?.Body;
+        /// <summary>Animals go through the house doors as well.</summary>
+        public System.Func<int, float, bool> AlsoUses { get; set; }
+        public event System.Action Jumped;
         public int Outside => _souls.FindAll(s => !s.Inside).Count;
         public int OutsideOnFoot => _souls.FindAll(s => !s.Inside && s.Body.gameObject.activeSelf).Count;
         public int AtWork => _souls.FindAll(s => s.Row >= 0 && s.Body.Move == PersonMove.Reap).Count;
         public IEnumerable<Villager> Everybody { get { foreach (Soul s in _souls) if (s.Body.gameObject.activeSelf) yield return s.Body; } }
 
+        public static readonly Vector2 StorePlace = VillagePlan.Doorstep(3) + new Vector2(-1.9f, -0.5f);
+
         private Soul Of(Duty duty) => _souls.Find(s => s.Duty == duty);
 
-        public void Initialise(Land land, PeopleSet people, VillageSet set, VillageBuilder.Result village, WheatFields wheat, Transform player, Transform view)
+        public void Initialise(Land land, PeopleSet people, VillageSet set, VillageBuilder.Result village, WheatFields wheat, Transform player, Transform view, bool store = false)
         {
             _land = land;
             _village = village;
@@ -91,6 +101,7 @@ namespace Kaalvan.App
             Add("Parvati", Duty.Water, 6, 1f);
             Add("Bir", Duty.OldMan, 5, 0.97f);
             Add("Hira", Duty.Grinder, 7, 1.02f);
+            if (store) Add("Tahsildar", Duty.Store, 3, 1f);
             SetDoors();
         }
 
@@ -101,13 +112,6 @@ namespace Kaalvan.App
             _wheat.SetLevel(level);
         }
 
-        public bool InLine(Ray line)
-        {
-            foreach (Villager v in Everybody)
-                if (HitRules.Near(line.origin, line.direction, v.transform.position + Vector3.up * 0.2f, v.transform.position + Vector3.up * 1.6f) < 0.6f) return true;
-            return false;
-        }
-
         // ---------------------------------------------------------------- doors
 
         private bool Uses(int house, float near)
@@ -115,7 +119,7 @@ namespace Kaalvan.App
             Vector2 door = VillagePlan.World(VillagePlan.Houses[house].U, VillagePlan.Houses[house].Front);
             foreach (Soul s in _souls)
                 if (s.OnTheWay && s.House == house && s.Body.gameObject.activeSelf && Vector2.Distance(Flat(s.Body.transform.position), door) < near) return true;
-            return false;
+            return AlsoUses != null && AlsoUses(house, near);
         }
 
         private DoorState StateOf(int house)
@@ -168,6 +172,7 @@ namespace Kaalvan.App
 
         private void Send(Soul s, Vector2 to, bool run, PersonMove then, System.Action there = null)
         {
+            if (!s.Body.Alive) return;
             if (!s.Body.gameObject.activeSelf)
             {
                 s.Body.gameObject.SetActive(true);
@@ -177,6 +182,7 @@ namespace Kaalvan.App
             s.Inside = false;
             s.Peeks = 0;
             s.OnTheWay = true;
+            s.Again = () => { bool inside = s.Inside; Send(s, to, run, then, there); s.Inside = inside; };
             List<Vector2> way = VillagePlan.Way(Here(s), to).ConvertAll(VillagePlan.World);
             float length = 0f;
             for (int i = 1; i < way.Count; i++) length += Vector2.Distance(way[i - 1], way[i]);
@@ -186,7 +192,7 @@ namespace Kaalvan.App
 
         private void Home(Soul s, bool run)
         {
-            if (s.Inside) return;
+            if (s.Inside || !s.Body.Alive) return;
             if (s.Row >= 0) _pieces.Add(s.Row);
             s.Row = -1;
             Send(s, VillagePlan.InsideOf(s.House), run, PersonMove.Idle, () => s.Body.gameObject.SetActive(false));
@@ -265,6 +271,7 @@ namespace Kaalvan.App
         {
             Mood.Set(fear);
             foreach (Soul s in _souls) { s.Body.gameObject.SetActive(false); s.Inside = true; s.Row = -1; s.OnTheWay = false; s.Peeks = 0; s.Wait = 0f; }
+            Jumped?.Invoke();
         }
 
         // ---------------------------------------------------------------- every frame
@@ -278,8 +285,14 @@ namespace Kaalvan.App
             SetDoors();
             foreach (Soul s in _souls)
             {
+                if (!s.Body.Alive)
+                {
+                    if (s.Row >= 0) { _pieces.Add(s.Row); s.Row = -1; }
+                    s.OnTheWay = false;
+                    continue;
+                }
                 if (s.Tool != null) { s.Tool.gameObject.SetActive(!s.Inside && s.Duty != Duty.Witness | s.Row >= 0); s.Body.Tool = s.Tool; }
-                if (s.OnTheWay) continue;
+                if (s.OnTheWay) { if (s.Body.Stuck > 5f) s.Again(); continue; }
                 switch (s.Duty)
                 {
                     case Duty.Headman:
@@ -295,6 +308,10 @@ namespace Kaalvan.App
                         if (Reaping && now.WorkWhenGuarded) Work(s);
                         else if (now.WaterAndFire && s.Inside) Send(s, VillagePlan.Doorstep(s.House) + new Vector2(s.Group - 1f + (s.Body.Kind == "Hira" ? 1.3f : 0f), -1.4f - s.Group * 0.7f), false, s.Group == 1 ? PersonMove.Talk : PersonMove.Idle);
                         break;
+                    case Duty.Store:
+                        if (now.WaterAndFire && s.Inside) Send(s, StorePlace, false, PersonMove.Idle);
+                        else if (!now.WaterAndFire) Home(s, true);
+                        break;
                     case Duty.Water: Water(s, now.WaterAndFire); break;
                     case Duty.OldMan:
                         if (now.WaterAndFire && s.Inside) Send(s, VillagePlan.Hearth + new Vector2(-1.15f, 0.35f), false, PersonMove.Squat, () => s.Body.Face(World3(VillagePlan.Hearth)));
@@ -307,7 +324,7 @@ namespace Kaalvan.App
                 }
                 Peek(s, now, me);
                 // Whoever does nothing else looks at the stranger.
-                if (!s.OnTheWay && s.Row < 0 && !s.Inside && (s.Body.Move == PersonMove.Idle || s.Body.Move == PersonMove.Talk || s.Body.Move == PersonMove.Greet) && Vector2.Distance(Here(s), me) < LooksWithin) s.Body.Face(_player.position);
+                if (!Busy.Contains(s.Body) && !s.OnTheWay && s.Row < 0 && !s.Inside && (s.Body.Move == PersonMove.Idle || s.Body.Move == PersonMove.Talk || s.Body.Move == PersonMove.Greet) && Vector2.Distance(Here(s), me) < LooksWithin) s.Body.Face(_player.position);
             }
         }
 

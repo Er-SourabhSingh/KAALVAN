@@ -4,6 +4,23 @@ Changes to the game and its documents. Versions: `0.<milestone>.<fix>` before re
 
 ## [Unreleased]
 
+### The whole story (SPEC-28)
+- 2026-12-31: All fourteen missions can be played, one after the other, from A Promise to The Voice. Twelve of them are a simple first form: walk, look, talk, wait, shoot. Signs are told in words and have no models yet.
+- 2026-12-31: A finished mission leads straight to the next. The game is saved after every step.
+- 2026-12-31: A first moonlight for The Road by Moonlight.
+
+### Living in Pali (SPEC-27)
+- 2026-12-31: In free roaming Corbett gets hungry and thirsty. He takes meat from a shot deer or ghooral, roasts it on the fire, eats from his bag, buys bread, drinks at the spring, and can share meat with the village. Weak from hunger he cannot run and his hands shake; at the end he faints and the village feeds him.
+- 2026-12-31: Everybody outside has a word for the player, and neighbours talk to each other. The words stand above the speaker. They answer to shots, dead animals and shared meat. No voices yet.
+- 2026-12-31: The map shows headman, store, fire, spring, runner and the places where wild animals feed.
+
+### Animals, shots and free roaming (SPEC-25, SPEC-26)
+- 2026-12-31: Pali has goats, a buffalo, a dog, hens and a cock beside its two cows, with voices. They come out when the people dare to and are shut in when fear is high. New wild animal: ghooral.
+- 2026-12-31: A bullet has a result on every living thing. Head, neck and heart kill; other hits wound, and the second hit kills. People die too. A mission then ends and goes on from the last saved step. Before, the gun was taken down.
+- 2026-12-31: "Free roaming" in the menu: the headman gives work (guard a field, find a goat, carry the post) and pays in annas; a storeman sells cartridges and an old shotgun. Barking deer and ghooral live round the village. No killed animal brings money.
+- 2026-12-31: The walk in the gorge stays in the menu under its own name.
+- 2026-12-31: Fixed: the eating cow pushed her muzzle 20 cm into the ground.
+
 ### Menu, map and abilities (SPEC-24)
 - 2026-12-31: The game opens in a menu: Continue, New game with the list of missions, free walk, settings, how to play. It saves by itself at every step and goes on from there.
 - 2026-12-31: A small round map with direction and goal, and a large map with slopes, water, paths, houses and names.

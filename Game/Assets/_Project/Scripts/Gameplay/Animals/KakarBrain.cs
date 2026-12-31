@@ -23,6 +23,8 @@ namespace Kaalvan.Gameplay.Animals
         private Transform _watcher;
         private Vector3 _danger;
         private float _heading, _timer, _think, _bark, _fled, _steer;
+        private Vector2 _middle;
+        private bool _hurt;
 
         public KakarSenses Senses { get; private set; }
         public KakarState State { get; private set; }
@@ -30,10 +32,21 @@ namespace Kaalvan.Gameplay.Animals
         public int Barks { get; private set; }
         public event System.Action Barked;
 
+        public bool Dead { get; private set; }
+
+        /// <summary>From now on bullets count. The marks are measured while it stands.</summary>
+        public void MayBeShot(Hunt.Quarry life)
+        {
+            life.Wounded += from => { _hurt = true; _danger = from; Senses.Feel(1f); Enter(KakarState.Flee); };
+            life.Died += () => { Dead = true; Speed = 0f; };
+        }
+
+        /// <param name="middle">The middle of the built land.</param>
         /// <param name="watcher">The player: far from them the deer thinks less often.</param>
         /// <param name="wind">The direction the wind blows to, as x and z.</param>
-        public void Initialise(KakarConfig config, Land land, Vector3 place, Vector2 wind, Transform watcher)
+        public void Initialise(KakarConfig config, Land land, Vector3 place, Vector2 wind, Transform watcher, Vector2 middle = default)
         {
+            _middle = middle;
             _config = config;
             _land = land;
             _wind = wind;
@@ -59,7 +72,8 @@ namespace Kaalvan.Gameplay.Animals
 
         private void Hear(Vector3 position, float radius)
         {
-            if (Senses == null) return;
+            if (Senses == null || Dead) return;
+            if (radius > 60f && Vector3.Distance(position, transform.position) < radius) { _danger = position; Senses.Feel(1f); return; } // a shot
             float fear = Senses.Sound(Vector3.Distance(position, transform.position), radius);
             if (fear <= 0f) return;
             Senses.Feel(fear);
@@ -69,7 +83,7 @@ namespace Kaalvan.Gameplay.Animals
         private void Update()
         {
             float dt = Time.deltaTime;
-            if (_config == null || dt <= 0f) return;
+            if (_config == null || dt <= 0f || Dead) return;
             _think -= dt;
             if (_think <= 0f)
             {
@@ -145,13 +159,13 @@ namespace Kaalvan.Gameplay.Animals
 
         private void Flee(float dt)
         {
-            Speed = Mathf.MoveTowards(Speed, _config.runSpeed, 14f * dt);
+            Speed = Mathf.MoveTowards(Speed, _config.runSpeed * (_hurt ? 0.6f : 1f), 14f * dt);
             _fled += Speed * dt;
             _steer -= dt;
             if (_steer <= 0f)
             {
                 _steer = 0.3f;
-                _heading = WayOut(_land, Flat(transform.position), Flat(_danger), _heading);
+                _heading = WayOut(_land, Flat(transform.position), Flat(_danger), _heading, _middle);
             }
             if (_fled < _config.fleeDistance) return;
             _home = Flat(transform.position);
@@ -161,7 +175,7 @@ namespace Kaalvan.Gameplay.Animals
         }
 
         /// <summary>The best way to run: away from the danger, but not up a cliff and not out of the known land.</summary>
-        public static float WayOut(Land land, Vector2 from, Vector2 danger, float now)
+        public static float WayOut(Land land, Vector2 from, Vector2 danger, float now, Vector2 middle = default)
         {
             float away = HeadingOf(from - danger), best = away, bestScore = float.MinValue, height = land.Height(from.x, from.y);
             for (int i = 0; i < 24; i++)
@@ -171,7 +185,9 @@ namespace Kaalvan.Gameplay.Animals
                 float steep = Mathf.Abs(land.Height(ahead.x, ahead.y) - height) / 6f;
                 float score = Mathf.Cos((heading - away) * Mathf.Deg2Rad) + 0.25f * Mathf.Cos((heading - now) * Mathf.Deg2Rad) - steep * 0.8f;
                 if (steep > Steepest) score -= 4f;
-                if (ahead.magnitude > KnownLand) score -= (ahead.magnitude - KnownLand) * 0.3f; // trunks are solid only near the gorge
+                float out2 = (ahead - middle).magnitude - KnownLand;
+                if (out2 > 0f) score -= out2 * 0.3f; // trunks are solid only near the middle
+                if (Village.VillagePlan.Open(ahead.x, ahead.y) > 0.3f) score -= 1.5f; // nor through a village
                 if (score <= bestScore) continue;
                 bestScore = score;
                 best = heading;

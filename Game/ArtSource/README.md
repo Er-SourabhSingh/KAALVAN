@@ -12,11 +12,16 @@ Models here are made by scripts, so every change can be repeated. Tool: Blender 
 | `corbett_bake.py` | One light mesh, a Low version and the picture atlas. Try size 64 first; 2048 takes about 5 minutes |
 | `corbett_moves.py` | Idle, walk, jog, run, crouch. `check` for pictures, `video`, `export` for Unity |
 | `kakar.py` | Barking deer: body, 30 bones, colours, graze, look, alert, bark, walk, run, and a Low version. `stills`, `video`, `export` for Unity |
+| `cow.py`, `beasts.py` | Cow; goat, buffalo, dog, ghooral (give the name). They use the skeleton and movements of `kakar.py` in other sizes. `stills`, `export` |
+| `hen.py` | Hen and cock, built four times too large because Blender works badly with very small bodies. `stills`, `export` |
+| `village.py` | Houses, doors, spring, straw, wheat and small things of Pali |
+| `icons.py` | Pictures on the buttons |
 | `tigress_moves.py` | Run, stand, threat, leap, lie, dead for the painted tigress. `check`, `export` |
 | `guns.py` | Double rifle, shotgun, cartridge. `export` |
 | `people.py` | The six village people; afterwards `corbett_bake.py` (1024) and `corbett_moves.py` with their `.blend` files |
 | `props.py` | Drum |
 | `sounds.mjs` | All sounds, from CC0 recordings and calculation. Run with Node; needs ffmpeg |
+| `animal_sounds.mjs` | Voices of the village animals, cut from CC0 recordings. Run with Node; needs ffmpeg |
 | `nature.py` | `cards` first, then `oak`, `pine`, `grass`, `rocks`. Rocks and fern come from Poly Haven (CC0) and must be downloaded first |
 | `gorge_data.mjs` | Packs the real heights and the main stream for the game. Run with Node |
 

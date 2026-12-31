@@ -95,8 +95,3 @@ MonoBehaviour:
   wall: {fileID: 2100000, guid: 79cbcb39ed5a0b544992f1be8db3fe87, type: 2}
   paving: {fileID: 2100000, guid: 5bc4b8e94efc5784abd2796b9fe373c8, type: 2}
   fire: {fileID: 2100000, guid: 8fa6723b432384a41849d05a59daadd9, type: 2}
-  cowModel: {fileID: 919132149155446097, guid: 5a62f5dd7b214bd4cbadda11cdc40b2a, type: 3}
-  cowMoves:
-  - {fileID: 8561800483337714354, guid: 5a62f5dd7b214bd4cbadda11cdc40b2a, type: 3}
-  - {fileID: 3982104712669551296, guid: 5a62f5dd7b214bd4cbadda11cdc40b2a, type: 3}
-  cow: {fileID: 2100000, guid: e8c6a30b61f95b34482f349ba0e0a9d6, type: 2}

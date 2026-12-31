@@ -26,6 +26,7 @@ namespace Kaalvan.Tests
                 SkinnedMeshRenderer skin = body.GetComponentsInChildren<SkinnedMeshRenderer>().First(r => r.name.EndsWith("Low"));
                 for (int i = 0; i < k.moves.Length; i++)
                 {
+                    if ((PersonMove)i == PersonMove.Fall) continue; // looked at below
                     k.moves[i].SampleAnimation(body, k.moves[i].length * 0.3f);
                     skin.BakeMesh(mesh, true);
                     float[] y = mesh.vertices.Select(v => skin.transform.TransformPoint(v).y).ToArray();
@@ -34,6 +35,13 @@ namespace Kaalvan.Tests
                     Assert.That(y.Min(), Is.InRange(k.woman && (PersonMove)i == PersonMove.Squat ? -0.16f : -0.12f, (PersonMove)i == PersonMove.Run ? 0.25f : 0.07f), what + ": lowest point");
                     Assert.That(y.Max(), Is.InRange((PersonMove)i == PersonMove.Squat ? 0.75f : (PersonMove)i == PersonMove.Reap ? 0.9f : 1.3f, 2.1f), what + ": highest point");
                 }
+                AnimationClip fall = k.moves[(int)PersonMove.Fall];
+                Assert.IsFalse(fall.isLooping); // the under side of a wide skirt lies in the ground, where nobody sees it
+                fall.SampleAnimation(body, fall.length * 0.999f);
+                skin.BakeMesh(mesh, true);
+                float[] lying = mesh.vertices.Select(v => skin.transform.TransformPoint(v).y).ToArray();
+                Assert.That(lying.Min(), Is.InRange(k.woman ? -0.26f : -0.16f, 0.07f), kind + " lies on the ground");
+                Assert.Less(lying.Max(), 0.75f, kind + " lies"); // R-25.10
             }
             finally
             {

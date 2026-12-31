@@ -18,6 +18,9 @@ The project is now **KAALVAN: The Champawat Man-Eater**, set in 1907. These come
 | D-23 | Stages 0 to 2 are approved; the rest is decided after them | `Approved` by owner, 2026-12-29 |
 | D-27 | Realistic look; villages with people as in the story; the whole game plays as the chapter tells it. How we do it: SPEC-21 (draft) | Direction `Approved` by owner, 2026-12-30; SPEC-21 not yet |
 | D-28 | Work goes on through the whole task list towards the final game without waiting for approval of each part. Every part is still finished, tested and shown. Paid things, new licences and large changes of direction still need approval | `Approved` by owner, 2026-12-30 |
+| D-29 | A bullet kills people and all animals, not only the tigress. A mission ends when a person is shot and goes on from the last saved step; there is never a reward. Replaces the rule that the gun is taken down (R-21.09, R-23.08) | `Approved` by the owner's request of 2026-12-31 |
+| D-30 | Free roaming feels like real life: Corbett gets hungry and thirsty, eats what he hunts, and people talk. The story missions have no hunger, because the chapter has none | `Approved` by the owner's request of 2026-12-31 |
+| D-31 | The whole story is playable first in a simple form, then each mission gets its full form. Twelve missions share one set of steps (SPEC-28) | `Approved` by the owner's request of 2026-12-31 ("complete the game story") |
 
 ### Waiting for the owner's answer
 

@@ -28,6 +28,7 @@ MonoBehaviour:
     - {fileID: -3821538020832610290, guid: 783a816259d86e84489d4a606245d359, type: 3}
     - {fileID: -1993060300910602674, guid: 783a816259d86e84489d4a606245d359, type: 3}
     - {fileID: -1681018533218101641, guid: 783a816259d86e84489d4a606245d359, type: 3}
+    - {fileID: 715099725289965724, guid: 783a816259d86e84489d4a606245d359, type: 3}
   - name: Ganga
     woman: 0
     model: {fileID: 919132149155446097, guid: 305dd306e9c5b7144a6c4494e89b2773, type: 3}
@@ -43,6 +44,7 @@ MonoBehaviour:
     - {fileID: -6997978874903356250, guid: 305dd306e9c5b7144a6c4494e89b2773, type: 3}
     - {fileID: 2136836080470671006, guid: 305dd306e9c5b7144a6c4494e89b2773, type: 3}
     - {fileID: 7322818312197083429, guid: 305dd306e9c5b7144a6c4494e89b2773, type: 3}
+    - {fileID: -307633664590552452, guid: 305dd306e9c5b7144a6c4494e89b2773, type: 3}
   - name: Bir
     woman: 0
     model: {fileID: 919132149155446097, guid: db36e2aa5be65ff4aaee34706f1a4e28, type: 3}
@@ -58,6 +60,7 @@ MonoBehaviour:
     - {fileID: 5337764135539449426, guid: db36e2aa5be65ff4aaee34706f1a4e28, type: 3}
     - {fileID: -6140747907517344044, guid: db36e2aa5be65ff4aaee34706f1a4e28, type: 3}
     - {fileID: 9000324476791005781, guid: db36e2aa5be65ff4aaee34706f1a4e28, type: 3}
+    - {fileID: 3458247908276733738, guid: db36e2aa5be65ff4aaee34706f1a4e28, type: 3}
   - name: Mohan
     woman: 0
     model: {fileID: 919132149155446097, guid: 4cfbe439e7e3d15409d77f0aa19a31c9, type: 3}
@@ -73,6 +76,7 @@ MonoBehaviour:
     - {fileID: -2656974323785964059, guid: 4cfbe439e7e3d15409d77f0aa19a31c9, type: 3}
     - {fileID: -4382171321619651096, guid: 4cfbe439e7e3d15409d77f0aa19a31c9, type: 3}
     - {fileID: 31097394143410637, guid: 4cfbe439e7e3d15409d77f0aa19a31c9, type: 3}
+    - {fileID: -6017011854901333560, guid: 4cfbe439e7e3d15409d77f0aa19a31c9, type: 3}
   - name: Basanti
     woman: 1
     model: {fileID: 919132149155446097, guid: 2b8b1e8c2484b82498fe3adc74ff7b0b, type: 3}
@@ -88,6 +92,7 @@ MonoBehaviour:
     - {fileID: 5973477742596488325, guid: 2b8b1e8c2484b82498fe3adc74ff7b0b, type: 3}
     - {fileID: 501500145640483511, guid: 2b8b1e8c2484b82498fe3adc74ff7b0b, type: 3}
     - {fileID: 8866923686807244300, guid: 2b8b1e8c2484b82498fe3adc74ff7b0b, type: 3}
+    - {fileID: -5846611445110583753, guid: 2b8b1e8c2484b82498fe3adc74ff7b0b, type: 3}
   - name: Hira
     woman: 1
     model: {fileID: 919132149155446097, guid: b1d243da4b40fa14f99d670cf85bf0c0, type: 3}
@@ -103,6 +108,7 @@ MonoBehaviour:
     - {fileID: 4110077872733403530, guid: b1d243da4b40fa14f99d670cf85bf0c0, type: 3}
     - {fileID: 7343925793478575752, guid: b1d243da4b40fa14f99d670cf85bf0c0, type: 3}
     - {fileID: 8813292058735266611, guid: b1d243da4b40fa14f99d670cf85bf0c0, type: 3}
+    - {fileID: 5005558653857292256, guid: b1d243da4b40fa14f99d670cf85bf0c0, type: 3}
   - name: Kishan
     woman: 0
     model: {fileID: 919132149155446097, guid: a6f2ac74c085e2f45919a0b30713c2e3, type: 3}
@@ -118,6 +124,7 @@ MonoBehaviour:
     - {fileID: -3404685609817611547, guid: a6f2ac74c085e2f45919a0b30713c2e3, type: 3}
     - {fileID: 143709666744827494, guid: a6f2ac74c085e2f45919a0b30713c2e3, type: 3}
     - {fileID: -5601428453622665921, guid: a6f2ac74c085e2f45919a0b30713c2e3, type: 3}
+    - {fileID: 1851115693874884307, guid: a6f2ac74c085e2f45919a0b30713c2e3, type: 3}
   - name: Parvati
     woman: 1
     model: {fileID: 919132149155446097, guid: d8bd89937e0e7b641a9569478bff3c5d, type: 3}
@@ -133,5 +140,6 @@ MonoBehaviour:
     - {fileID: 3802242531979778161, guid: d8bd89937e0e7b641a9569478bff3c5d, type: 3}
     - {fileID: -4859210731036481191, guid: d8bd89937e0e7b641a9569478bff3c5d, type: 3}
     - {fileID: -2814464673460054156, guid: d8bd89937e0e7b641a9569478bff3c5d, type: 3}
+    - {fileID: 6842476487178789342, guid: d8bd89937e0e7b641a9569478bff3c5d, type: 3}
   drum: {fileID: 919132149155446097, guid: 4c7e73ad5dbcc1748a83cd36bb4faf26, type: 3}
   drumSkin: {fileID: 2100000, guid: e54b042832499334ea3c17fca2fac06b, type: 2}

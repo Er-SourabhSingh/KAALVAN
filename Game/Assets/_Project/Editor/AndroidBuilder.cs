@@ -28,7 +28,7 @@ namespace Kaalvan.Editor
             {
                 PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.kaalvan.gorge");
                 PlayerSettings.productName = "KAALVAN";
-                PlayerSettings.bundleVersion = "0.2.0";
+                PlayerSettings.bundleVersion = "0.3.0";
                 PlayerSettings.Android.bundleVersionCode = Mathf.Max(PlayerSettings.Android.bundleVersionCode, 1) + 1; // so that a new file installs over the old one
                 SetIcon();
                 Build(GorgeOutput, BuildOptions.None, GorgeSetup.ScenePath);

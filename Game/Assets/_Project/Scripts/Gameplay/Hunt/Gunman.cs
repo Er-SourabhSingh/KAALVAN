@@ -1,4 +1,5 @@
 using System;
+using Kaalvan.Core;
 using Kaalvan.Data;
 using Kaalvan.Gameplay.Animals;
 using Kaalvan.Gameplay.Fear;
@@ -46,14 +47,15 @@ namespace Kaalvan.Gameplay.Hunt
         public bool HasShotgun { get; private set; }
         public bool Aiming { get; private set; }
         public bool Loading => _loading > 0f;
+        /// <summary>0 to 1: hunger and thirst make the hands unsteady.</summary>
+        public float Weak { get; set; }
         /// <summary>Lets the automatic check photograph the shooter from outside.</summary>
         public bool SeenFromOutside { get; set; }
         /// <summary>Where the bullet will go now.</summary>
         public Ray Line => new Ray(_eye.position, _aim * Quaternion.Euler(HasShotgun ? 0f : -RifleShootsHigh, 0f, 0f) * Vector3.forward);
         public Transform Gun => HasShotgun ? _shotgun : _rifle;
         public event Action<Ray> Fired;
-        /// <summary>True when a person stands in the bullet's line: then he takes the gun down instead of firing (R-21.09).</summary>
-        public Func<Ray, bool> PersonInLine { get; set; }
+        private const float Heard = 260f;
 
         public void Initialise(Transform body, Camera view, FollowCamera follow, PlayerMotor motor, SoundSet sounds, FearModel fear, GameObject rifle, GameObject shotgun, Material smoke)
         {
@@ -105,6 +107,15 @@ namespace Kaalvan.Gameplay.Hunt
             Magazine = new Magazine(2);
         }
 
+        /// <summary>Free roaming: he takes one of his own guns, with the cartridges that belong to it.</summary>
+        public void Carry(bool shotgun, Magazine magazine)
+        {
+            if (Loading) return;
+            SetAim(false);
+            HasShotgun = shotgun;
+            Magazine = magazine;
+        }
+
         public void SetAim(bool on)
         {
             if (on && (Loading || _motor.Tree != null && !_motor.Perched)) return; // both hands are on the bark
@@ -126,12 +137,12 @@ namespace Kaalvan.Gameplay.Hunt
         public void Fire()
         {
             if (!Aiming || _raise < 0.95f || Loading || _kick > 0.3f) return;
-            if (PersonInLine != null && PersonInLine(Line)) { SetAim(false); return; }
             if (!Magazine.Fire()) { _voice.PlayOneShot(_sounds.gunEmpty, 0.6f); return; }
             Ray line = Line;
             _voice.PlayOneShot(HasShotgun ? _sounds.shotShotgun : _sounds.shotRifle, 1f);
             _smoke.Puff(Gun.TransformPoint(0f, 0.03f, HasShotgun ? 0.95f : 0.85f), line.direction);
             _kick = 1f;
+            NoiseSystem.Emit(_motor.transform.position, Heard);
             Fired?.Invoke(line);
         }
 
@@ -171,7 +182,7 @@ namespace Kaalvan.Gameplay.Hunt
             }
 
             // Two slow waves and the heart. The shooter can wait for the quiet moment between two beats.
-            float sway = _fear.SwayDegrees * (_motor.CurrentSpeed > 0.3f ? 2f : 1f) * (_motor.Crouching ? 0.75f : 1f), t = Time.time;
+            float sway = _fear.SwayDegrees * (_motor.CurrentSpeed > 0.3f ? 2f : 1f) * (_motor.Crouching ? 0.75f : 1f) * (1f + 1.6f * Weak), t = Time.time;
             float side = (Mathf.PerlinNoise(t * 0.55f, 1.3f) - 0.5f) * 2f * sway, up = (Mathf.PerlinNoise(7.7f, t * 0.62f) - 0.5f) * 2f * sway + _pulse * sway * 0.45f;
             _aim = look * Quaternion.Euler(-up, side, 0f);
 

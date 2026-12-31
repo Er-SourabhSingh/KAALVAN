@@ -3,6 +3,7 @@ using UnityEngine;
 namespace Kaalvan.Gameplay.Hunt
 {
     public enum Hit { Miss, Wound, Deadly }
+    public enum BodyPart { None, Limb, Trunk, Heart, Head }
 
     /// <summary>Where the body is at the moment of the shot. All points in the world.</summary>
     public struct BodyPose
@@ -22,14 +23,23 @@ namespace Kaalvan.Gameplay.Hunt
 
         public static Hit Judge(Vector3 from, Vector3 way, BodyPose b)
         {
+            BodyPart part = Part(from, way, b, 1f);
+            return part == BodyPart.None ? Hit.Miss : part >= BodyPart.Heart ? Hit.Deadly : Hit.Wound;
+        }
+
+        /// <param name="size">How thick the body is; the tigress is 1.</param>
+        public static BodyPart Part(Vector3 from, Vector3 way, BodyPose b, float size)
+        {
             way.Normalize();
-            if (Near(from, way, b.Head, b.Head) < HeadSize || Near(from, way, b.Neck, b.Head) < NeckSize || Near(from, way, b.Heart, b.Heart) < HeartSize) return Hit.Deadly;
-            if (Near(from, way, b.Hips, b.Chest) < TrunkSize || Near(from, way, b.Chest, b.Neck) < TrunkSize * 0.8f) return Hit.Wound;
-            bool limb = Near(from, way, b.Chest, b.LeftElbow) < LimbSize || Near(from, way, b.LeftElbow, b.LeftHand) < LimbSize
-                     || Near(from, way, b.Chest, b.RightElbow) < LimbSize || Near(from, way, b.RightElbow, b.RightHand) < LimbSize
-                     || Near(from, way, b.Hips, b.LeftKnee) < LimbSize || Near(from, way, b.LeftKnee, b.LeftFoot) < LimbSize
-                     || Near(from, way, b.Hips, b.RightKnee) < LimbSize || Near(from, way, b.RightKnee, b.RightFoot) < LimbSize;
-            return limb ? Hit.Wound : Hit.Miss;
+            if (Near(from, way, b.Head, b.Head) < HeadSize * size || Near(from, way, b.Neck, b.Head) < NeckSize * size) return BodyPart.Head;
+            if (Near(from, way, b.Heart, b.Heart) < HeartSize * size) return BodyPart.Heart;
+            if (Near(from, way, b.Hips, b.Chest) < TrunkSize * size || Near(from, way, b.Chest, b.Neck) < TrunkSize * 0.8f * size) return BodyPart.Trunk;
+            float thin = LimbSize * size;
+            bool limb = Near(from, way, b.Chest, b.LeftElbow) < thin || Near(from, way, b.LeftElbow, b.LeftHand) < thin
+                     || Near(from, way, b.Chest, b.RightElbow) < thin || Near(from, way, b.RightElbow, b.RightHand) < thin
+                     || Near(from, way, b.Hips, b.LeftKnee) < thin || Near(from, way, b.LeftKnee, b.LeftFoot) < thin
+                     || Near(from, way, b.Hips, b.RightKnee) < thin || Near(from, way, b.RightKnee, b.RightFoot) < thin;
+            return limb ? BodyPart.Limb : BodyPart.None;
         }
 
         /// <summary>Smallest distance between the bullet's line and a part of the body from a to b.</summary>

@@ -97,9 +97,6 @@ namespace Kaalvan.Gameplay.Village
             Tree(land, plants, new Vector2(4f, 40f), 1.1f, 10f, root);
             Tree(land, plants, new Vector2(-14f, 24f), 0.95f, 150f, root);
 
-            Cow(land, set, new Vector2(45.0f, 2.9f), 68f, 5f, root);
-            Cow(land, set, new Vector2(38.4f, 31.2f), 30f, 0f, root);
-
             var fire = new GameObject("Fire").AddComponent<HearthFire>();
             Vector2 hearth = VillagePlan.World(VillagePlan.Hearth);
             Obstacles.Add(hearth, 0.45f);
@@ -111,30 +108,6 @@ namespace Kaalvan.Gameplay.Village
             small.transform.localScale = Vector3.one * 0.55f;
             small.Initialise(set.fire, smoke);
             return new Result { Doors = doors, Fire = fire, RoomFire = small };
-        }
-
-        /// <summary>Turn is measured from the way down the slope.</summary>
-        private static void Cow(Land land, VillageSet set, Vector2 p, float turn, float start, Transform root)
-        {
-            Vector2 w = VillagePlan.World(p);
-            GameObject cow = Object.Instantiate(set.cowModel, land.Point(w.x, w.y), Quaternion.Euler(0f, VillagePlan.Down + turn, 0f), root);
-            cow.name = "Cow";
-            cow.transform.localScale *= YardCow.Size;
-            SkinnedMeshRenderer full = null, low = null;
-            foreach (SkinnedMeshRenderer r in cow.GetComponentsInChildren<SkinnedMeshRenderer>())
-            {
-                r.sharedMaterial = set.cow;
-                if (r.name.EndsWith("Low")) low = r; else full = r;
-            }
-            var group = cow.AddComponent<LODGroup>();
-            group.SetLODs(new[] { new LOD(0.22f, new Renderer[] { full }), new LOD(0.012f, new Renderer[] { low }) });
-            var body = new GameObject("Body").AddComponent<BoxCollider>();
-            body.transform.SetParent(root, false);
-            body.transform.SetPositionAndRotation(cow.transform.position + Vector3.up * 0.75f, cow.transform.rotation);
-            body.size = new Vector3(0.52f, 0.75f, 1.75f);
-            Vector3 ahead = cow.transform.forward, peg = cow.transform.position + ahead * 1.9f + cow.transform.right * 0.5f; // the rope is tied in front of her
-            for (int i = -1; i <= 1; i++) Obstacles.Add(w + new Vector2(ahead.x, ahead.z) * (i * 0.62f), 0.42f);
-            cow.AddComponent<YardCow>().Initialise(set.cowMoves, land.Point(peg.x, peg.z) + Vector3.up * 0.06f, set.doorLeaf.materials[0], start);
         }
 
         /// <summary>One oak that the people have left standing.</summary>

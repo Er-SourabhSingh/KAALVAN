@@ -139,10 +139,10 @@ def mover(rig):
     rest = {b.name: b.matrix_local.copy() for b in rig.data.bones}; par = {b.name: b.parent.name if b.parent else None for b in rig.data.bones}; order = [b.name for b in rig.data.bones]; L = {b.name: b.length for b in rig.data.bones}
     for pb in rig.pose.bones: pb.rotation_mode = 'QUATERNION'
     stats = {}
-    def clip(name, frames, fn, speed=0, stance=1):
+    def clip(name, frames, fn, speed=0, stance=1, loop=True):
         act = bpy.data.actions.new(name); act.use_fake_user = True; rig.animation_data_create().action = act; worst = -9; prev = {}; tracks = {}
         for fr in range(frames + 1):
-            t = (fr % frames) / frames; S = fn(t); pose = {}
+            t = (fr % frames) / frames if loop else fr / frames; S = fn(t); pose = {}
             def local(n, yaw=0, pitch=0, roll=0, move=Vector()):
                 p = par[n]; m = (pose[p] @ rest[p].inverted() if p else Matrix()) @ rest[n]; R = Matrix.Rotation(rad(yaw), 4, 'Z') @ Matrix.Rotation(rad(pitch), 4, 'X') @ Matrix.Rotation(rad(roll), 4, 'Y'); o = m.translation + move; m = R @ m; m.translation = o; pose[n] = m
             def aim(n, a, b): p = par[n]; m = (pose[p] @ rest[p].inverted() if p else Matrix()) @ rest[n]; m = m.to_3x3().col[1].rotation_difference(b - a).to_matrix().to_4x4() @ m; m.translation = a; pose[n] = m
@@ -150,12 +150,13 @@ def mover(rig):
             for n in ('pelvis', 'spine1', 'chest', 'neck1', 'neck2', 'head', 'tail', 'ear.L', 'ear.R'): local(n, *S.get(n, (0, 0, 0)))
             for sd, s in (('L', 1), ('R', -1)):
                 for chain, key in ((HIND, 'h' + sd), (FORE, 'f' + sd)):
-                    ff, lift, met, toe = S['feet'][key]; front = chain is FORE; hoof = chain[-2]; nm = lambda n: f'{n}.{sd}'; rh = {n: P(a, s * b, c) for n, a, b, c in chain if n}; en = {chain[i][0]: P(chain[i + 1][1], s * chain[i + 1][2], chain[i + 1][3]) for i in range(len(chain) - 1)}
-                    foot = P(hoof[1] + ff, s * hoof[2] * S.get('narrow', 1), hoof[3] + lift); mn, pn = chain[-3][0], chain[-2][0]; ankle = foot + Matrix.Rotation(rad(-met), 3, 'X') @ (rh[mn] - en[mn]); top = chain[0][0]; pr = 'chest' if front else 'pelvis'; cm = pose[pr] @ rest[pr].inverted()
+                    ff, lift, met, toe, *out = S['feet'][key]; front = chain is FORE; hoof = chain[-2]; nm = lambda n: f'{n}.{sd}'; rh = {n: P(a, s * b, c) for n, a, b, c in chain if n}; en = {chain[i][0]: P(chain[i + 1][1], s * chain[i + 1][2], chain[i + 1][3]) for i in range(len(chain) - 1)}
+                    foot = P(hoof[1] + ff, s * hoof[2] * S.get('narrow', 1) + (out[0] if out else 0), hoof[3] + lift); mn, pn = chain[-3][0], chain[-2][0]; ankle = foot + Matrix.Rotation(rad(-met), 3, 'X') @ (rh[mn] - en[mn]); top = chain[0][0]; pr = 'chest' if front else 'pelvis'; cm = pose[pr] @ rest[pr].inverted()
                     if front: a = cm @ rh['scapula']; jd = Matrix.Rotation(rad(-min(max(ff, -.25), .25) * 60), 3, 'X') @ (cm.to_3x3() @ (en['scapula'] - rh['scapula'])); aim(nm('scapula'), a, a + jd); joint, up, lo = a + jd, 'humerus', 'radius'
                     else: joint, up, lo = cm @ rh['femur'], 'femur', 'tibia'
                     la, lb = L[nm(up)], L[nm(lo)]; d = ankle - joint; dist = min(d.length, (la + lb) * .999); worst = max(worst, d.length - la - lb); nn = d.normalized(); x = (la * la - lb * lb + dist * dist) / (2 * dist); hh = math.sqrt(max(0, la * la - x * x)); q = Vector((0, nn.z, -nn.y)); q = q if (q.y < 0) == (not front) else -q; kn = joint + nn * x + q * hh; an = joint + nn * dist
                     aim(nm(up), joint, kn); aim(nm(lo), kn, an); aim(nm(mn), an, an + (foot - ankle)); ft = an + (foot - ankle); aim(nm(pn), ft, ft + Matrix.Rotation(rad(-toe), 3, 'X') @ (en[pn] - rh[pn])); tracks.setdefault(key, []).append((t, -ft.y, ft.z))
+            if 'after' in S: pose = {n: S['after'] @ m for n, m in pose.items()}                                                  # the whole body turned and moved
             for n in order:
                 p = par[n]; r = rest[p].inverted() @ rest[n] if p else rest[n]; m = r.inverted() @ ((pose[p].inverted() @ pose[n]) if p else pose[n]); pb = rig.pose.bones[n]; pb.matrix_basis = m; k = pb.rotation_quaternion.copy()
                 if n in prev and k.dot(prev[n]) < 0: k.negate(); pb.rotation_quaternion = k
@@ -198,6 +199,16 @@ def bark(t):
     k = pulse(t, .22, .07); r = pulse(t, .42, .12)
     S = alert(0); S.update(u=.004 - .012 * k, f=.010 * k, chest=(0, -2 + 4 * k, 0), neck1=(0, -9 + 13 * k - 4 * r, 0), neck2=(0, -9 + 10 * k - 3 * r, 0), head=(0, 12 - 26 * k + 5 * r, 0), tail=(0, 30 + 60 * k, 0)); return S
 
+def faller(mid=.45, half=.100, legs=.055, neck=(20, 14, 6), nod=(8, 8, 0), drop=.15):
+    """The legs give way, the body rolls on its left side, the head sinks. mid: height of the middle of the body, half: half its width."""
+    def fall(t):
+        a, r, e = smooth(t / .32), smooth((t - .16) / .44), smooth((t - .42) / .46); down = drop * a; z = (mid - down) * (1 - r) + half * r + .02 * math.sin(math.pi * r)
+        low, high = half - .030 - legs, half - .075 + legs; low, high = max(low, -.02) * r, high * r; fold = a * (1 - .55 * e)
+        feet = dict(fL=(.02 + .10 * e, .05 * r, 14 * a - 26 * fold * r, -20 * e, low), fR=(-.02 + .17 * e, .06 * r, 10 * a - 20 * fold * r, -20 * e, high), hL=(-.03 - .05 * e, .02 * r, 10 * a - 20 * e, -16 * e, low), hR=(.03 - .13 * e, .05 * r, 12 * a - 26 * e, -16 * e, high))
+        S = dict(u=-down * (1 - .75 * e * r), neck1=(neck[0] * e, 12 * a + nod[0] * e, 0), neck2=(neck[1] * e, 8 * a + nod[1] * e, 0), head=(neck[2] * e, 6 * a + nod[2] * e, 0), pelvis=(-4 * e, 2 * a, 0), tail=(0, 10 * e, 0), feet=feet, **{'ear.L': (0, 12 * e, 0), 'ear.R': (0, 12 * e, 0)})
+        S['after'] = Matrix.Translation((0, 0, z)) @ Matrix.Rotation(rad(86 * r), 4, 'Y') @ Matrix.Translation((0, 0, -(mid - down * (1 - .75 * e * r)))); return S
+    return fall
+
 bpy.ops.wm.read_factory_settings(use_empty=True); scene = bpy.context.scene; scene.render.fps = FPS
 rig = armature(); body = flesh(); bpy.ops.object.select_all(action='DESELECT'); body.select_set(True); rig.select_set(True); bpy.context.view_layer.objects.active = rig; bpy.ops.object.parent_set(type='ARMATURE_NAME')
 def weigh():
@@ -227,7 +238,7 @@ parts(body); bpy.ops.object.vertex_group_limit_total(group_select_mode='ALL', li
 m1 = body.modifiers.new('rig', 'ARMATURE'); m1.object = rig
 low = body.copy(); low.data = body.data.copy(); low.name = 'KakarLow'; bpy.context.collection.objects.link(low); low.modifiers.clear(); mod(low, 'DECIMATE', ratio=.34); low.modifiers.new('rig', 'ARMATURE').object = rig
 clip, stats = mover(rig); W = dict(hL=0, fL=.22, hR=.5, fR=.72); R = dict(hL=0, hR=.05, fR=.40, fL=.47)
-CLIPS = dict(Walk=(24, gait(.7, 24, .62, W, .045, 45, walk_trunk), .7, .62), Run=(14, gait(7., 14, .13, R, .12, 60, run_trunk, (44, 38)), 7., .13), Graze=(180, graze), Stand=(150, stand), Alert=(120, alert), Bark=(24, bark))
+CLIPS = dict(Walk=(24, gait(.7, 24, .62, W, .045, 45, walk_trunk), .7, .62), Run=(14, gait(7., 14, .13, R, .12, 60, run_trunk, (44, 38)), 7., .13), Graze=(180, graze), Stand=(150, stand), Alert=(120, alert), Bark=(24, bark), Fall=(39, faller(), 0, 1, False))
 ACT = {k: clip(k, *v) for k, v in CLIPS.items()}
 tr = lambda o: sum(len(p.vertices) - 2 for p in o.data.polygons); bb = np.array([v.co[:] for v in body.data.vertices]); rep = dict(triangles=tr(body), low=tr(low), unweighted=sum(1 for v in body.data.vertices if not v.groups), back_m=round(float(bb[(np.abs(bb[:, 1] - .28) < .05), 2].max()), 2), shoulder_m=round(float(bb[(np.abs(bb[:, 1] + .12) < .03), 2].max()), 2), moves=stats); print('REPORT', json.dumps(rep, indent=0).replace('\n', ' '))
 
@@ -244,7 +255,7 @@ SIDE = ((2.6, -.35, .60), (0, -.02, .38), 66)
 if 'stills' in ARGS or 'video' in ARGS: cam, floor = studio()
 if 'stills' in ARGS:
     use('Stand'); scene.frame_set(0); shot(cam, 'k_side.png', *SIDE[:2], 72, 800, 600); shot(cam, 'k_front.png', (1.25, -2.0, .8), (0, 0, .40), 70, 800, 600); shot(cam, 'k_back.png', (-1.2, 2.1, .8), (0, 0, .40), 70, 800, 600); shot(cam, 'k_face.png', (.55, -1.05, .74), (.0, -.36, .66), 80, 800, 600)
-    for k, fr in (('Walk', (0, 7, 15, 22)), ('Run', (0, 3, 7, 10)), ('Graze', (0,)), ('Alert', (66,)), ('Bark', (5,)), ('Stand', (45,))):
+    for k, fr in (('Walk', (0, 7, 15, 22)), ('Run', (0, 3, 7, 10)), ('Graze', (0,)), ('Alert', (66,)), ('Bark', (5,)), ('Stand', (45,)), ('Fall', (0, 10, 18, 26, 39))):
         use(k)
         for i, x in enumerate(fr): scene.frame_set(x); shot(cam, f'k_{k}_{i}.png', *SIDE, 400, 300)
 if 'video' in ARGS:

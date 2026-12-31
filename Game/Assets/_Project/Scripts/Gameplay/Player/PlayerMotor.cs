@@ -54,6 +54,8 @@ namespace Kaalvan.Gameplay.Player
 
         /// <summary>With the gun at the shoulder he moves slowly and faces where he aims.</summary>
         public bool Aiming { get; set; }
+        /// <summary>A starving man cannot run.</summary>
+        public bool MayRun { get; set; } = true;
 
         public void Initialise(PlayerMovementConfig config)
         {
@@ -192,7 +194,7 @@ namespace Kaalvan.Gameplay.Player
 
         private void MoveHorizontally(bool grounded, float dt)
         {
-            float speed = _config.SpeedFor(_intent.Move.magnitude, _intent.Run && !Aiming, Crouching || Aiming);
+            float speed = _config.SpeedFor(_intent.Move.magnitude, _intent.Run && MayRun && !Aiming, Crouching || Aiming);
             Vector3 direction = Quaternion.Euler(0f, _viewYaw, 0f) *
                                 new Vector3(_intent.Move.x, 0f, _intent.Move.y).normalized;
             Vector3 target = direction * speed;

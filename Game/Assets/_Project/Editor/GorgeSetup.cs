@@ -155,7 +155,7 @@ namespace Kaalvan.Editor
                     foreach (ModelImporterClipAnimation clip in clips)
                     {
                         clip.name = clip.takeName.Substring(clip.takeName.LastIndexOf('|') + 1);
-                        clip.loopTime = clip.name != "Leap" && clip.name != "Dead";
+                        clip.loopTime = clip.name != "Leap" && clip.name != "Dead" && clip.name != "Fall";
                     }
                     importer.clipAnimations = clips;
                 }
@@ -299,6 +299,41 @@ namespace Kaalvan.Editor
             return m;
         }
 
+        // ---------------------------------------------------------------- animals
+
+        /// <summary>The speeds are those of beasts.py, cow.py and hen.py.</summary>
+        private static AnimalSet CreateAnimals()
+        {
+            AnimalKind Kind(string name, float size, float walk, float run, float thick, params string[] coats)
+            {
+                string file = $"{Animals}{name}/{name}.fbx";
+                AnimationClip[] clips = AssetDatabase.LoadAllAssetsAtPath(file).OfType<AnimationClip>().ToArray();
+                return new AnimalKind
+                {
+                    name = name, size = size, walkMade = walk, runMade = run, thick = thick, bird = name == "Hen" || name == "Cock",
+                    model = AssetDatabase.LoadAssetAtPath<GameObject>(file) ?? throw new BuildFailedException("Missing animal: " + name),
+                    coats = (coats.Length == 0 ? new[] { name.ToLowerInvariant() } : coats).Select(c =>
+                    {
+                        Material m = Material("Beast_" + c, "Kaalvan/Person");
+                        m.SetTexture("_BaseMap", Picture($"{Animals}{name}/{c}_albedo.png"));
+                        m.SetFloat("_Bright", 1.1f);
+                        m.SetFloat("_Cull", 2f);
+                        return m;
+                    }).ToArray(),
+                    calls = AssetDatabase.FindAssets($"voice_{name.ToLowerInvariant()}_ t:AudioClip", new[] { Root + "Audio" }).Select(g => AssetDatabase.LoadAssetAtPath<AudioClip>(AssetDatabase.GUIDToAssetPath(g))).ToArray(),
+                    moves = Beast.Names.Select(m => clips.FirstOrDefault(c => c.name == m) ?? throw new BuildFailedException($"{name} has no movement {m}")).ToArray()
+                };
+            }
+            AnimalSet set = Data<AnimalSet>("Animals");
+            set.kinds = new[]
+            {
+                Kind("Cow", 2f, 0.48f, 2.6f, 1.2f), Kind("Buffalo", 2.15f, 0.46f, 2.5f, 1.55f), Kind("Goat", 1.12f, 0.62f, 5.6f, 0.62f, "goat", "goat2"),
+                Kind("Dog", 0.98f, 0.72f, 6f, 0.5f), Kind("Ghooral", 1.18f, 0.62f, 6.2f, 0.64f), Kind("Hen", 0.25f, 1.2f, 6f, 0.3f), Kind("Cock", 0.29f, 1.2f, 6f, 0.33f)
+            };
+            EditorUtility.SetDirty(set);
+            return set;
+        }
+
         // ---------------------------------------------------------------- village
 
         /// <summary>The parts of each mesh are listed by village.py; the materials here have the same order.</summary>
@@ -313,14 +348,6 @@ namespace Kaalvan.Editor
             Material iron = GunMaterial("VillageIron", null, new Color(0.10f, 0.10f, 0.11f), 0.5f);
 
             VillageSet set = Data<VillageSet>("Village");
-            const string cow = Animals + "Cow/";
-            set.cowModel = AssetDatabase.LoadAssetAtPath<GameObject>(cow + "Cow.fbx") ?? throw new BuildFailedException("Missing cow");
-            AnimationClip[] cowClips = AssetDatabase.LoadAllAssetsAtPath(cow + "Cow.fbx").OfType<AnimationClip>().ToArray();
-            set.cowMoves = YardCow.Moves.Select(m => cowClips.FirstOrDefault(c => c.name == m) ?? throw new BuildFailedException("The cow has no movement " + m)).ToArray();
-            set.cow = Material("Cow", "Kaalvan/Person");
-            set.cow.SetTexture("_BaseMap", Picture(cow + "cow_albedo.png"));
-            set.cow.SetFloat("_Bright", 1.1f);
-            set.cow.SetFloat("_Cull", 2f);
             VillageSet.Thing Thing(string file, params Material[] materials)
             {
                 Mesh[] meshes = AssetDatabase.LoadAllAssetsAtPath(Homes + file + ".fbx").OfType<Mesh>().OrderBy(m => m.name).ToArray();
@@ -433,6 +460,7 @@ namespace Kaalvan.Editor
             Set("sounds", CreateSounds());
             Set("people", CreatePeople());
             Set("village", CreateVillage());
+            Set("animals", CreateAnimals());
             Material water = Material("Stream", "Kaalvan/Water");
             water.SetTexture("_Ripples", Picture(Haven + "mossy_rock/mossy_rock_nor_gl.jpg"));
             water.SetTexture("_Foam", Picture(Haven + "mossy_rock/mossy_rock_Diffuse.jpg"));

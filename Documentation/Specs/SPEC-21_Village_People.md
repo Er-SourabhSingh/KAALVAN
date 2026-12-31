@@ -39,7 +39,7 @@ This document covers people and daily life. Missions stay in `MISSION_DESIGN.md`
 | R-21.06 | People work: cut wheat, carry water, grind, tend cattle, sit by a fire | Must | Each work has a start, a loop and an end; tools are in the hand |
 | R-21.07 | People notice the player | Must | Within 6 m they look; within 3 m they can be spoken to |
 | R-21.08 | People react to a growl, a shot or an alarm call | Must | They stop, gather and go indoors; nobody walks through a wall or door |
-| R-21.09 | The player cannot hurt people | Must | The rifle lowers when a person is in the line of fire |
+| R-21.09 | Replaced by SPEC-25, R-25.20 (D-29). Before: the player cannot hurt people | - | - |
 | R-21.10 | Victims and mourners are treated with respect | Must | No body in detail; a Kumaoni reader has checked the scene |
 | R-21.11 | Voices in Hindi or Kumaoni by volunteers, with subtitles | Should | Signed permission for each voice; no invented language |
 | R-21.12 | 30 FPS on a 4 GB phone with a village in view | Must | Measured on a real phone |

@@ -94,13 +94,15 @@ def cow_stand(t):
 def cow_eat(t):
     """Straw from the ground: pull, lift a little, chew."""
     b = s_(t, 7); y = 7 * s_(t)
-    return dict(u=-.022, f=.010, pelvis=(0, 1, 0), spine1=(0, 2, 0), chest=(0, 9, 0), neck1=(y * .5, 44 + 1.6 * s_(t, 2), 0), neck2=(y * .5, 38 + 1.6 * s_(t, 2, .1), 0), head=(y * .4 + 2.2 * b, -34 + 3.5 * abs(b), 0), tail=(SWISH(t, .22, .66), 0, 0), feet=dict(fL=(.060, 0, 2, 0), fR=(-.035, 0, -3, 0), hL=(-.03, 0, 0, 0), hR=(.035, 0, 0, 0)), **{'ear.L': (FLICK(t, .35, .80), 0, 0), 'ear.R': (-FLICK(t, .12, .55), 0, 0)})
+    return dict(u=-.022, f=.010, pelvis=(0, 1, 0), spine1=(0, 2, 0), chest=(0, 9, 0), neck1=(y * .5, 37 + 1.6 * s_(t, 2), 0), neck2=(y * .5, 35 + 1.6 * s_(t, 2, .1), 0), head=(y * .4 + 2.2 * b, -34 + 3.5 * abs(b), 0), tail=(SWISH(t, .22, .66), 0, 0), feet=dict(fL=(.060, 0, 2, 0), fR=(-.035, 0, -3, 0), hL=(-.03, 0, 0, 0), hR=(.035, 0, 0, 0)), **{'ear.L': (FLICK(t, .35, .80), 0, 0), 'ear.R': (-FLICK(t, .12, .55), 0, 0)})
+def cow_walk(t): S = walk_trunk(t); S.update(neck1=(0, 5 + 1.5 * s_(t, 2, .35), 0), neck2=(0, 4 + 1.5 * s_(t, 2, .4), 0), head=(0, -7 - 2 * s_(t, 2, .38), 0)); return S
+def cow_run(t): S = run_trunk(t); S.update(u=S['u'] * .6 - .01, pitch=S['pitch'] * .6, neck1=(0, -2, 0), neck2=(0, -2, 0), head=(0, 2 + 3 * math.cos(2 * math.pi * (t - .2)), 0), tail=(0, 60, 0)); return S
 
 swap("R_ = dict(pelvis=.095, spine1=.105, chest=.105, neck1=.070, neck2=.050, head=.045, tail=.018, scapula=.045, humerus=.045, radius=.028, metacarpal=.014, forehoof=.013, femur=.060, tibia=.032, metatarsal=.014, hindhoof=.014)", "R_ = dict(pelvis=.115, spine1=.135, chest=.135, neck1=.085, neck2=.060, head=.052, tail=.016, scapula=.055, humerus=.055, radius=.034, metacarpal=.020, forehoof=.020, femur=.080, tibia=.042, metatarsal=.021, hindhoof=.021)")
 swap("(h[:, 0] > .02) & (co[:, 2] > .50) | (h[:, 2] > .05) & (co[:, 2] > .64)", "(h[:, 0] > .02) & (-co[:, 1] > .335)")
 swap("to_head(np.array(f.calc_center_median()))[0] > -.03 and f.calc_center_median().z > .52", "to_head(np.array(f.calc_center_median()))[0] > -.03 and -f.calc_center_median().y > .345")
-swap("4300 /", "5200 /"); swap("Walk=(24, gait(.7, 24, .62, W, .045, 45, walk_trunk), .7, .62), Run=(14, gait(7., 14, .13, R, .12, 60, run_trunk, (44, 38)), 7., .13), Graze=(180, graze), Stand=(150, stand), Alert=(120, alert), Bark=(24, bark)", "Stand=(240, cow_stand), Eat=(200, cow_eat)")
+swap("4300 /", "5200 /"); swap("Walk=(24, gait(.7, 24, .62, W, .045, 45, walk_trunk), .7, .62), Run=(14, gait(7., 14, .13, R, .12, 60, run_trunk, (44, 38)), 7., .13), Graze=(180, graze), Stand=(150, stand), Alert=(120, alert), Bark=(24, bark), Fall=(39, faller(), 0, 1, False)", "Stand=(240, cow_stand), Eat=(200, cow_eat), Walk=(30, gait(.48, 30, .62, W, .038, 40, cow_walk), .48, .62), Run=(17, gait(2.6, 17, .26, R, .07, 55, cow_run, (40, 34)), 2.6, .26), Fall=(46, faller(mid=.41, half=.135, legs=.072, neck=(16, 14, 6)), 0, 1, False)")
 swap("kakar_albedo", "cow_albedo"); swap("'Kakar.fbx'", "'Cow.fbx'"); swap("'Animals', 'Kakar'", "'Animals', 'Cow'"); swap("KakarLow", "CowLow"); swap("KakarSkin", "CowSkin")
-swap("for k, fr in (('Walk', (0, 7, 15, 22)), ('Run', (0, 3, 7, 10)), ('Graze', (0,)), ('Alert', (66,)), ('Bark', (5,)), ('Stand', (45,))):", "for k, fr in (('Eat', (0, 60)), ('Stand', (28, 90))):")
+swap("for k, fr in (('Walk', (0, 7, 15, 22)), ('Run', (0, 3, 7, 10)), ('Graze', (0,)), ('Alert', (66,)), ('Bark', (5,)), ('Stand', (45,)), ('Fall', (0, 10, 18, 26, 39))):", "for k, fr in (('Eat', (0, 60)), ('Stand', (28, 90)), ('Walk', (0, 8)), ('Run', (0, 8)), ('Fall', (12, 22, 46))):")
 work = work.replace("rig = armature();", "rig = armature(); rig.name = 'Cow';", 1)
 exec(compile(work, 'kakar.py (cow)', 'exec'))

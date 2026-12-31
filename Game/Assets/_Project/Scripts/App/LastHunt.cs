@@ -54,7 +54,6 @@ namespace Kaalvan.App
             _hud.LoadTapped += _gun.Load;
             _hud.StoryTapped += Next;
             _gun.Fired += OnFired;
-            _gun.PersonInLine = _folk.InLine;
             _beat = ForestSound.Loop(gameObject, sounds.beatFar, 0f);
             _far = gameObject.AddComponent<AudioSource>();
             _throat = cat.gameObject.AddComponent<AudioSource>();
@@ -85,11 +84,35 @@ namespace Kaalvan.App
             Retries = 0;
         }
 
-        private bool _over;
+        private bool _over, _failed;
+
+        /// <summary>He has shot one of the men. Back to the grass by the stream (R-25.20).</summary>
+        private void Fail()
+        {
+            _failed = true;
+            _gun.SetAim(false);
+            _hud.Task("");
+            _hud.Say("A man falls. The drums stop.", 4f);
+            _failedFor = 0f;
+        }
+
+        public bool Failed => _failed;
+        private float _failedFor;
+
+        private void AfterTheShot(float dt)
+        {
+            float before = _failedFor;
+            _failedFor += dt;
+            _hud.ShowGun(false, false, false, "");
+            _hud.Mark(_view, null);
+            _beat.volume = Mathf.MoveTowards(_beat.volume, 0f, dt * 0.4f);
+            if (before < 4f && _failedFor >= 4f) _hud.Curtain(true, 1.5f, "You have shot one of the men who came to help you.\n\nJim Corbett never did this, and the story cannot go on from here.\n\nYou go back to the last saved moment.", true);
+        }
 
         private void Next()
         {
-            if (_over) { GorgeBootstrap.BackToMenu(); return; }
+            if (_over) { GorgeBootstrap.StartMission(12); return; }
+            if (_failed) { GorgeBootstrap.Repeat(GameMode.Hunt); return; }
             _hud.Curtain(false, 1.2f);
             OnStep(HuntStep.TooEarly);
         }
@@ -163,6 +186,10 @@ namespace Kaalvan.App
         private void OnFired(Ray line)
         {
             _fear.Shock(0.12f);
+            if (_failed) return;
+            // The tigress keeps to the order of the story. A shot at her never counts for a beater far behind her.
+            bool atHer = Vector3.Cross(line.direction, _cat.ChestPosition - line.origin).magnitude < 4f && Vector3.Dot(line.direction, _cat.ChestPosition - line.origin) > 0f;
+            if (!atHer && Targets.Shoot(line, _player.transform, 400f).Who != null) { Fail(); return; }
             Hit hit = HitRules.Judge(line.origin, line.direction, _cat.Pose());
             float distance = Vector3.Distance(line.origin, _cat.ChestPosition);
             if (hit != Hit.Miss && Physics.Raycast(line, out RaycastHit stop, distance - 0.8f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && !stop.transform.IsChildOf(_player.transform) && !stop.transform.IsChildOf(_cat.transform)) hit = Hit.Miss;
@@ -190,6 +217,7 @@ namespace Kaalvan.App
         {
             if (Course == null) return;
             float dt = Time.deltaTime;
+            if (_failed) { AfterTheShot(dt); return; }
             _stepTime += dt;
             HuntStep step = Course.Step;
             float away = Vector3.Distance(_cat.Position, _player.Position);

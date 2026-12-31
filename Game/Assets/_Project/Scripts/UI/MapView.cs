@@ -8,7 +8,21 @@ namespace Kaalvan.UI
     /// <summary>A small round map in the corner and a large map: where he is, which way he looks, and where to go. North is up.</summary>
     public sealed class MapView : MonoBehaviour
     {
-        public struct Place { public Vector2 At; public string Name; }
+        public struct Place
+        {
+            public Vector2 At;
+            public string Name;
+            /// <summary>A picture instead of a dot; it is also on the small map.</summary>
+            public string Icon;
+            /// <summary>Explained beside the map, because names on it would cover each other.</summary>
+            public bool InKey;
+            /// <summary>For people who walk about. Null means that nobody can be found there now.</summary>
+            public Func<Vector2?> Where;
+        }
+
+        private sealed class Marked { public Place Place; public RectTransform Large, Small; public Text Name; }
+        private readonly List<Marked> _marked = new List<Marked>();
+        private static readonly Color Ink = new Color(0.35f, 0.08f, 0.05f);
 
         private const float SmallReach = 55f, SmallSize = 230f, LargeSize = 940f;
 
@@ -62,15 +76,23 @@ namespace Kaalvan.UI
             var image = sheet.gameObject.AddComponent<RawImage>();
             image.texture = picture;
             image.raycastTarget = false;
+            int rows = 2;
             foreach (Place p in places)
             {
-                RectTransform dot = Sign(sheet, null, 12f, new Color(0.35f, 0.08f, 0.05f));
+                RectTransform dot = Sign(sheet, p.Icon, p.Icon == null ? 12f : 40f, Ink);
                 dot.anchoredPosition = OnSheet(p.At, LargeSize);
-                Text name = UiFactory.Label(UiFactory.Box(p.Name, sheet, Vector2.one * 0.5f, dot.anchoredPosition + new Vector2(0f, 24f), new Vector2(330f, 40f)), p.Name, 26, TextAnchor.MiddleCenter);
+                if (p.InKey)
+                {
+                    Key(full, rows++, p.Icon, new Color(0.93f, 0.82f, 0.62f), p.Name);
+                    _marked.Add(new Marked { Place = p, Large = dot, Small = Sign(corner, p.Icon, 30f, Ink) });
+                    continue;
+                }
+                Text name = UiFactory.Label(UiFactory.Box(p.Name, sheet, Vector2.one * 0.5f, dot.anchoredPosition + new Vector2(0f, p.Icon == null ? 24f : 36f), new Vector2(330f, 40f)), p.Name, 26, TextAnchor.MiddleCenter);
                 name.color = new Color(0.20f, 0.11f, 0.05f);
                 name.fontStyle = FontStyle.BoldAndItalic;
                 var edge = name.GetComponent<Outline>();
                 edge.effectColor = new Color(0.95f, 0.90f, 0.75f, 0.9f);
+                if (p.Icon != null) _marked.Add(new Marked { Place = p, Large = dot, Name = name, Small = Sign(corner, p.Icon, 30f, Ink) });
             }
             _largeGoal = Sign(sheet, "goal", 60f, new Color(0.85f, 0.25f, 0.08f));
             _largeYou = Sign(sheet, "you", 52f, new Color(0.10f, 0.28f, 0.68f));
@@ -92,8 +114,8 @@ namespace Kaalvan.UI
         {
             RectTransform s = Sign(full, icon, 50f, colour);
             s.anchorMin = s.anchorMax = new Vector2(1f, 1f);
-            s.anchoredPosition = new Vector2(-370f, -110f - row * 120f);
-            UiFactory.Label(UiFactory.Box("Key", full, new Vector2(1f, 1f), new Vector2(-30f, -60f - row * 120f), new Vector2(290f, 100f)), text, 28, TextAnchor.MiddleLeft);
+            s.anchoredPosition = new Vector2(-370f, -85f - row * 100f);
+            UiFactory.Label(UiFactory.Box("Key", full, new Vector2(1f, 1f), new Vector2(-30f, -35f - row * 100f), new Vector2(290f, 100f)), text, 28, TextAnchor.MiddleLeft);
         }
 
         private static RectTransform Sign(Transform parent, string icon, float size, Color colour)
@@ -130,6 +152,18 @@ namespace Kaalvan.UI
             Quaternion turn = Quaternion.Euler(0f, 0f, -_view.eulerAngles.y);
             _smallYou.localRotation = _largeYou.localRotation = turn;
             _largeYou.anchoredPosition = OnSheet(me, LargeSize);
+            foreach (Marked m in _marked)
+            {
+                Vector2? now = m.Place.Where == null ? m.Place.At : m.Place.Where();
+                bool near = now != null && Vector2.Distance(now.Value, me) < SmallReach * 0.86f;
+                m.Small.gameObject.SetActive(near);
+                m.Large.gameObject.SetActive(now != null);
+                if (m.Name != null) m.Name.gameObject.SetActive(now != null);
+                if (now == null) continue;
+                if (near) m.Small.anchoredPosition = (now.Value - me) / SmallReach * SmallSize * 0.5f;
+                m.Large.anchoredPosition = OnSheet(now.Value, LargeSize);
+                if (m.Name != null) m.Name.rectTransform.anchoredPosition = m.Large.anchoredPosition + new Vector2(0f, 36f);
+            }
             Vector3? goal = Goal?.Invoke();
             _smallGoal.gameObject.SetActive(goal != null);
             _largeGoal.gameObject.SetActive(goal != null);

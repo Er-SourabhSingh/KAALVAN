@@ -52,8 +52,8 @@ def limb(a, t, l1, l2, pole):
 def pose(m, ph, still=None):
     """Turns of every bone relative to rest, in the space of the figure."""
     c1, c2, s1 = math.cos(2 * math.pi * ph), math.cos(4 * math.pi * ph), math.sin(2 * math.pi * ph); D, P = {}, {}
+    if still: br = still(ph); m = dict(m, **br.get('m', {}))
     hip = H0['pelvis'].copy(); st = m['duty']; mid = st / 2
-    if still: br = still(ph)
     b2 = math.cos(4 * math.pi * (ph - mid))                                # highest in mid stance when walking, lowest when running
     hip.z -= m['drop'] - m['bob'] * b2 * (-1 if m['flight'] else 1); hip.x += (.022 if not m['flight'] else .008) * math.cos(2 * math.pi * (ph - mid)); hip.y += (.10 if m['drop'] > .3 else 0)
     if still: hip.z += br['z']; hip.x = br['x']
@@ -67,9 +67,9 @@ def pose(m, ph, still=None):
     over = 0; planted = {}
     for sd, S in (('l', 1), ('r', -1)):
         q = (ph + (0 if S > 0 else .5)) % 1
-        if still: an, pi, pl = Vector((S * m['wide'] * 1.35, ANKLE.y + (-.03 if S > 0 else .05) * (3.2 if m['drop'] > .3 else 1), ANKLE.z)), 0, True
+        if still: an, pi, pl = Vector((S * m['wide'] * 1.35, ANKLE.y + (-.03 if S > 0 else .05) * (3.2 if m['drop'] > .3 and 'toe' not in br else 1), ANKLE.z)), br.get('toe', 0), True
         else: an, pi, pl = foot(S, q, m)
-        if still and m['drop'] > .3 and S < 0: an, pi = an + Vector((0, .035, .060)), 30
+        if still and m['drop'] > .3 and S < 0 and 'toe' not in br: an, pi = an + Vector((0, .035, .060)), 30
         t, k, f, bl = 'thigh_' + sd, 'calf_' + sd, 'foot_' + sd, 'ball_' + sd; P[t] = head_of(t); l1, l2 = (H0[k] - H0[t]).length, (H0[f] - H0[k]).length; out = .10 + (.20 if m['drop'] > .3 else 0); pole = Vector((S * out, -1, 0)); kn, o = limb(P[t], an, l1, l2, pole); over = max(over, o)
         D[t] = aim(t, k, kn - P[t], pole); P[k] = kn; D[k] = aim(k, f, an - kn, pole); P[f] = P[k] + D[k] @ (H0[f] - H0[k]); tw = rot(S * 6, 'Z'); D[f] = tw @ rot(pi, 'X'); P[bl] = head_of(bl); D[bl] = tw @ rot(pi if pi < 0 or not pl else pi * .08, 'X') if pl else tw @ rot(pi * .6, 'X'); planted[sd] = pl
         # Arm: opposite to the leg on the same side.
@@ -98,12 +98,14 @@ for sd, S in (('l', 1), ('r', -1)):
     k = (H0['pinky_01_' + sd] - H0['index_01_' + sd]).cross(H0['middle_01_' + sd] - h) * S; PALM[sd] = k.normalized()
     if PALM[sd].z > 0: PALM[sd] = -PALM[sd]
 
-def key(name, m, still=None):
+def key(name, m, still=None, once=False):
     ac = bpy.data.actions.new(name); ac.use_fake_user = True; rig.animation_data_create().action = ac; worst = 0; N = m['n']; slip = []; last = None
     for pb in rig.pose.bones: pb.rotation_mode = 'QUATERNION'
     prev = {}
     for f in range(N + 1):
-        D, P, over, pl = pose(m, (f % N) / N, still); worst = max(worst, over); W = {'Root': Matrix.Identity(3)}; HP = {'Root': H0['Root'].copy()}
+        D, P, over, pl = pose(m, f / N if once else (f % N) / N, still)
+        if once: g, by = still(f / N)['after'](P['pelvis']); D = {n: g @ d for n, d in D.items()}; P['pelvis'] = by
+        worst = max(worst, over); W = {'Root': Matrix.Identity(3)}; HP = {'Root': H0['Root'].copy()}
         for n in order:
             p = B[n].parent.name; W[n] = D.get(n, W[p]); HP[n] = HP[p] + W[p] @ (H0[n] - H0[p]); q = (R0[n].transposed() @ W[p].transposed() @ W[n] @ R0[n]).to_quaternion(); pb = rig.pose.bones[n]
             if n in prev and q.dot(prev[n]) < 0: q.negate()
@@ -137,6 +139,13 @@ else:
     def reap(ph): b = breathe(ph); b['x'] = .01 * S2(ph); b['look'] = 0; b['nod'] = 6; s = smooth(.5 - .5 * math.cos(2 * math.pi * ph)); b['hands'] = {'l': ((.10, -.44, -.42), (1, .2, 0), (-1, 0, 0)), 'r': ((-.34 + .36 * s, -.40 + .10 * math.sin(math.pi * s), -.44), (-1, .2, 0), (0, -.4, -1))}; return b
     I = lambda n, **q: dict(IDLE, n=n, wide=.075 * SH, **q)
     for n_, m_, f_ in (('Talk', I(150), talk), ('Greet', I(90), greet), ('Shout', I(120), shout), ('Drum', I(40), drum), ('Squat', I(150) | dict(drop=.62 * SH, lean=24, wide=.11 * SH), squat), ('Reap', I(60) | dict(drop=.17 * SH, lean=52, wide=.12 * SH), reap)): ACTS[n_] = key(n_, m_, f_); LEN[n_] = m_['n']
+    def fall(t):
+        """The knees give way and the body tips forward; it lies on its front, the head to one side."""
+        a, r, e = smooth(t / .36), smooth((t - .24) / .46), smooth((t - .45) / .5); drop = (.02 + .40 * a * (1 - e)) * SH; go = lambda p, q, k: tuple(x + (y - x) * k for x, y in zip(p, q)); up = min(a, 1)
+        def after(p): th = rad(88 * r); hp = p.z; return Matrix.Rotation(th, 3, 'X'), Vector((p.x, p.y - hp * math.sin(th) * .8, hp * math.cos(th) + .118 * SH * math.sin(th)))
+        lh = go(go((.22, -.08, -.50), (.20, -.38, -.20), up), (.30, -.085, .13), e); rh = go(go((-.22, -.08, -.50), (-.20, -.34, -.26), up), (-.33, -.075, -.40), e)
+        return dict(z=0, x=.02, chest=0, look=62 * e, nod=14 * a * (1 - e), toe=10 * a + 52 * e, m=dict(drop=drop, lean=2 + 26 * a * (1 - e), flex=20), after=after, hands={'l': (lh, (1, .2, -.4 + .4 * e), (0, -1, .1)), 'r': (rh, (-1, .3, -.5), (0, -1, 0))})
+    ACTS['Fall'] = key('Fall', I(42), fall, True); LEN['Fall'] = 42
 
 def stage():
     bpy.data.objects[NAME + 'Low'].hide_render = True
@@ -162,7 +171,10 @@ if 'check' in A:
     for k in ACTS:
         for i in range((2 if OTHER else 4) if 'Idle' not in k else 1):
             use(k); sc.frame_set(round(LEN[k] * i / (4 if OTHER else 8))); shot(cam, f'm_{k}_{i}.png' if not OTHER else f'm_{low_}_{k}_{i}.png', (4.2, -1.6, 1.15) if not OTHER else (2.9, -3.3, 1.3), (0, 0, .88), 62, 300, 480)
-    if OTHER: sys.exit()
+    if OTHER:
+        use('Fall')
+        for i, f in enumerate((8, 14, 20, 26, 42)): sc.frame_set(f); shot(cam, f'm_{low_}_Fall_{i}.png', (3.4, -2.6, 1.3), (0, -.45, .5), 45, 420, 480)
+        sys.exit()
     use('Idle'); sc.frame_set(0); shot(cam, 'm_front.png', (.9, -4.2, 1.2), (0, 0, .90), 72, 540, 960); shot(cam, 'm_back.png', (-1.5, 4, 1.7), (0, 0, .92), 72, 540, 960); shot(cam, 'm_face.png', (.35, -1.2, 1.66), (.03, -.05, 1.61), 85, 720, 720)
 if 'video' in A:
     os.makedirs(os.path.join(OUT, 'mf'), exist_ok=True); pick = [a for a in A if a in ACTS] or list(ACTS)

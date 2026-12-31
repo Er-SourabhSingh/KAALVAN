@@ -18,7 +18,7 @@ A realistic 5 × 5 km historical world for a phone, made by one beginner without
 | RSK-37 | Invented detail presented as fact | 3 | 5 | 15 | Labels V, S, R, F; "What is true" page | A claim without a source |
 | RSK-38 | Copyright in the USA | 2 | 5 | 10 | Facts only, original words; legal check before release | Text close to the book |
 | RSK-39 | Victims or villagers shown without respect | 3 | 5 | 15 | Kumaoni reader; no bodies in detail; the community may have living relatives | Reader objects |
-| RSK-40 | Store rejects violence | 2 | 4 | 8 | No gore, no reward for the tigress, honest rating form | Review message |
+| RSK-40 | Store rejects violence, or gives a higher age rating because people can be shot (D-29) | 3 | 4 | 12 | No gore, no reward, the mission ends, honest rating form | Review message |
 | RSK-41 | Gives the idea that hunting tigers is good | 3 | 4 | 12 | No trophy pose; epilogue on tigers since; village work never pays per kill | Tester feedback |
 | RSK-42 | Animal sounds without usable licence | 4 | 3 | 12 | Ask recordists; own recordings; fewer species | Priority 1 list unfilled |
 | RSK-43 | Animals behave stupidly | 3 | 4 | 12 | Few species, debug view, testers | "It cheated" |

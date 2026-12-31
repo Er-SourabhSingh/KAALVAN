@@ -55,7 +55,7 @@ A shot, for whatever reason, frightens everybody indoors.
 | R-23.05 | Nobody walks through a wall, a house or a closed door | Test: every way between two places stays inside the allowed areas |
 | R-23.06 | People look at the player within 6 m and talk within 3 m | Automatic run |
 | R-23.07 | The mission can be played from start to end | Automatic run on the PC with 0 errors |
-| R-23.08 | The rifle goes down when a person is in its line | Test with a person in the line |
+| R-23.08 | Replaced by SPEC-25, R-25.20 (D-29). Before: the rifle goes down when a person is in its line | - |
 | R-23.09 | The village at 90, 50 and 10 looks clearly different | Pictures; owner judges |
 | R-23.10 | 30 FPS on the test phones | Blocked until measured |
 

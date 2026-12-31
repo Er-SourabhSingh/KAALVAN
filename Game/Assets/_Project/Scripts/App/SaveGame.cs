@@ -11,10 +11,16 @@ namespace Kaalvan.App
         public int version = SaveGame.Version;
         public int mission = -1; // a GameMode; -1 when no mission is open
         public int step, fields, cartridges;
+        /// <summary>The number of the told mission, when mission is GameMode.Story.</summary>
+        public int told = -1;
         public float fear;
         public bool headman, woman;
         public float x, z, yaw;
         public string when = "";
+        // free roaming, apart from the missions
+        public bool roamed, shotgun;
+        public int annas, rifleRounds, shells, rawMeat, meat, bread;
+        public float food = 70f, water = 70f;
         /// <summary>Missions that were played to the end, by their number in MISSION_DESIGN.md.</summary>
         public int[] finished = Array.Empty<int>();
     }
@@ -31,7 +37,7 @@ namespace Kaalvan.App
         private static SaveData _now;
 
         public static SaveData Now => _now ??= Read();
-        public static bool CanContinue => Now.mission > (int)GameMode.Menu && Now.mission <= (int)GameMode.Hunt;
+        public static bool CanContinue => Now.mission == (int)GameMode.Village || Now.mission == (int)GameMode.Hunt || Now.mission == (int)GameMode.Story && Tales.Of(Now.told) != null;
 
         private static SaveData Read()
         {
@@ -99,12 +105,12 @@ namespace Kaalvan.App
 
         public static readonly Mission[] All =
         {
-            new Mission(0, "A Promise"), new Mission(1, "Four Marches"), new Mission(2, "The Road by Moonlight"), new Mission(3, "Closed Doors", GameMode.Village),
-            new Mission(4, "Meat and Trust"), new Mission(5, "What the Ravine Says"), new Mission(6, "The Woman Who Lost Her Voice"), new Mission(7, "Three Days"),
-            new Mission(8, "Twenty Men"), new Mission(9, "The Wrong Tracks"), new Mission(10, "Blue Beads"), new Mission(11, "The Beat", GameMode.Hunt),
-            new Mission(12, "Torches"), new Mission(13, "The Voice")
+            new Mission(0, "A Promise", GameMode.Story), new Mission(1, "Four Marches", GameMode.Story), new Mission(2, "The Road by Moonlight", GameMode.Story), new Mission(3, "Closed Doors", GameMode.Village),
+            new Mission(4, "Meat and Trust", GameMode.Story), new Mission(5, "What the Ravine Says", GameMode.Story), new Mission(6, "The Woman Who Lost Her Voice", GameMode.Story), new Mission(7, "Three Days", GameMode.Story),
+            new Mission(8, "Twenty Men", GameMode.Story), new Mission(9, "The Wrong Tracks", GameMode.Story), new Mission(10, "Blue Beads", GameMode.Story), new Mission(11, "The Beat", GameMode.Hunt),
+            new Mission(12, "Torches", GameMode.Story), new Mission(13, "The Voice", GameMode.Story)
         };
 
-        public static Mission Of(GameMode mode) => Array.Find(All, m => m.Mode == mode);
+        public static Mission Of(GameMode mode) => mode == GameMode.Story ? All[SaveGame.Now.told] : Array.Find(All, m => m.Mode == mode);
     }
 }

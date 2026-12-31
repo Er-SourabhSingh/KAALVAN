@@ -19,7 +19,7 @@ Start → Main menu ─ Continue / New story / Free roaming / Settings / Credits
                          └─ Pause (Resume, Save, Settings, Leave)
 ```
 
-Free roaming opens after M09. There is no character selection: the player is Corbett.
+Free roaming should open after M09. Until that mission exists it is open from the start. There is no character selection: the player is Corbett.
 
 ## 3. In the game
 
@@ -39,6 +39,8 @@ Free roaming opens after M09. There is no character selection: the player is Cor
 | Element | Behaviour |
 |---|---|
 | Health and stamina | Fade when full. Low health shows as slower movement and breath |
+| Food and water | Free roaming only (SPEC-27). Two small bars under the map; they blink red when low |
+| Words of people | Above the head of the speaker, with his role. In the middle of the picture when he is out of sight and speaks to the player |
 | **Heart** | No number. Heard, felt, and seen as a soft pulse at the screen edge |
 | **Cartridges** | Drawn one by one. Shown while aiming, loading or low |
 | Main button | One place that changes: Examine, Talk, Climb, Build, Load |
@@ -63,7 +65,7 @@ Free roaming opens after M09. There is no character selection: the player is Cor
 
 | Page | Content |
 |---|---|
-| Map | Hand-drawn. Shows places visited or told about. The player's place and direction are always shown (owner's wish, SPEC-24, R-24.20); there is also a small map in the corner |
+| Map | Hand-drawn. Shows places visited or told about. The player's place and direction are always shown (owner's wish, SPEC-24, R-24.20); there is also a small map in the corner. People and places of daily use have pictures, explained beside the map (SPEC-27) |
 | Story | Current mission in Corbett's words, earlier events, history notes |
 | Signs | Found signs, sketched, with animal, direction and freshness as the player judged |
 | Animals | Drawing, habits, where the vital areas lie, evidence label |
