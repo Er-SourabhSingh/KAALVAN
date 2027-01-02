@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -21,6 +22,9 @@ namespace Kaalvan.UI
         private float _wordsFor, _curtainWanted, _curtainSpeed = 1f, _curtainNow;
 
         public event Action AimTapped, FireTapped, LoadTapped, StoryTapped, ActTapped, SwapTapped;
+        /// <summary>One of the offered sentences was tapped.</summary>
+        public event Action<int> Chosen;
+        private RectTransform _choices;
         public bool Black => _curtainNow > 0.98f;
         public string TaskText => _task.text;
         /// <summary>The marked place, also for the map.</summary>
@@ -51,6 +55,7 @@ namespace Kaalvan.UI
             _act.Lit = true;
             _act.Tapped += () => ActTapped?.Invoke();
             _act.gameObject.SetActive(false);
+            _choices = UiFactory.Box("Choices", safe, new Vector2(0.5f, 1f), new Vector2(0f, -130f), new Vector2(820f, 620f));
             _markBox = UiFactory.Box("Mark", _canvas, Vector2.zero, Vector2.zero, new Vector2(160f, 70f));
             _markBox.pivot = Vector2.one * 0.5f;
             _mark = UiFactory.Label(_markBox, "", 28, TextAnchor.MiddleCenter);
@@ -72,6 +77,17 @@ namespace Kaalvan.UI
         }
 
         public void Task(string text) => _task.text = text;
+
+        /// <summary>A short list of sentences to choose from. Null takes it away.</summary>
+        public void Choose(List<int> which, List<string> words)
+        {
+            foreach (Transform old in _choices) Destroy(old.gameObject);
+            for (int i = 0; which != null && i < which.Count; i++)
+            {
+                int number = which[i];
+                UiFactory.Button(words[i], _choices, new Vector2(0.5f, 1f), new Vector2(0f, -i * 94f), new Vector2(820f, 84f), false, out _).Tapped += () => Chosen?.Invoke(number);
+            }
+        }
 
         /// <summary>Words above the head of the one who speaks. Words for the player are also read when the speaker is out of the picture.</summary>
         public void Speak(Transform who, float up, string text, float seconds, bool toPlayer)

@@ -1,11 +1,12 @@
 using System;
 using Kaalvan.Gameplay.Gorge;
+using Kaalvan.Gameplay.Signs;
 using UnityEngine;
 
 namespace Kaalvan.App
 {
     public enum Area { Pali, Gorge, Hunt, Valley }
-    public enum Do { Go, Look, Talk, Stay, Shoot, Card, Spot }
+    public enum Do { Go, Look, Talk, Stay, Shoot, Card, Spot, Order }
 
     /// <summary>One thing to do in a told mission.</summary>
     public sealed class Beat
@@ -15,6 +16,11 @@ namespace Kaalvan.App
         public float Within = 5f, Seconds, Pressure = 0.12f;
         public string Task = "", Who;
         public string[] Words = { };
+        /// <summary>What lies there (SPEC-30).</summary>
+        public Sign Sign;
+        public Beat Shows(Sign sign) { Sign = sign; return this; }
+        /// <summary>For Order: a word of help for each thing that should come next.</summary>
+        public string[] Hints = { };
         public bool Growl;
         /// <summary>After this the companion stays behind.</summary>
         public bool Leaves;
@@ -141,11 +147,22 @@ namespace Kaalvan.App
                 Beats = new[]
                 {
                     Go(18f, -56f, "Go down to the oaks", "Guide: Here, Sahib. We go no further."),
-                    Look(24f, -62f, "Look at the broken branch", "A fresh break. She was standing on this branch, with one foot low."),
-                    Look(31f, -64f, "Look at the soft earth by the ravine", "A pug mark, clear as a seal. A tigress, and a little past her best years."),
-                    Look(37f, -70f, "Look at the stones", "She lay here a long time and waited. The woman could not have seen her."),
-                    Look(28f, -76f, "Follow the marks into the ravine", "Something was dragged. Then it was carried."),
-                    Look(16f, -78f, "Search at the bottom", "A piece of dark cloth. You fold it, and you do not call the others at once."),
+                    Look(24f, -62f, "Look at the broken branch", "A fresh break. She was standing on this branch, with one foot low.").Shows(Sign.Branch),
+                    Look(27.5f, -59f, "Look at the stone below the oak", "A dark stain, long dry. It was over before she could cry out.").Shows(Sign.BloodStone),
+                    Look(31f, -64f, "Look at the soft earth by the ravine", "A pug mark, clear as a seal. A tigress, and a little past her best years.").Shows(Sign.ClearPrint),
+                    Look(37f, -70f, "Look at the stones", "She lay here a long time and waited. The woman could not have seen her.").Shows(Sign.Lair),
+                    Look(28f, -76f, "Follow the marks into the ravine", "Something was dragged. Then it was carried.").Shows(Sign.Drag),
+                    Look(16f, -78f, "Search at the bottom", "A piece of dark cloth. You fold it, and you do not call the others at once.").Shows(Sign.Cloth),
+                    new Beat
+                    {
+                        What = Do.Order, At = P(16f, -78f), Task = "What happened here? Put the signs in order",
+                        Words = new[] { "She lay by the stones and waited", "She crept over the soft earth", "The branch broke", "The stone was stained", "A load was dragged, then carried", "The cloth was left at the bottom" },
+                        Hints = new[]
+                        {
+                            "Before anything else, she needed patience.", "From the stones to the oak she left one clear print.", "The woman stood in the oak, with one foot low.",
+                            "Under the broken branch lies a stone.", "She did not stay under the oak.", "One thing is left, at the very end of the trail."
+                        }
+                    },
                     Talk("Brother", "Give the cloth to her brother", "Anything, Sahib. Even a little. She must reach the river.", ">It is hers. I am sorry.", "Then we can light the fire.")
                 },
                 Ending = "Eyes can be wrong. The ground is not.\nIt was a tigress, alone, and she has done this many times."
@@ -203,8 +220,8 @@ namespace Kaalvan.App
                 {
                     Talk("The herdsman", "Follow the path to the herdsman", "Over there, Sahib. The tigress! She took my cow.", ">I shall look."),
                     Look(34f, 6f, "Look at the dead animal", "Not a cow, a calf. And small teeth, close together."),
-                    Look(40f, 3f, "Look at the marks beside it", "A leopard. It has done nothing but eat. You leave it alone."),
-                    Look(74f, -4f, "Drink at the spring and look at the mud", "A tiger drank here some days ago. A big male. Not her."),
+                    Look(40f, 3f, "Look at the marks beside it", "A leopard. It has done nothing but eat. You leave it alone.").Shows(Sign.LeopardTracks),
+                    Look(74f, -4f, "Drink at the spring and look at the mud", "A tiger drank here some days ago. A big male. Not her.").Shows(Sign.OldTigerTracks),
                     Go(4f, 0f, "Go back before dark", "The light goes."),
                     Talk("The Tahsildar", "The Tahsildar has waited for you", "Not her, then.", ">No. And you should not walk home now. Four miles, in the dark.", "I have a lantern and one man. The people must see that somebody still uses this road.", "*He laughs, and goes.")
                 },
@@ -218,11 +235,11 @@ namespace Kaalvan.App
                 Beats = new[]
                 {
                     Talk("A villager", "Run to the people", "There. By the oak. She did not even cry out.", ">Stay together. Make no sound."),
-                    Look(6f, 4f, "Look under the oak", "Blood, and a string of blue beads, torn. You put them down again as they were."),
-                    Look(22f, -5f, "Follow the trail", "Long black hair on a blackthorn. She carried the girl high."),
-                    Look(40f, 6f, "Follow the trail downhill", "Nettles pressed flat, and still rising."),
+                    Look(6f, 4f, "Look under the oak", "Blood, and a string of blue beads, torn. You put them down again as they were.").Shows(Sign.Beads),
+                    Look(22f, -5f, "Follow the trail", "Long black hair on a blackthorn. She carried the girl high.").Shows(Sign.HairOnThorn),
+                    Look(40f, 6f, "Follow the trail downhill", "Nettles pressed flat, and still rising.").Shows(Sign.Nettles),
                     Talk("Your companion", "Your companion is afraid", "It is on the left. No. Behind us.", ">Climb on this rock and stay there. Do not come down before I call.", "And if you do not call?").Stays(),
-                    Look(62f, -7f, "Go on alone, to the pool", "The water is still red, and still moving. You are very close."),
+                    Look(62f, -7f, "Go on alone, to the pool", "The water is still red, and still moving. You are very close.").Shows(Sign.WetTracks),
                     new Beat { What = Do.Stay, At = P(62f, -7f), Seconds = 13f, Within = 8f, Pressure = 1f, Growl = true, Task = "Do not run. Face the bank", Words = new[] { "Earth trickles down from the bank above you.", "She is up there. She was about to jump.", "The fern moves. She goes." } },
                     new Beat { What = Do.Go, At = P(92f, 5f), Within = 5f, Pressure = 0.8f, Growl = true, Task = "Follow her over the rocks", Words = new[] { "Four hours. She growls ahead of you, and then she does not growl any more." } },
                     Look(100f, 0f, "Look over the valley from the ridge", "A ring of hills, a stream, one narrow way out. If enough men make enough noise...")

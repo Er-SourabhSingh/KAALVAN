@@ -5,7 +5,7 @@
 
 ## 1. Where the project stands
 
-The whole story can be played from mission 0 to mission 13. Three missions are in their full form. Eleven are a simple first form: walk, look, talk, wait, shoot.
+The whole story can be played from mission 0 to mission 13. Four missions are in their full form. Ten are a simple first form: walk, look, talk, wait, shoot.
 
 **The game has never been started on a real phone.** Every check so far ran in the Unity editor on the development PC. The gorge app also did not start in the emulator (BUG-0006). A test on the phone comes before anything else.
 
@@ -13,7 +13,9 @@ The whole story can be played from mission 0 to mission 13. Three missions are i
 |---|---|
 | M03 Closed Doors, M11 The Beat | Full form |
 | M04 Meat and Trust | Full form (SPEC-29), checked on the PC only |
-| M00, M01, M02, M05 to M10, M12, M13 | Simple form (SPEC-28) |
+| M05 What the Ravine Says | Full form (SPEC-30), checked on the PC only |
+| M09, M10 | Simple form, with visible signs (SPEC-30) |
+| M00, M01, M02, M06, M07, M08, M12, M13 | Simple form (SPEC-28) |
 | Free roaming: work, money, store, hunger, talk, map | Built (SPEC-26, SPEC-27) |
 | Animals, and shots that kill people and animals | Built (SPEC-25) |
 | Menu, saving, map, jumping, climbing, houses | Built (SPEC-24) |
@@ -30,7 +32,7 @@ Hours are rough guesses from the speed so far, for an AI assistant with a person
 | 1 | **Phone test** on the S24 Ultra, then on a phone with 4 GB. Owner installs the APK and sends a screenshot with the FPS (top left) | Owner | FPS, memory and start-up are written in TEST_EXECUTION_REPORT |
 | 2 | Repair what the phone shows. BUG-0006 is open, BUG-0007 is not checked | 3–6 h | The game starts and runs steadily on both phones |
 | 3 | M04 Meat and Trust in full (T-2803): built | Owner | Played by hand on a phone; retry after the last cartridge tried |
-| 4 | The other eleven missions in full, one by one | 20–30 h | See section 3 |
+| 4 | The other ten missions in full, one by one | 20–30 h | See section 3 |
 | 5 | Bait and machan in the forest, sold in the store; only in free roaming (T-2604) | with 6 and 7: 5–8 h | Can be bought, placed and used |
 | 6 | Movements for eating and drinking (T-2704) | | No more plain kneeling |
 | 7 | Night and evening light, sleep (T-2704) | | Better than the first moonlight of M02 |
@@ -50,16 +52,16 @@ SPEC-28 holds the short list. The goal for each is the table in MISSION_DESIGN.
 | M01 Four Marches | Dhari, Mornaula, Devidhura; six porters; making camp |
 | M02 The Road by Moonlight | Visible moon, sitting against the tree, night sounds, false alarms, lighting the fire |
 
-| M05 What the Ravine Says | Six signs one can see: broken branch, leaves, pug marks, drag mark, blood, cloth; putting them in order |
+
 | M06 The Woman Who Lost Her Voice | Her own model and gestures; her hut |
 | M07 Three Days | Changing daylight; a tree as a lookout |
 | M08 Twenty Men | Longer road, up to thirty people, drawn pictures for the travellers' tale |
-| M09 The Wrong Tracks | Bungalow, calf, leopard and tiger tracks to compare, lantern at dusk |
-| M10 Blue Beads | Visible trail, beads, pool, falling earth, 30-foot rock |
+| M09 The Wrong Tracks | Bungalow, calf, lantern at dusk |
+| M10 Blue Beads | Pool, falling earth, 30-foot rock |
 | M12 Torches | A crowd, torches at night, carrying her up the hill |
 | M13 The Voice | The skin, her gestures, a final scene |
 
-Today all "Look" signs are only words. Models of tracks, blood, beads and cloth would improve M05, M09 and M10 together, so they are a good first shared step now.
+Signs on the ground are made in `Gameplay/Signs/SignField.cs`. A "Look" step gets one with `.Shows(Sign.X)` in `Tales.cs`. Other "Look" steps are still only words.
 
 ## 4. Rules that must not be broken
 
@@ -129,4 +131,4 @@ StoryCheck puts the player at each place. It proves that the missions can be fin
 
 1. Ask the owner for the phone screenshot and FPS.
 2. If the game does not start or is slow, repair that first.
-3. Otherwise build the visible signs of SPEC-30 (tracks, blood, beads, cloth) for M05, M09 and M10.
+3. Otherwise write `SPEC-31` for the rest of M10 or M09 and build it.

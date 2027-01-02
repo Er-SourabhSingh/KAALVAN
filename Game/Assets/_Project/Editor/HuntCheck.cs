@@ -46,7 +46,7 @@ namespace Kaalvan.Editor
         private static void Begin()
         {
             GorgeBootstrap.First = GameMode.Hunt;
-            _deadline = EditorApplication.timeSinceStartup + 320;
+            _deadline = EditorApplication.timeSinceStartup + 1500; // long enough for a slow PC
             _failOnce = 1;
             Application.logMessageReceived += (text, stack, type) =>
             {

@@ -48,7 +48,7 @@ namespace Kaalvan.App
         [SerializeField] private AnimationClip[] kakarMoves; // in the order of KakarMoves
         [SerializeField] private Material kakar;
         [SerializeField] private SoundSet sounds;
-        [SerializeField] private Material water, smoke, steel, wood, bright, boulder;
+        [SerializeField] private Material water, smoke, steel, wood, bright, boulder, signFlat, signSolid;
         [SerializeField] private GameObject rifleModel, shotgunModel, martiniModel;
         [SerializeField] private Mesh boulderMesh;
         [SerializeField] private Texture menuPicture;
@@ -501,6 +501,7 @@ namespace Kaalvan.App
         {
             Story = gameObject.AddComponent<Teller>();
             Story.Initialise(_tale, Land, view, _player, _input, gunman, life, _forest, _fear, sounds, people);
+            Story.AddSigns(_field, signFlat, signSolid);
             if (_tale.Martini) Story.GiveMartini(Weapon(martiniModel, "Martini-Henry"));
             for (int i = 0; i < _tale.Ghooral; i++)
             {

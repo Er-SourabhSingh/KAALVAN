@@ -2,6 +2,23 @@
 
 One entry per working session, newest first: what was done, what was learned, what is next, hours spent.
 
+## 2027-01-02: Visible signs (SPEC-30)
+
+**Done**
+- Twelve signs that can be seen on the ground in M05, M09 and M10. After LOOK the view goes close to the sign and comes back.
+- M05 ends with a small puzzle: put the signs in order. A wrong order costs nothing.
+
+**Learned**
+- Pictures found again what the numbers did not: white squares, and his own body in front of the sign.
+- The time limits of the checks were made for a faster PC. They are now 25 to 30 minutes.
+
+**Known gaps**
+- `StoryCheck` stopped once at the first sign of M05 and passed the next time. The cause is not proved.
+- Nobody has played the signs by hand. They are not in APK build 8.
+
+**Next**
+- Phone test, then the rest of M09 and M10 (SPEC-31).
+
 ## 2027-01-02: Meat and Trust in full (SPEC-29)
 
 **Done**

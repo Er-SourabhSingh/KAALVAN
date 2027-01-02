@@ -2,7 +2,7 @@
 
 | Status | Stage | Depends on | Approved by / date |
 |---|---|---|---|
-| Draft | 4 | SPEC-28 | The handoff names this as the next shared step, and the owner asked on 2027-01-02 to go on with it. They have not yet read this detailed spec |
+| In Progress | 4 | SPEC-28 | The handoff names this as the next shared step, and the owner asked on 2027-01-02 to go on with it. They have not yet read this detailed spec |
 
 ## 1. Goal
 What the player looks at lies on the ground. Today every "Look" step is only words.
@@ -23,6 +23,7 @@ All signs are calculated in the game, with no downloaded files and no licence to
 | Mission | Step | What lies there |
 |---|---|---|
 | M05 | Broken branch | A snapped oak branch with a pale break, torn leaves |
+| M05 | Stone below the oak | A stone with a dark, dry stain |
 | M05 | Soft earth | Bare earth with one clear print of the tigress, and a line of weaker ones |
 | M05 | Stones | Flattened grass where she lay |
 | M05 | Into the ravine | Drag mark that ends; then only her tracks |
@@ -38,8 +39,8 @@ All signs are calculated in the game, with no downloaded files and no licence to
 
 | ID | Requirement | Acceptance criteria |
 |---|---|---|
-| R-30.01 | At every step of section 4 the sign can be seen from where "LOOK" is offered | StoryCheck takes a picture of each; owner judges |
-| R-30.02 | No plant or rock covers a sign, and no sign floats or sinks | StoryCheck: every corner is 0 to 2 cm above the ground |
+| R-30.01 | At every step of section 4 the sign can be seen from where "LOOK" is offered | StoryCheck takes a picture of each; owner judges. His own body hid the signs, so after "LOOK" the view bends down to the sign for about 4 s and comes back |
+| R-30.02 | No plant or rock covers a sign, and no sign floats or sinks | StoryCheck: every corner of a flat sign is 0 to 2 cm above the ground, and no tree or rock stands on it. Grass and small plants are taken away round it |
 | R-30.03 | Tracks show no claws, four toes and one pad. Left and right prints differ | Picture |
 | R-30.04 | The three cats differ in size: leopard, tigress, male tiger | Test on the sizes |
 | R-30.05 | No body, and no part of one, is ever shown. Blood is small and dark | Owner judges |
@@ -58,13 +59,14 @@ All signs are calculated in the game, with no downloaded files and no licence to
 
 These come from general knowledge, not from a source in HISTORICAL_RESEARCH. They must be checked against a field guide before release.
 
-Order in M05: she lies in wait at the stones, comes over the soft earth, the branch breaks, the drag mark, the cloth at the bottom.
+Order in M05: she lies in wait at the stones, comes over the soft earth, the branch breaks, the stone is stained, the drag mark, the cloth at the bottom.
 
-## 7. Open question
-M05 has five signs to find, and MISSION_DESIGN asks for six. Proposal: blood on a stone below the oak as the sixth.
+## 7. Decided while building
+M05 had five signs and MISSION_DESIGN asks for six, so a stained stone below the oak was added. The owner may still change this.
 
 ## 8. Change history
 
 | Date | Change | Approved |
 |---|---|---|
 | 2027-01-02 | First version | See above |
+| 2027-01-02 | Sixth sign in M05; the view bends down to a sign | See above |

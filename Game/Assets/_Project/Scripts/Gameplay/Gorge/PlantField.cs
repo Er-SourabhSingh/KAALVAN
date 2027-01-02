@@ -55,6 +55,20 @@ namespace Kaalvan.Gameplay.Gorge
 
         public void SetQuality(QualityProfile quality) => _quality = quality;
 
+        /// <summary>Takes grass and small plants away, so that a sign on the ground can be seen (SPEC-30).</summary>
+        public void ClearAround(Vector2 at, float radius)
+        {
+            foreach (Cell cell in _cells)
+            {
+                if (Mathf.Abs(cell.centre.x - at.x) > CellSize / 2f + radius || Mathf.Abs(cell.centre.z - at.y) > CellSize / 2f + radius) continue;
+                for (int p = 0; p < _set.plants.Length; p++)
+                {
+                    if (_set.plants[p].kind != PlantSet.Kind.Grass && _set.plants[p].kind != PlantSet.Kind.Small) continue;
+                    cell.places[p].RemoveAll(m => (new Vector2(m.m03, m.m23) - at).sqrMagnitude < radius * radius);
+                }
+            }
+        }
+
         /// <summary>The same seed always gives the same forest, on every quality level.</summary>
         private Cell Fill(Land land, int i, int j, int seed, bool walked)
         {

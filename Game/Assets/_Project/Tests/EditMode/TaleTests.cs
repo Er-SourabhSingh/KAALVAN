@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Kaalvan.App;
 using Kaalvan.Gameplay.Gorge;
+using Kaalvan.Gameplay.Signs;
 using NUnit.Framework;
 
 namespace Kaalvan.Tests
@@ -38,6 +39,48 @@ namespace Kaalvan.Tests
                 }
                 Assert.AreEqual(t.Cast.Length, t.Cast.Select(a => a.Id).Distinct().Count());
             }
+        }
+
+        [Test]
+        public void TheSignsOfTheStoryLieAtTheirSteps()
+        {
+            Assert.AreEqual(6, Tales.Of(5).Beats.Count(b => b.Sign != Sign.None));
+            Assert.AreEqual(2, Tales.Of(9).Beats.Count(b => b.Sign != Sign.None));
+            Assert.AreEqual(4, Tales.Of(10).Beats.Count(b => b.Sign != Sign.None));
+            foreach (Tale t in Tales.All)
+                foreach (Beat b in t.Beats)
+                {
+                    if (b.Sign != Sign.None) Assert.AreEqual(Do.Look, b.What);
+                    if (b.What == Do.Order) Assert.AreEqual(b.Words.Length, b.Hints.Length);
+                }
+        }
+
+        [Test]
+        public void TheThreeCatsCanBeToldApart()
+        {
+            Assert.Less(Cat.Leopard.Wide * 1.3f, Cat.Tigress.Wide);
+            Assert.Less(Cat.Tigress.Wide * 1.15f, Cat.Tiger.Wide);
+            Assert.Less(Cat.Leopard.Step, Cat.Tigress.Step);
+            Assert.Less(Cat.Tigress.Step, Cat.Tiger.Step);
+        }
+
+        [Test]
+        public void SignsArePutInOrderAndAWrongChoiceCostsNothing()
+        {
+            Beat b = Tales.Of(5).Beats.First(o => o.What == Do.Order);
+            var order = new SignOrder(b.Words);
+            CollectionAssert.AreEquivalent(Enumerable.Range(0, b.Words.Length), order.Left());
+            CollectionAssert.AreNotEqual(Enumerable.Range(0, b.Words.Length), order.Left());
+            Assert.IsFalse(order.Choose(3));
+            Assert.AreEqual(0, order.Found);
+            for (int i = 0; i < b.Words.Length; i++)
+            {
+                Assert.IsFalse(order.Done);
+                Assert.IsTrue(order.Choose(i));
+                CollectionAssert.DoesNotContain(order.Left(), i);
+            }
+            Assert.IsTrue(order.Done);
+            Assert.IsFalse(order.Choose(0));
         }
 
         [Test]

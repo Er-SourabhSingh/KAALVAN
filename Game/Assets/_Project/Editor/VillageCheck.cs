@@ -52,7 +52,7 @@ namespace Kaalvan.Editor
         {
             _looks = SessionState.GetBool(OnlyLooks, false);
             GorgeBootstrap.First = GameMode.Village;
-            _deadline = EditorApplication.timeSinceStartup + (_looks ? 200 : 560);
+            _deadline = EditorApplication.timeSinceStartup + (_looks ? 600 : 1800); // long enough for a slow PC
             Application.logMessageReceived += (text, stack, type) =>
             {
                 if (stack.Contains("UnityEditor.Search")) return;

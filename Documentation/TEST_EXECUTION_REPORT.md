@@ -94,6 +94,14 @@ Add one row per execution. Never edit old rows; a retest is a new row.
 | 2027-01-02 | Editor | Second PC, 4 GB | `AbilityCheck`, third run, Low quality on PCs under 6 GB | Passed | 0 errors, 0 failed, all points from menu to going on | AI |
 | 2027-01-02 | `KAALVAN-gorge.apk` 0.3.0 (8) | Second PC, 4 GB | Build with M04, inside Unity | Failed | The last step (Gradle) may take 4 GB of memory, which this PC does not have | AI |
 | 2027-01-02 | `KAALVAN-gorge.apk` 18:22, 0.3.0 (8) | Second PC, 4 GB | The same build, last step again by hand with 1.5 GB | Passed | 100.7 MB, arm64, Android 10 or newer, signature and file are whole. Never started on a phone. Signed with the test key of this PC, so an older copy from another PC must be removed from the phone first | AI |
+| 2027-01-02 | Editor | Second PC, 4 GB | `StoryCheck` M05, M09, M10 with signs (SPEC-30), first run | Failed | 2 wrong: a rock lay on the leopard tracks, 5288 triangles in M10. The signs were white squares in the pictures | AI |
+| 2027-01-02 | Editor | Second PC, 4 GB | The same, second and third run | Passed | 0 errors, 0 wrong; 3660, 864 and 4628 triangles. In the second run his body hid the signs, so the view now goes close to them; all 12 pictures of the third run were looked at | AI |
+| 2027-01-02 | Editor | Second PC, 4 GB | EditMode tests with the signs | Passed | 138 of 138 | AI |
+| 2027-01-02 | Editor | Second PC, 4 GB | `StoryCheck` M00 to M04, `RoamCheck`, `AbilityCheck`, `GorgeCheck` with the signs | Passed | 0 errors, 0 wrong, 0 failed | AI |
+| 2027-01-02 | Editor | Second PC, 4 GB | `HuntCheck`, `VillageCheck`, `StoryCheck` M05 to M13, first run | Failed | All three reached their time limit without an error; in `HuntCheck` the start alone took 256 of 320 s. Limits raised | AI |
+| 2027-01-02 | Editor | Second PC, 4 GB | `HuntCheck` and `VillageCheck` again | Passed | 0 errors; 1 planned retry, 4 shots; 0 frames outside the allowed places | AI |
+| 2027-01-02 | Editor | Second PC, 4 GB | `StoryCheck` M05 to M13, second run | Failed | Reported that M05 hangs at the broken branch. Probably the PC stood still for more than 45 s, but this is not proved. The check now counts one frame as 1 s at most and writes down frames over 10 s | AI |
+| 2027-01-02 | Editor | Second PC, 4 GB | `StoryCheck` M05 to M13, third run | Passed | 0 errors, 0 wrong. No frame over 10 s, so the cause of the second run stays open. Nobody has played the signs by hand or on a phone | AI |
 
 ## Performance history
 

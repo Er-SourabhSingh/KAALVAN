@@ -466,6 +466,16 @@ namespace Kaalvan.Editor
             water.SetTexture("_Foam", Picture(Haven + "mossy_rock/mossy_rock_Diffuse.jpg"));
             Set("water", water);
             Set("smoke", Material("Smoke", "Kaalvan/Smoke"));
+            Set("signFlat", Material("SignFlat", "Kaalvan/Sign"));
+            Material solid = Material("SignSolid", "Kaalvan/Sign");
+            solid.EnableKeyword("_SOLID");
+            solid.SetFloat("_Solid", 1f);
+            solid.SetFloat("_From", 1f);
+            solid.SetFloat("_To", 0f);
+            solid.SetFloat("_Write", 1f);
+            solid.SetFloat("_Nearer", 0f);
+            solid.renderQueue = 2951; // after the flat signs, which may lie under it
+            Set("signSolid", solid);
             Set("steel", GunMaterial("GunSteel", null, new Color(0.055f, 0.06f, 0.07f), 0.75f));
             Set("wood", GunMaterial("GunWood", Picture(Haven + "pine_bark/pine_bark_Diffuse.jpg"), new Color(0.20f, 0.105f, 0.05f), 0.4f));
             Set("bright", GunMaterial("GunBright", null, new Color(0.85f, 0.80f, 0.66f), 0.3f));

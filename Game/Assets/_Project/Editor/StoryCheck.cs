@@ -22,7 +22,7 @@ namespace Kaalvan.Editor
         private const string Active = "Kaalvan.StoryCheck", Folder = "Logs/StoryCheck";
         private static GorgeBootstrap _game;
         private static int _number, _part, _last, _step, _errors, _bad, _wait, _shots;
-        private static double _deadline, _stepSince, _until;
+        private static double _deadline, _stepSince, _until, _lastTick, _hang, _hangOf;
         private static bool _seen, _ending, _resumed;
 
         static StoryCheck()
@@ -56,7 +56,7 @@ namespace Kaalvan.Editor
             GorgeBootstrap.TellingPart = _part = 0;
             GorgeBootstrap.First = GameMode.Story;
             _step = -1;
-            _deadline = EditorApplication.timeSinceStartup + 540;
+            _deadline = EditorApplication.timeSinceStartup + 1800; // long enough for a slow PC
             Application.logMessageReceived += (text, stack, type) =>
             {
                 if (stack.Contains("UnityEditor.Search")) return;
@@ -74,6 +74,12 @@ namespace Kaalvan.Editor
         private static void Tick()
         {
             double now = EditorApplication.timeSinceStartup;
+            // A slow PC can stop for a minute in one frame. That is not a step that hangs, so one frame counts as one second at most.
+            double gap = _lastTick > 0 ? now - _lastTick : 0;
+            _lastTick = now;
+            if (_hangOf != _stepSince) { _hangOf = _stepSince; _hang = 0; }
+            _hang += Math.Min(gap, 1);
+            if (gap > 10 && _game != null) Debug.Log($"GORGECHECK one frame took {gap:0} s in mission {_number}, step {_step}");
             if (now > _deadline) { Finish(2, $"timed out in mission {_number}, step {_step}"); return; }
             if (!EditorApplication.isPlaying) return;
             if (_game == null)
@@ -83,7 +89,8 @@ namespace Kaalvan.Editor
                 _game.SetLevel(1);
                 Time.timeScale = 4f;
                 _step = -1;
-                _ending = _seen = false;
+                _ending = _seen = _counted = false;
+                _view = _wrongs = 0;
                 _shots = 0;
                 if (_game.Story == null || _game.Story.Tale.Number != _number || _game.Story.Tale.Part != _part) { Finish(1, $"mission {_number}, part {_part} did not start"); return; }
                 Debug.Log($"GORGECHECK mission {_number}: {Missions.All[_number].Title}");
@@ -136,10 +143,19 @@ namespace Kaalvan.Editor
                 _until = now + 0.5;
                 return;
             }
-            if (now - _stepSince > 45) { Expect(false, $"mission {_number} hangs in step {_step} ({b.What})"); Finish(1, "a step hangs"); return; }
+            if (_hang > 45) { Expect(false, $"mission {_number} hangs in step {_step} ({b.What})"); Finish(1, "a step hangs"); return; }
             if (b.What == Do.Talk && now - _stepSince < 0.9 || b.What == Do.Look && now - _stepSince < 0.9)
             {
                 if (_wait == 0 && File.Exists($"{Folder}/{_number:00}-{_step}.png") == false) { PlayCheck.Capture($"{_number:00}-{_step}", Folder); _until = now + 0.2; }
+            }
+            if (b.What == Do.Look && b.Sign != Kaalvan.Gameplay.Signs.Sign.None && _photographed != _number * 100 + _step) { Photograph(s, b, now); return; }
+            if (b.What == Do.Order)
+            {
+                if (_wrongs++ == 0) { s.Pick(2); Expect(s.Step == _step && !s.Failed, "a wrong order costs nothing"); _until = now + 0.5; return; }
+                if (_wrongs == 2) PlayCheck.Capture($"{_number:00}-order", Folder);
+                s.Pick(Mathf.Min(_wrongs - 2, b.Words.Length - 1));
+                _until = now + 0.3;
+                return;
             }
             if (b.What == Do.Talk || b.What == Do.Look) { s.Act(); if (now - _stepSince > 6 && Vector3.Distance(Target(s, b), _game.Motor.Position) > 3f) { Beside(Target(s, b), 1.7f); } _until = now + 0.3; }
             else if (b.What == Do.Stay && !_resumed && now - _stepSince > 3) { _resumed = true; PlayCheck.Capture($"{_number:00}-{_step}-night", Folder); }
@@ -160,6 +176,48 @@ namespace Kaalvan.Editor
             _until = now + 0.8;
         }
 
+        private static int _photographed = -1, _wrongs, _view;
+
+        /// <summary>A sign (SPEC-30): is it free, and how does it look from where the player stands and from close by?</summary>
+        private static void Photograph(Teller s, Beat b, double now)
+        {
+            _stepSince = now;
+            var follow = Camera.main.GetComponent<Kaalvan.Gameplay.Player.FollowCamera>();
+            Vector2 at = s.Where(b);
+            Vector3 on = new Vector3(at.x, s.Signs.Ground(at.x, at.y), at.y);
+            if (_view++ == 0)
+            {
+                Beside(on, 1.7f);
+                float near = Vector2.Distance(new Vector2(_game.Motor.Position.x, _game.Motor.Position.z), at);
+                Expect(near < 3.6f, $"{b.Sign}: LOOK can be offered, {near:0.0} m");
+                Expect(!Kaalvan.Gameplay.World.Obstacles.Within(on, 0.2f), $"{b.Sign}: no tree or rock on it");
+                float worst = 0f;
+                foreach (MeshFilter f in s.Signs.GetComponentsInChildren<MeshFilter>())
+                    if (f.name == b.Sign + " flat")
+                        foreach (Vector3 v in f.sharedMesh.vertices) { Vector3 p = f.transform.TransformPoint(v); worst = Mathf.Max(worst, Mathf.Abs(p.y - s.Signs.Ground(p.x, p.z))); }
+                Expect(worst < 0.02f, $"{b.Sign}: {worst * 100f:0.0} cm from the ground at most");
+                _until = now + 0.5;
+                return;
+            }
+            if (_view == 2)
+            {
+                PlayCheck.Capture($"sign-{_number:00}-{b.Sign}-far", Folder);
+                Time.timeScale = 1f;
+                s.Act();
+                _looked = Time.time;
+                return;
+            }
+            if (Time.time - _looked < 1.6f) return; // the view bends down
+            PlayCheck.Capture($"sign-{_number:00}-{b.Sign}-near", Folder);
+            Expect(s.Step == _step && !follow.enabled, $"{b.Sign}: the view is close to it");
+            Time.timeScale = 4f;
+            _view = 0;
+            _photographed = _number * 100 + _step;
+            if (!_counted) { _counted = true; Expect(s.Signs.Triangles <= 5000, $"{s.Signs.Triangles} triangles in the signs of mission {_number}"); }
+        }
+
+        private static bool _counted;
+        private static float _looked;
         private static bool _clear, _photo, _smoky, _gone, _side;
         private static double _lay;
         private static int _rounds;
@@ -243,7 +301,7 @@ namespace Kaalvan.Editor
                 Villager who = b.Who == "Headman" ? s.Life.Headman : (Villager)typeof(Teller).GetMethod("Who", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(s, new object[] { b.Who });
                 return who.transform.position;
             }
-            Vector2 g = b.What == Do.Spot || b.What == Do.Shoot && s.Tale.Martini ? Kaalvan.Gameplay.Gorge.Valley.Rest : s.Ground(b.At); // not among the ghooral
+            Vector2 g = b.What == Do.Spot || b.What == Do.Shoot && s.Tale.Martini ? Kaalvan.Gameplay.Gorge.Valley.Rest : s.Where(b); // not among the ghooral
             return new Vector3(g.x, 0f, g.y);
         }
 

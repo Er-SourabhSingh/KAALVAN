@@ -19,7 +19,7 @@ Status order: `Draft` → `In Review` → `Approved` → `In Progress` → `Veri
 | [SPEC-27](SPEC-27_Living_In_Pali.md) | Food, water, talk, places on the map | Full | In Review |
 | [SPEC-28](SPEC-28_Told_Missions.md) | The whole story in simple steps | First form | In Review |
 | [SPEC-29](SPEC-29_Meat_And_Trust.md) | Meat and Trust (M04) | Full | In Progress |
-| [SPEC-30](SPEC-30_Visible_Signs.md) | Visible signs (M05, M09, M10) | Full | Draft |
+| [SPEC-30](SPEC-30_Visible_Signs.md) | Visible signs (M05, M09, M10) | Full | In Progress |
 | [SPEC-01](SPEC-01_Project_Foundation.md) | Project foundation | Full | Superseded |
 | [SPEC-02](SPEC-02_Player_Foundation.md) | Player | Full | Superseded |
 | [SPEC-03](SPEC-03_Mobile_Controls.md) | Mobile controls | Full | Superseded |

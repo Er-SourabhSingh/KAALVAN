@@ -4,6 +4,11 @@ Changes to the game and its documents. Versions: `0.<milestone>.<fix>` before re
 
 ## [Unreleased]
 
+### Visible signs (SPEC-30)
+- 2027-01-02: In What the Ravine Says, The Wrong Tracks and Blue Beads the signs lie on the ground: tracks of a tigress, a leopard and a large tiger, a broken branch, a stained stone, a drag mark, cloth, beads, hair on a thorn bush and pressed nettles.
+- 2027-01-02: LOOK brings the view close to the sign for a moment.
+- 2027-01-02: At the end of What the Ravine Says the player puts six signs in the right order. A wrong choice gives a hint.
+
 ### Meat and Trust in full (SPEC-29)
 - 2027-01-02: Mission 4 is played in a real valley. Corbett climbs down to a pine, lies down, and shoots at three ghooral about 200 yards away across the valley.
 - 2027-01-02: New rifle, the old Martini-Henry: one cartridge at a time, and black powder smoke that hides the target after each shot.

@@ -6,6 +6,7 @@ using Kaalvan.Gameplay.Gorge;
 using Kaalvan.Gameplay.Hunt;
 using Kaalvan.Gameplay.People;
 using Kaalvan.Gameplay.Player;
+using Kaalvan.Gameplay.Signs;
 using Kaalvan.Gameplay.Sound;
 using Kaalvan.Gameplay.Village;
 using Kaalvan.Gameplay.World;
@@ -38,6 +39,8 @@ namespace Kaalvan.App
         private string _why;
         private int _line = -1, _said, _down;
         private bool _card, _done;
+        private SignOrder _order;
+        private readonly Dictionary<Beat, Vector2> _lies = new Dictionary<Beat, Vector2>();
 
         public Tale Tale { get; private set; }
         public int Step { get; private set; }
@@ -59,11 +62,12 @@ namespace Kaalvan.App
             Tale = tale; _land = land; _view = view; _player = player; _input = input; _gun = gun; _life = life; _forest = forest; _fear = fear; _sounds = sounds;
             _hud = new GameObject("Story UI").AddComponent<HuntHud>();
             _hud.Initialise();
-            _hud.AimTapped += () => _gun.SetAim(!_gun.Aiming);
+            _hud.AimTapped += () => { if (_bent < 0f) _gun.SetAim(!_gun.Aiming); }; // not while he bends down to a sign
             _hud.FireTapped += _gun.Fire;
             _hud.LoadTapped += _gun.Load;
             _hud.StoryTapped += Next;
             _hud.ActTapped += Act;
+            _hud.Chosen += Pick;
             _gun.Fired += Shot;
             _gun.Restart(tale.Cartridges);
             _voice = new GameObject("She").AddComponent<AudioSource>();
@@ -88,6 +92,48 @@ namespace Kaalvan.App
         }
 
         public void AddGame(KakarBrain animal) => _game.Add(animal);
+
+        public SignField Signs { get; private set; }
+
+        /// <summary>Lays what can be seen at the places of this tale. A sign points to the next one.</summary>
+        public void AddSigns(PlantField plants, Material flat, Material solid)
+        {
+            if (!System.Array.Exists(Tale.Beats, b => b.Sign != Sign.None)) return;
+            Signs = new GameObject("Signs").AddComponent<SignField>();
+            Signs.Initialise(_land, plants, flat, solid);
+            for (int i = 0; i < Tale.Beats.Length; i++)
+            {
+                Beat b = Tale.Beats[i];
+                if (b.Sign == Sign.None) continue;
+                Vector2 at = Ground(b.At), to = at + Vector2.up;
+                at = Signs.Bed(at);
+                for (int k = i + 1; k < Tale.Beats.Length; k++) if (Tale.Beats[k].What == Do.Look || Tale.Beats[k].What == Do.Go) { to = Ground(Tale.Beats[k].At); break; }
+                _lies[b] = at;
+                Signs.Add(b.Sign, at, to - at);
+            }
+        }
+
+        /// <summary>The place of a step on the map. A sign lies a little aside when a tree stands there.</summary>
+        public Vector2 Where(Beat b) => _lies.TryGetValue(b, out Vector2 at) ? at : Ground(b.At);
+        private float Away(Beat b) => Vector2.Distance(Where(b), new Vector2(_player.Position.x, _player.Position.z));
+
+        /// <summary>One of the things that the player can put next (R-30.06).</summary>
+        public void Pick(int which)
+        {
+            if (_order == null || _done || _card || Failed) return;
+            Beat b = Now;
+            if (!_order.Choose(which)) { Say(b.Hints[_order.Found]); return; }
+            Say($"{_order.Found}. {b.Words[which]}.");
+            ShowChoices();
+            if (_order.Done) Finish(2.5f);
+        }
+
+        private void ShowChoices()
+        {
+            if (_order == null || _order.Done) { _hud.Choose(null, null); return; }
+            List<int> left = _order.Left();
+            _hud.Choose(left, left.ConvertAll(i => Now.Words[i]));
+        }
 
         public void GiveMartini(GameObject rifle)
         {
@@ -177,6 +223,8 @@ namespace Kaalvan.App
             _seen = _empty = 0f;
             Beat b = Now;
             _hud.Task(b.Task);
+            _order = b.What == Do.Order ? new SignOrder(b.Words) : null;
+            ShowChoices();
             if (b.What != Do.Card) return;
             _card = _done = true;
             _hud.OfferAct(null);
@@ -193,6 +241,7 @@ namespace Kaalvan.App
 
         private void Forward()
         {
+            ComeUp();
             Step++;
             if (Step >= Tale.Beats.Length) { End(); return; }
             Changed?.Invoke();
@@ -236,7 +285,7 @@ namespace Kaalvan.App
             if (_hud.Black || _card || _done || _gun.Aiming || _line >= 0 || b == null) return null;
             if (b.What == Do.Talk) return Near(Who(b.Who)) ? "TALK" : null;
             if (b.What == Do.Shoot && Tale.Martini) return !_player.Prone && !_gun.Loading && Away(Valley.Rest) < 3f ? "DOWN" : null;
-            return b.What == Do.Look && Away(b.At) < LookWithin ? "LOOK" : null;
+            return b.What == Do.Look && Away(b) < LookWithin ? "LOOK" : null;
         }
 
         public void Act()
@@ -262,7 +311,48 @@ namespace Kaalvan.App
                 if (!_input.CrouchOn) { _input.ToggleCrouch(); _kneel = 2.4f; }
                 Say(Now.Words[0]);
                 Finish(Reading(Now.Words[0]));
+                if (_lies.ContainsKey(Now)) { BendDown(Now); _wait = Mathf.Max(_wait, 3.6f); }
             }
+        }
+
+        private Vector3 _bentFrom, _bentTo, _sees;
+        private Quaternion _turnedFrom;
+        private float _bent = -1f;
+
+        /// <summary>The view goes close to the sign for a moment; his own body does not stand before it (R-30.01).</summary>
+        private void BendDown(Beat b)
+        {
+            Vector2 at = Where(b);
+            (float eye, float aim) = SignField.Closer(b.Sign);
+            var on = new Vector3(at.x, Signs.Ground(at.x, at.y), at.y);
+            Vector3 back = _player.Position - on;
+            back.y = 0f;
+            back = back.magnitude > 0.1f ? back.normalized : -_player.transform.forward;
+            _sees = on + Vector3.up * aim;
+            _bentTo = on + back * (eye * 0.75f);
+            _bentTo.y = Mathf.Max(on.y, Signs.Ground(_bentTo.x, _bentTo.z)) + eye;
+            _bentFrom = _view.transform.position;
+            _turnedFrom = _view.transform.rotation;
+            _view.GetComponent<FollowCamera>().enabled = false;
+            foreach (Renderer r in _player.GetComponentsInChildren<Renderer>(true)) r.forceRenderingOff = true;
+            _bent = 0f;
+        }
+
+        private void ComeUp()
+        {
+            if (_bent < 0f) return;
+            _bent = -1f;
+            _view.GetComponent<FollowCamera>().enabled = true;
+            foreach (Renderer r in _player.GetComponentsInChildren<Renderer>(true)) r.forceRenderingOff = false;
+        }
+
+        private void LateUpdate()
+        {
+            if (_bent < 0f) return;
+            _bent = Mathf.Min(1f, _bent + Time.deltaTime / 0.7f);
+            float t = Mathf.SmoothStep(0f, 1f, _bent);
+            Vector3 eye = Vector3.Lerp(_bentFrom, _bentTo, t);
+            _view.transform.SetPositionAndRotation(eye, Quaternion.Slerp(_turnedFrom, Quaternion.LookRotation(_sees - _bentTo), t));
         }
 
         private void Shot(Ray line)
@@ -279,11 +369,13 @@ namespace Kaalvan.App
         private void Fail(string now, string why)
         {
             Failed = true;
+            ComeUp();
             _failedFor = 0f;
             _why = why;
             _gun.SetAim(false);
             _hud.Task("");
             _hud.OfferAct(null);
+            _hud.Choose(null, null);
             _hud.Say(now, 4f);
         }
 
@@ -321,7 +413,8 @@ namespace Kaalvan.App
                     Finish(b.Words.Length > 0 ? Reading(b.Words[0]) : 0f);
                     break;
                 case Do.Look:
-                    mark = Above(b.At, 0.6f);
+                    Vector2 w = Where(b);
+                    mark = new Vector3(w.x, _land.Height(w.x, w.y) + 0.6f, w.y);
                     break;
                 case Do.Talk:
                     if (_line < 0) mark = Who(b.Who).transform.position + Vector3.up * 2.1f;

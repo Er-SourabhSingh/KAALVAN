@@ -48,7 +48,7 @@ namespace Kaalvan.Editor
         private static void Begin()
         {
             GorgeBootstrap.First = GameMode.Roam;
-            _deadline = EditorApplication.timeSinceStartup + 520;
+            _deadline = EditorApplication.timeSinceStartup + 1500; // long enough for a slow PC
             Application.logMessageReceived += (text, stack, type) =>
             {
                 if (stack.Contains("UnityEditor.Search")) return;

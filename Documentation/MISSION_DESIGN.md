@@ -21,7 +21,7 @@
 | M12 | Torches | Calm the crowd; examine her teeth; follow the procession | Speak to the bereaved man | Broken right canines | No |
 | M13 | The Voice | Ride to Pali; climb to the hut | n/a | She speaks | No |
 
-**Built:** M03 and M11 in their full form on 2026-12-31, M04 on 2027-01-02 (SPEC-29). The other eleven are a simple first form (SPEC-28, with a list of what is missing); the table above is still the goal.
+**Built:** M03 and M11 in their full form on 2026-12-31, M04 (SPEC-29) and M05 (SPEC-30) on 2027-01-02. The other ten are a simple first form (SPEC-28, with a list of what is missing); the table above is still the goal.
 
 Each mission has a checkpoint at every objective. Planned length: 8 to 25 minutes each.
 
