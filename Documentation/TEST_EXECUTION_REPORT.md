@@ -92,6 +92,8 @@ Add one row per execution. Never edit old rows; a retest is a new row.
 | 2027-01-02 | Editor | Second PC, 4 GB | `AbilityCheck`, first run | Failed | 3 points (climbs, gets in, gets out). The check waited in real seconds at 1 FPS | AI |
 | 2027-01-02 | Editor | Second PC, 4 GB | `AbilityCheck`, second run, waits in game time | Failed | The 3 points are met; it reached its time limit of 20 min before border and saving | AI |
 | 2027-01-02 | Editor | Second PC, 4 GB | `AbilityCheck`, third run, Low quality on PCs under 6 GB | Passed | 0 errors, 0 failed, all points from menu to going on | AI |
+| 2027-01-02 | `KAALVAN-gorge.apk` 0.3.0 (8) | Second PC, 4 GB | Build with M04, inside Unity | Failed | The last step (Gradle) may take 4 GB of memory, which this PC does not have | AI |
+| 2027-01-02 | `KAALVAN-gorge.apk` 18:22, 0.3.0 (8) | Second PC, 4 GB | The same build, last step again by hand with 1.5 GB | Passed | 100.7 MB, arm64, Android 10 or newer, signature and file are whole. Never started on a phone. Signed with the test key of this PC, so an older copy from another PC must be removed from the phone first | AI |
 
 ## Performance history
 

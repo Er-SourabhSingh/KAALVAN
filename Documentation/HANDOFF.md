@@ -1,6 +1,6 @@
 # Handoff: What Is Done and What Is Left
 
-**Written:** 31 December 2026, version 0.3.0 (build 7). **Changed:** 2 January 2027, M04 is built in full; no APK with it yet.
+**Written:** 31 December 2026, version 0.3.0 (build 7). **Changed:** 2 January 2027, M04 is built in full; APK build 8 has it.
 **For:** whoever continues, a person or an AI assistant, without having seen the earlier work.
 
 ## 1. Where the project stands
@@ -63,7 +63,7 @@ Today all "Look" signs are only words. Models of tracks, blood, beads and cloth 
 
 ## 4. Rules that must not be broken
 
-- **Specification first.** Write or change a spec in `Documentation/Specs/` before code. The next free number is SPEC-30.
+- **Specification first.** Write or change a spec in `Documentation/Specs/` before code. The next free number is SPEC-31.
 - **No money.** Paid tools, assets or fees only after the owner says yes. Check every licence before an asset is used, and list it in ASSET_INVENTORY.
 - **Honest tests.** Never write "Passed" for something that was not run.
 - **The story follows the chapter.** All words are newly written; no sentence is copied from the book.
@@ -98,6 +98,8 @@ Unity -batchmode -projectPath Game -logFile Game/Logs/x.log <one of the lines be
 
 The checks write lines that begin with `GORGECHECK` into the log, and most save pictures in `Game/Logs/`. An `ArgumentOutOfRangeException` from the editor's own search is harmless. Do not change C# files while a check or build runs.
 
+**APK on a PC with 4 GB:** Unity's last step, Gradle, runs out of memory ("daemon disappeared"). Everything before it is kept. Go to `Game/Library/Bee/Android/Prj/IL2CPP/Gradle/launcher` and run the `java.exe` of Unity's OpenJDK: `-classpath <AndroidPlayer>/Tools/gradle/lib/gradle-launcher-9.3.1.jar org.gradle.launcher.GradleMain "-Dorg.gradle.jvmargs=-Xmx1536m -XX:+UseSerialGC" -Dorg.gradle.workers.max=2 -Dorg.gradle.parallel=false assembleRelease`. It takes about 4 minutes. Then copy `build/outputs/apk/release/launcher-release.apk` to `Game/Builds/KAALVAN-gorge.apk`.
+
 **Where things are** (`Game/Assets/_Project/Scripts/`)
 
 | File | Role |
@@ -127,4 +129,4 @@ StoryCheck puts the player at each place. It proves that the missions can be fin
 
 1. Ask the owner for the phone screenshot and FPS.
 2. If the game does not start or is slow, repair that first.
-3. Otherwise write `SPEC-30` for visible signs (tracks, blood, beads, cloth) and build them for M05, M09 and M10.
+3. Otherwise build the visible signs of SPEC-30 (tracks, blood, beads, cloth) for M05, M09 and M10.

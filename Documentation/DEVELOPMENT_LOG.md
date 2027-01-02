@@ -14,7 +14,7 @@ One entry per working session, newest first: what was done, what was learned, wh
 
 **Known gaps**
 - Going on from the pine after the last cartridge was not tried. Nobody has played M04 by hand.
-- No APK with M04: the Android NDK is missing on the new PC.
+- The APK with M04 (build 8) has not been started on a phone.
 
 **Next**
 - Phone test, then models of tracks, blood, beads and cloth for M05, M09 and M10.
