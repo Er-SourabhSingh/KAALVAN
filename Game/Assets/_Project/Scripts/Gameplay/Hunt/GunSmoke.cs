@@ -5,12 +5,13 @@ namespace Kaalvan.Gameplay.Hunt
     /// <summary>A short flash and a little grey smoke that the wind takes away.</summary>
     public sealed class GunSmoke : MonoBehaviour
     {
-        private ParticleSystem _smoke, _flash;
+        private ParticleSystem _smoke, _flash, _powder;
 
         public void Initialise(Material material)
         {
             _smoke = Make("Smoke", material, 1.6f, new Color(0.75f, 0.76f, 0.78f, 0.30f), 0.12f, 0.9f);
             _flash = Make("Flash", material, 0.05f, new Color(3f, 2.1f, 1.1f, 1f), 0.10f, 0.22f);
+            _powder = Make("Black powder", material, 2.4f, new Color(0.86f, 0.86f, 0.85f, 0.62f), 0.8f, 2.4f);
         }
 
         private ParticleSystem Make(string name, Material material, float life, Color colour, float from, float to)
@@ -44,8 +45,18 @@ namespace Kaalvan.Gameplay.Hunt
             return system;
         }
 
-        public void Puff(Vector3 mouth, Vector3 way)
+        /// <param name="powder">Black powder: a thick white cloud that hides the target for a moment.</param>
+        public void Puff(Vector3 mouth, Vector3 way, bool powder = false)
         {
+            for (int i = 0; powder && i < 26; i++)
+            {
+                float far = Random.value;
+                _powder.Emit(new ParticleSystem.EmitParams
+                {
+                    position = mouth + way * (0.2f + far * 2.2f),
+                    velocity = way * (1.1f * (1f - far)) + Random.insideUnitSphere * 0.3f + new Vector3(-0.3f, 0.12f, 0.1f)
+                }, 1);
+            }
             for (int i = 0; i < 14; i++)
             {
                 float far = Random.value;

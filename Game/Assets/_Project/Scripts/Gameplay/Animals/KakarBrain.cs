@@ -24,7 +24,11 @@ namespace Kaalvan.Gameplay.Animals
         private Vector3 _danger;
         private float _heading, _timer, _think, _bark, _fled, _steer;
         private Vector2 _middle;
-        private bool _hurt;
+        private bool _hurt, _farShot;
+
+        /// <summary>How far it runs from a shot that was fired a long way off: it cannot tell where the danger is (SPEC-29). 0 is the usual flight.</summary>
+        public float ShortFlight { get; set; }
+        private const float FarOff = 110f;
 
         public KakarSenses Senses { get; private set; }
         public KakarState State { get; private set; }
@@ -73,7 +77,13 @@ namespace Kaalvan.Gameplay.Animals
         private void Hear(Vector3 position, float radius)
         {
             if (Senses == null || Dead) return;
-            if (radius > 60f && Vector3.Distance(position, transform.position) < radius) { _danger = position; Senses.Feel(1f); return; } // a shot
+            if (radius > 60f && Vector3.Distance(position, transform.position) < radius) // a shot
+            {
+                _farShot = ShortFlight > 0f && Vector3.Distance(position, transform.position) > FarOff;
+                _danger = _farShot ? transform.position + Quaternion.Euler(0f, Random.value < 0.5f ? 90f : -90f, 0f) * (position - transform.position).normalized * 20f : position;
+                Senses.Feel(1f);
+                return;
+            }
             float fear = Senses.Sound(Vector3.Distance(position, transform.position), radius);
             if (fear <= 0f) return;
             Senses.Feel(fear);
@@ -167,7 +177,8 @@ namespace Kaalvan.Gameplay.Animals
                 _steer = 0.3f;
                 _heading = WayOut(_land, Flat(transform.position), Flat(_danger), _heading, _middle);
             }
-            if (_fled < _config.fleeDistance) return;
+            if (_fled < (_farShot ? ShortFlight : _config.fleeDistance)) return;
+            _farShot = false;
             _home = Flat(transform.position);
             Senses.Feel(1f);
             Senses.Feel(-0.08f); // still very afraid: it turns round and barks

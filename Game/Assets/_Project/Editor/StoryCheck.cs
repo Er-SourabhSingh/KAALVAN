@@ -4,6 +4,7 @@ using Kaalvan.App;
 using Kaalvan.Gameplay.Animals;
 using Kaalvan.Gameplay.Hunt;
 using Kaalvan.Gameplay.People;
+using Kaalvan.Gameplay.Player;
 using Kaalvan.Gameplay.Village;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -20,7 +21,7 @@ namespace Kaalvan.Editor
     {
         private const string Active = "Kaalvan.StoryCheck", Folder = "Logs/StoryCheck";
         private static GorgeBootstrap _game;
-        private static int _number, _last, _step, _errors, _bad, _wait, _shots;
+        private static int _number, _part, _last, _step, _errors, _bad, _wait, _shots;
         private static double _deadline, _stepSince, _until;
         private static bool _seen, _ending, _resumed;
 
@@ -52,6 +53,7 @@ namespace Kaalvan.Editor
             _number = Option("-taleFrom", 0);
             _last = Option("-taleTo", 13);
             GorgeBootstrap.Telling = _number;
+            GorgeBootstrap.TellingPart = _part = 0;
             GorgeBootstrap.First = GameMode.Story;
             _step = -1;
             _deadline = EditorApplication.timeSinceStartup + 540;
@@ -83,7 +85,7 @@ namespace Kaalvan.Editor
                 _step = -1;
                 _ending = _seen = false;
                 _shots = 0;
-                if (_game.Story == null || _game.Story.Tale.Number != _number) { Finish(1, $"mission {_number} did not start"); return; }
+                if (_game.Story == null || _game.Story.Tale.Number != _number || _game.Story.Tale.Part != _part) { Finish(1, $"mission {_number}, part {_part} did not start"); return; }
                 Debug.Log($"GORGECHECK mission {_number}: {Missions.All[_number].Title}");
                 _until = now + 1;
                 return;
@@ -97,8 +99,19 @@ namespace Kaalvan.Editor
         private static void Play(double now)
         {
             Teller s = _game.Story;
+            if (_ending && Tales.Of(_number, _part + 1) != null)
+            {
+                _part++;
+                Expect(SaveGame.Now.part == _part && SaveGame.Now.step == 0 && SaveGame.CanContinue, $"mission {_number} is saved at the start of part {_part}");
+                Time.timeScale = 1f;
+                GorgeBootstrap.StartMission(_number, _part);
+                _game = null;
+                _until = now + 0.3;
+                return;
+            }
             if (_ending)
             {
+                _part = 0;
                 Expect(Array.IndexOf(SaveGame.Now.finished, _number) >= 0, $"mission {_number} is finished and saved");
                 if (_number >= _last) { Finish(_errors > 0 || _bad > 0 ? 1 : 0, $"stories done: {_errors} errors, {_bad} wrong"); return; }
                 do _number++; while (Missions.All[_number].Mode != GameMode.Story);
@@ -135,6 +148,7 @@ namespace Kaalvan.Editor
 
         private static void Kill(Teller s, double now)
         {
+            if (s.Tale.Martini) { LongShot(s, now); return; }
             foreach (KakarBrain g in s.Game)
             {
                 if (g.Dead) continue;
@@ -146,6 +160,82 @@ namespace Kaalvan.Editor
             _until = now + 0.8;
         }
 
+        private static bool _clear, _photo, _smoky, _gone, _side;
+        private static double _lay;
+        private static int _rounds;
+        private static double _firedAt;
+
+        /// <summary>The shot over the valley with the real gun (SPEC-29): lie down, look over the sights, fire, load.</summary>
+        private static void LongShot(Teller s, double now)
+        {
+            _until = now + 0.1;
+            Time.timeScale = 1f;
+            _stepSince = now; // three slow shots take longer than other steps
+            var follow = Camera.main.GetComponent<Kaalvan.Gameplay.Player.FollowCamera>();
+            PlayerMotor me = _game.Motor;
+            if (!me.Prone)
+            {
+                Vector2 rest = Kaalvan.Gameplay.Gorge.Valley.Rest;
+                if (Vector2.Distance(new Vector2(me.Position.x, me.Position.z), rest) > 2f) Beside(new Vector3(rest.x, 0f, rest.y), 1f);
+                else { s.Act(); _lay = now; }
+                _until = now + 0.5;
+                return;
+            }
+            KakarBrain target = null;
+            foreach (KakarBrain g in s.Game) if (!g.Dead && (target == null || g.GetComponent<Quarry>().Hurt)) target = g;
+            if (target == null) return;
+            if (now - _lay < 2.5) return; // until he really lies there
+            if (!_clear)
+            {
+                Expect(Vector3.Angle(_game.Player.GetChild(0).up, _game.Motor.transform.forward) < 40f, "his body lies along the ground");
+                _clear = true;
+                Vector3 eye = me.Position + me.transform.rotation * new Vector3(0.05f, Gunman.LyingEye, 0.45f);
+                foreach (KakarBrain g in s.Game)
+                {
+                    Vector3 heart = g.GetComponent<Quarry>().Pose().Heart;
+                    bool hit = Physics.Linecast(eye, heart, out RaycastHit h) && !h.transform.IsChildOf(g.transform);
+                    Expect(!hit, $"the line over the valley is free, {Vector3.Distance(eye, heart):0} m" + (hit ? $"; {h.transform.name} at {h.distance:0} m" : ""));
+                }
+                PlayCheck.Capture("04-lying", Folder);
+                follow.enabled = false;
+                Transform eyes = Camera.main.transform, body = me.transform;
+                eyes.position = body.position + body.right * 2.6f + Vector3.up * 0.9f - body.forward * 0.3f;
+                eyes.LookAt(body.position + Vector3.up * 0.25f - body.forward * 0.2f);
+                _until = now + 0.5;
+                return;
+            }
+            if (!_side)
+            {
+                _side = true;
+                PlayCheck.Capture("04-side", Folder);
+                follow.enabled = true;
+                _until = now + 0.3;
+                return;
+            }
+            if (_rounds == 1 && !_smoky && now - _firedAt > 0.9) { _smoky = true; PlayCheck.Capture("04-smoke", Folder); }
+            if (_rounds == 1 && _smoky && !_gone && now - _firedAt > 2.6) { _gone = true; PlayCheck.Capture("04-after", Folder); }
+            if (s.Gun.Loading || now - _firedAt < 3) return;
+            if (s.Gun.Magazine.Loaded == 0) { s.Gun.Load(); return; }
+            if (!s.Gun.Aiming) { s.Gun.SetAim(true); _until = now + 0.6; return; }
+            Vector3 to = target.GetComponent<Quarry>().Pose().Heart, line = s.Gun.Line.direction, way = to - Camera.main.transform.position;
+            float yaw = Mathf.DeltaAngle(Yaw(line), Yaw(way)), pitch = Pitch(way) - Pitch(line);
+            follow.Rotate(new Vector2(yaw, pitch) / follow.TurnFactor);
+            if (target.Speed > 0.2f || Vector3.Angle(line, way) > 0.035f) { _until = now + 0.02; return; }
+            if (!_photo) { _photo = true; PlayCheck.Capture("04-sights", Folder); _until = now + 0.2; return; }
+            s.Gun.Fire();
+            _rounds++;
+            _firedAt = now;
+            if (_rounds == 1)
+            {
+                Expect(s.Gun.Magazine.Loaded == 0, "the rifle holds one cartridge");
+            }
+            Debug.Log($"GORGECHECK   shot {_rounds}, {way.magnitude:0} m, {s.Gun.Magazine.Total} left");
+            foreach (KakarBrain g in s.Game) Expect(Vector3.Distance(g.transform.position, me.Position) < 260f, "the ghooral stay within reach");
+        }
+
+        private static float Yaw(Vector3 v) => Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg;
+        private static float Pitch(Vector3 v) => Mathf.Atan2(v.y, new Vector2(v.x, v.z).magnitude) * Mathf.Rad2Deg;
+
         private static Vector3 Target(Teller s, Beat b)
         {
             if (b.What == Do.Talk)
@@ -153,7 +243,7 @@ namespace Kaalvan.Editor
                 Villager who = b.Who == "Headman" ? s.Life.Headman : (Villager)typeof(Teller).GetMethod("Who", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(s, new object[] { b.Who });
                 return who.transform.position;
             }
-            Vector2 g = s.Ground(b.At);
+            Vector2 g = b.What == Do.Spot || b.What == Do.Shoot && s.Tale.Martini ? Kaalvan.Gameplay.Gorge.Valley.Rest : s.Ground(b.At); // not among the ghooral
             return new Vector3(g.x, 0f, g.y);
         }
 

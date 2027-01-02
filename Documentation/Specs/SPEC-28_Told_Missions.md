@@ -16,7 +16,7 @@ Only two of the fourteen missions (M03 and M11) had their own gameplay. The owne
 | R-28.05 | The game is saved after every step and goes on from there |
 | R-28.06 | Shooting a person ends the mission. It goes on from the last saved step (as in D-29) |
 | R-28.07 | M02 plays by moonlight. Leaving the tree starts the wait again |
-| R-28.08 | M04 needs three dead ghooral. When the cartridges run out, the guide gives four more |
+| R-28.08 | M04 needs three dead ghooral. When the cartridges run out, the guide gives four more. **Replaced by SPEC-29 (R-29.07)** |
 | R-28.09 | In M10 running at the pool starts the wait again. The tigress is heard, not seen |
 | R-28.10 | No body of a victim is shown. Beads, cloth and words carry the scene |
 | R-28.11 | All words are our own. The events follow the chapter |

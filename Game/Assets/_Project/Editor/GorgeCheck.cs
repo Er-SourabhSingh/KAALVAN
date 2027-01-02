@@ -49,7 +49,7 @@ namespace Kaalvan.Editor
             _step = _errors = 0;
             _wait = 5;
             _started = EditorApplication.timeSinceStartup;
-            _deadline = _started + 150;
+            _deadline = _started + 900; // long enough for a slow PC
             Application.logMessageReceived += (text, stack, type) =>
             {
                 if (stack.Contains("UnityEditor.Search")) return;

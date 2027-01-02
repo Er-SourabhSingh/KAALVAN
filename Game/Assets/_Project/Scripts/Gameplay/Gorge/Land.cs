@@ -22,7 +22,9 @@ namespace Kaalvan.Gameplay.Gorge
         {
             new[] { 112f, -168f, 140f, -128f, 24f }, new[] { 128f, -150f, 205f, -98f, 15f },
             new[] { 112f, -168f, 96f, -132f, 12f }, new[] { 62f, -198f, 112f, -168f, 7f }, new[] { 140f, -128f, 160f, -78f, 7f },
-            new[] { 128f, -158f, 226f, -122f, 15f } // here the beaters can be seen
+            new[] { 128f, -158f, 226f, -122f, 15f }, // here the beaters can be seen
+            // The long shot over the valley (SPEC-29): the line of the bullet, the slope of the ghooral, and the way down to the pine.
+            new[] { -280f, -430f, -343f, -258f, 15f }, new[] { -368f, -262f, -316f, -250f, 20f }, new[] { -210f, -449f, -280f, -430f, 7f }
         };
 
         private readonly int _columns, _rows;

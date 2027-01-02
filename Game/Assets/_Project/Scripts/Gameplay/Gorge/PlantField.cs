@@ -80,6 +80,7 @@ namespace Kaalvan.Gameplay.Gorge
                     float chance = Range(0f, 1f), turn = Range(0f, 360f), size = Range(plant.scale.x, plant.scale.y);
                     if (chance > Vector4.Dot(GroundCover.At(land, x, z), plant.likes)) continue;
                     if (VillagePlan.Bare(x, z, plant.kind == PlantSet.Kind.Grass)) continue;
+                    if (Valley.Trodden(x, z)) continue;
                     float free = plant.kind == PlantSet.Kind.Grass ? 0.55f : plant.kind == PlantSet.Kind.Small ? 0.9f : 1.7f + plant.solid;
                     if (land.DistanceToTrail(x, z, out _) < free) continue;
                     if ((plant.kind == PlantSet.Kind.Tree || plant.kind == PlantSet.Kind.Grass) && land.DistanceToBrook(x, z, out _) < Land.BrookHalfWidth + 1f) continue;
@@ -93,9 +94,25 @@ namespace Kaalvan.Gameplay.Gorge
                     if (walked && plant.solid > 0f) Block(plant, point, rotation, size);
                 }
             }
+            PlantTheOne(land, cell, i, j, ref low, ref high);
             if (low > high) low = high = cell.centre.y;
             cell.bounds = new Bounds(new Vector3(middleX, (low + high) / 2f + 9f, middleZ), new Vector3(CellSize + 10f, high - low + 26f, CellSize + 10f));
             return cell;
+        }
+
+        /// <summary>The pine of the long shot. It is part of the story, so it always stands at the same place.</summary>
+        private void PlantTheOne(Land land, Cell cell, int i, int j, ref float low, ref float high)
+        {
+            Vector2 at = Valley.Pine;
+            if (Mathf.FloorToInt(at.x / CellSize) != i || Mathf.FloorToInt(at.y / CellSize) != j) return;
+            int p = System.Array.FindIndex(_set.plants, q => q.name.StartsWith("Pine"));
+            if (p < 0) return;
+            PlantSet.Plant pine = _set.plants[p];
+            Vector3 point = land.Point(at.x, at.y);
+            cell.places[p].Add(Matrix4x4.TRS(point - Vector3.up * pine.sink, Quaternion.identity, Vector3.one));
+            low = Mathf.Min(low, point.y);
+            high = Mathf.Max(high, point.y);
+            Block(pine, point, Quaternion.identity, 1f);
         }
 
         private void Block(PlantSet.Plant plant, Vector3 point, Quaternion rotation, float size)

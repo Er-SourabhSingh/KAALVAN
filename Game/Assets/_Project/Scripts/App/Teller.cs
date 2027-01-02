@@ -34,7 +34,8 @@ namespace Kaalvan.App
         private AudioSource _voice;
         private readonly List<Part> _cast = new List<Part>();
         private readonly List<KakarBrain> _game = new List<KakarBrain>();
-        private float _wait, _held, _failedFor, _growlIn, _kneel;
+        private float _wait, _held, _failedFor, _growlIn, _kneel, _empty, _seen;
+        private string _why;
         private int _line = -1, _said, _down;
         private bool _card, _done;
 
@@ -47,6 +48,8 @@ namespace Kaalvan.App
         public VillageLife Life => _life;
         public float Pressure { get; private set; }
         public IReadOnlyList<KakarBrain> Game => _game;
+        /// <summary>He saw the ghooral before the guide pointed at them.</summary>
+        public bool SharpEyes { get; private set; }
         public Beat Now => Step < Tale.Beats.Length ? Tale.Beats[Step] : null;
         /// <summary>A step is finished; worth keeping.</summary>
         public event System.Action Changed;
@@ -86,6 +89,11 @@ namespace Kaalvan.App
 
         public void AddGame(KakarBrain animal) => _game.Add(animal);
 
+        public void GiveMartini(GameObject rifle)
+        {
+            _gun.TakeMartini(rifle, Tale.Cartridges);
+        }
+
         private static float Yaw(Vector2 from, Vector2 to) => Mathf.Atan2(to.x - from.x, to.y - from.y) * Mathf.Rad2Deg;
 
         /// <summary>A place of the tale on the map. Beside the forest path it moves towards the path until one can stand there.</summary>
@@ -93,7 +101,7 @@ namespace Kaalvan.App
         public static Vector2 Ground(Land land, Area area, Vector2 p)
         {
             if (area == Area.Pali) return VillagePlan.World(p);
-            if (area == Area.Hunt) return p;
+            if (area == Area.Hunt || area == Area.Valley) return p;
             int i = Mathf.Clamp(land.Trail.Count / 2 + Mathf.RoundToInt(p.x), 1, land.Trail.Count - 2);
             Vector3 on = land.Trail[i], way = land.Trail[i + 1] - land.Trail[i - 1];
             Vector2 side = new Vector2(way.z, -way.x).normalized;
@@ -146,7 +154,12 @@ namespace Kaalvan.App
         private void Next()
         {
             if (Failed) { GorgeBootstrap.Repeat(GameMode.Story); return; }
-            if (Over) { GorgeBootstrap.StartMission(Tale.Number + 1); return; }
+            if (Over)
+            {
+                if (Tales.Of(Tale.Number, Tale.Part + 1) != null) GorgeBootstrap.StartMission(Tale.Number, Tale.Part + 1);
+                else GorgeBootstrap.StartMission(Tale.Number + 1);
+                return;
+            }
             if (!_card) return;
             _card = false;
             _hud.Curtain(false, 1.4f);
@@ -161,6 +174,7 @@ namespace Kaalvan.App
             _held = 0f;
             _said = 0;
             _growlIn = 0.5f;
+            _seen = _empty = 0f;
             Beat b = Now;
             _hud.Task(b.Task);
             if (b.What != Do.Card) return;
@@ -192,7 +206,13 @@ namespace Kaalvan.App
             _hud.Task("");
             _hud.OfferAct(null);
             _hud.Mark(_view, null);
-            SaveGame.Close(Tale.Number);
+            if (Tales.Of(Tale.Number, Tale.Part + 1) == null) SaveGame.Close(Tale.Number);
+            else
+            {
+                SaveGame.Now.part = Tale.Part + 1;
+                SaveGame.Now.step = 0;
+                SaveGame.Write();
+            }
             _hud.Curtain(true, 2f, Tale.Ending, true);
         }
 
@@ -215,6 +235,7 @@ namespace Kaalvan.App
             Beat b = Now;
             if (_hud.Black || _card || _done || _gun.Aiming || _line >= 0 || b == null) return null;
             if (b.What == Do.Talk) return Near(Who(b.Who)) ? "TALK" : null;
+            if (b.What == Do.Shoot && Tale.Martini) return !_player.Prone && !_gun.Loading && Away(Valley.Rest) < 3f ? "DOWN" : null;
             return b.What == Do.Look && Away(b.At) < LookWithin ? "LOOK" : null;
         }
 
@@ -226,6 +247,15 @@ namespace Kaalvan.App
                 _line = 0;
                 _wait = 0f;
                 Who(Now.Who).Play(PersonMove.Talk);
+            }
+            else if (what == "DOWN")
+            {
+                Vector2 rest = Ground(Valley.Rest), to = Ground(Now.At);
+                float yaw = Yaw(rest, to);
+                if (_input.CrouchOn) _input.ToggleCrouch();
+                _player.PutAt(Above(Valley.Rest, 0.05f), yaw);
+                _view.GetComponent<FollowCamera>().Follow(_player.transform, yaw);
+                _player.LieDown(yaw);
             }
             else if (what == "LOOK")
             {
@@ -241,16 +271,20 @@ namespace Kaalvan.App
             if (_life != null && Vector2.Distance(VillagePlan.Local(_player.Position), VillagePlan.Hearth) < 75f) _life.Flee();
             if (s.Who == null) return;
             if (s.Who.IsPerson)
-            {
-                Failed = true;
-                _failedFor = 0f;
-                _gun.SetAim(false);
-                _hud.Task("");
-                _hud.OfferAct(null);
-                _hud.Say("You have shot a man who trusted you.", 4f);
-            }
+                Fail("You have shot a man who trusted you.", "Jim Corbett never did this, and the story cannot go on from here.\n\nGo back to the last saved moment.");
             else if (Now == null || Now.What != Do.Shoot) _hud.Say("That was not what you came for.", 4f);
             else if (s.Effect == Effect.Wounded) _hud.Say("Hit, but not deadly. Follow it and end it.", 4f);
+        }
+
+        private void Fail(string now, string why)
+        {
+            Failed = true;
+            _failedFor = 0f;
+            _why = why;
+            _gun.SetAim(false);
+            _hud.Task("");
+            _hud.OfferAct(null);
+            _hud.Say(now, 4f);
         }
 
         // ---------------------------------------------------------------- every frame
@@ -309,6 +343,15 @@ namespace Kaalvan.App
                 case Do.Shoot:
                     mark = Hunting(b);
                     break;
+                case Do.Spot:
+                    _held += dt;
+                    _seen = LooksAtGame() ? _seen + dt : 0f;
+                    SharpEyes = _seen > 1.2f;
+                    if (!SharpEyes && _held < b.Seconds) break;
+                    string words = b.Words[SharpEyes ? 0 : 1];
+                    Say(words);
+                    Finish(Reading(words));
+                    break;
             }
             _hud.Mark(_view, mark);
         }
@@ -335,6 +378,9 @@ namespace Kaalvan.App
             who.Play(his ? PersonMove.Talk : PersonMove.Idle);
         }
 
+        /// <summary>One of the animals is near the middle of the picture.</summary>
+        private bool LooksAtGame() => _game.Exists(g => Vector3.Angle(_view.transform.forward, g.transform.position - _view.transform.position) < 5f);
+
         private Vector3? Hunting(Beat b)
         {
             int down = 0;
@@ -348,9 +394,22 @@ namespace Kaalvan.App
             {
                 _down = down;
                 if (down < b.Words.Length) Say(b.Words[down]);
-                if (down >= Tale.Ghooral) { Finish(3f); return null; }
+                if (down >= Tale.Ghooral)
+                {
+                    _gun.SetAim(false);
+                    _player.StandUp();
+                    Finish(3f);
+                    return null;
+                }
             }
-            if (_said == 0 && Away(b.At) < 70f) { _said = 1; Say(b.Words[0]); }
+            if (_said == 0 && (Tale.Martini || Away(b.At) < 70f)) { _said = 1; Say(b.Words[0]); }
+            if (Tale.Martini)
+            {
+                _empty = _gun.Magazine.Total == 0 ? _empty + Time.deltaTime : 0f;
+                if (_empty > 4f) Fail("The pocket is empty.", "The ghooral are over the ridge, and the men walk home without meat.\n\nBut there will be another morning. Try again from the pine.");
+                // Over the sights nothing may hide the animal.
+                return _gun.Aiming || Failed ? (Vector3?)null : _player.Prone ? next.transform.position + Vector3.up * 1.6f : Above(Valley.Rest, 0.5f);
+            }
             if (_gun.Magazine.Total == 0 && !_gun.Loading)
             {
                 _gun.Restart(4);
@@ -386,7 +445,7 @@ namespace Kaalvan.App
             _hud.Mark(_view, null);
             Pressure = 0.9f;
             if (before < 3.5f && _failedFor >= 3.5f)
-                _hud.Curtain(true, 1.5f, "Jim Corbett never did this, and the story cannot go on from here.\n\nGo back to the last saved moment.", true);
+                _hud.Curtain(true, 1.5f, _why, true);
         }
     }
 }

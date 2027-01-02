@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Kaalvan.App;
+using Kaalvan.Gameplay.Gorge;
 using NUnit.Framework;
 
 namespace Kaalvan.Tests
@@ -32,10 +33,37 @@ namespace Kaalvan.Tests
                     Assert.IsNotEmpty(b.Task, $"mission {t.Number}");
                     if (b.What == Do.Talk) Assert.IsTrue(b.Who == "Headman" && t.Area == Area.Pali || t.Cast.Any(a => a.Id == b.Who), $"mission {t.Number}: {b.Who}");
                     if (b.What == Do.Look) Assert.AreEqual(1, b.Words.Length);
+                    if (b.What == Do.Spot) Assert.AreEqual(2, b.Words.Length);
                     if (b.What == Do.Shoot) Assert.AreEqual(t.Ghooral + 1, b.Words.Length);
                 }
                 Assert.AreEqual(t.Cast.Length, t.Cast.Select(a => a.Id).Distinct().Count());
             }
+        }
+
+        [Test]
+        public void PartsOfAMissionFollowEachOther()
+        {
+            foreach (Tale t in Tales.All)
+            {
+                if (t.Part > 0) Assert.IsNotNull(Tales.Of(t.Number, t.Part - 1), $"mission {t.Number}, part {t.Part}");
+                Assert.AreEqual(1, Tales.All.Count(o => o.Number == t.Number && o.Part == t.Part), $"mission {t.Number}");
+            }
+            Assert.IsNotNull(Tales.Of(4, 1));
+            Assert.IsNull(Tales.Of(4, 2));
+        }
+
+        [Test]
+        public void TheValleyIsTwoHundredYardsWideAndInsideTheBuiltLand()
+        {
+            Assert.AreEqual(183f, UnityEngine.Vector2.Distance(Valley.Pine, Valley.Grass), 3f);
+            Assert.AreEqual(0, Valley.Middle.x % 50);
+            Assert.AreEqual(0, Valley.Middle.y % 50);
+            foreach (UnityEngine.Vector2 p in new[] { Valley.Start, Valley.Pine, Valley.Rest, Valley.Grass })
+            {
+                Assert.Less(UnityEngine.Mathf.Abs(p.x - Valley.Middle.x), 130f);
+                Assert.Less(UnityEngine.Mathf.Abs(p.y - Valley.Middle.y), 130f);
+            }
+            Assert.IsTrue(Valley.Trodden(Valley.Rest.x, Valley.Rest.y));
         }
 
         [Test]

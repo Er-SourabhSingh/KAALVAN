@@ -1,10 +1,11 @@
 using System;
+using Kaalvan.Gameplay.Gorge;
 using UnityEngine;
 
 namespace Kaalvan.App
 {
-    public enum Area { Pali, Gorge, Hunt }
-    public enum Do { Go, Look, Talk, Stay, Shoot, Card }
+    public enum Area { Pali, Gorge, Hunt, Valley }
+    public enum Do { Go, Look, Talk, Stay, Shoot, Card, Spot }
 
     /// <summary>One thing to do in a told mission.</summary>
     public sealed class Beat
@@ -34,7 +35,10 @@ namespace Kaalvan.App
     /// </summary>
     public sealed class Tale
     {
-        public int Number, Ghooral, Cartridges = 6;
+        /// <summary>A mission that is played in two places has two tales with the same number.</summary>
+        public int Number, Part, Ghooral, Cartridges = 6;
+        /// <summary>He carries the old Martini-Henry instead of his own rifle.</summary>
+        public bool Martini;
         public Area Area;
         public float Fear = 60f;
         public bool Night, DeadTigress;
@@ -54,7 +58,7 @@ namespace Kaalvan.App
         private static Beat Card(string text) => new Beat { What = Do.Card, Words = new[] { text } };
         private static Actor Man(string kind, string id, float a, float b, bool comes = false) => new Actor { Kind = kind, Id = id, At = P(a, b), Comes = comes };
 
-        public static Tale Of(int number) => Array.Find(All, t => t.Number == number);
+        public static Tale Of(int number, int part = 0) => Array.Find(All, t => t.Number == number && t.Part == part);
 
         public static readonly Tale[] All =
         {
@@ -103,14 +107,28 @@ namespace Kaalvan.App
             },
             new Tale
             {
-                Number = 4, Area = Area.Pali, Start = P(24f, -2f), Fear = 45f, Ghooral = 3, Cartridges = 8,
-                Opening = "Meat and Trust\n\nThe wheat is in. But the people have had no meat for weeks,\nand they still do not believe that a young man with a gun can help them.\n\nThree men will show you where the ghooral feed.",
-                Cast = new[] { Man("Mohan", "Guide", 27f, -3.5f, true), Man("Ganga", "Ganga", 29f, -2.5f, true) },
+                Number = 4, Area = Area.Valley, Start = Valley.Start, Ghooral = 3, Cartridges = 8, Martini = true,
+                Opening = "Meat and Trust\n\nThe wheat is in. But the people have had no meat for weeks,\nand they still do not believe that a young man with a gun can help them.\n\nTwo men will show you where the ghooral feed.\nFor this you have borrowed an old Martini-Henry. It kicks like a mule,\nholds one cartridge at a time, and shoots straight.",
+                Cast = new[] { Man("Mohan", "Guide", -208f, -451f, true), Man("Ganga", "Ganga", -207f, -447f, true) },
                 Beats = new[]
                 {
-                    Talk("Guide", "Talk to the guide", "On the steep grass in the east, Sahib. Three of them, every morning.", "It is far for a gun. Very far.", ">Then I must shoot well."),
-                    new Beat { What = Do.Shoot, At = P(92f, 18f), Task = "Shoot three ghooral on the grass in the east", Words = new[] { "Slowly now. They have good eyes.", "One! Did you see it? One!", "Two! From here!", "Three. Three! Nobody will believe us." } },
-                    Go(9f, 0f, "Go back to Pali with the meat", "The story is faster than you. In the yard the distance is already a mile."),
+                    Talk("Guide", "Talk to the guide", "Down there stands a pine, Sahib. From the pine one sees the other side.", "It is far for a gun. Very far.", ">Then I must shoot well."),
+                    Go(Valley.Pine.x + 1.5f, Valley.Pine.y, "Climb down to the pine", "Guide: Quietly now. They have good eyes."),
+                    new Beat { What = Do.Spot, At = Valley.Grass, Seconds = 14f, Task = "Find the ghooral on the other side of the valley", Words = new[] { "You see them before he can lift his hand. He looks at you differently now.", "Guide: There, Sahib. On the steep grass, over the valley." } },
+                    new Beat { What = Do.Shoot, At = Valley.Grass, Task = "Lie down by the pine and shoot three ghooral", Words = new[] { "Two hundred yards. Lie down, and let the rifle rest.", "One! Did you see it? One!", "Two! From here!", "Three. Three! Nobody will believe us." } },
+                    Card("The men run down into the valley and up the other side,\nand one of them sings. Nobody has sung here for a long time.")
+                },
+                Ending = "Three cartridges would have been enough for a better man, you think.\nThe men who carry the meat think something else."
+            },
+            new Tale
+            {
+                Number = 4, Part = 1, Area = Area.Pali, Start = P(-30f, 0f), Fear = 40f,
+                Opening = "You walk back to Pali behind the men.\n\nThey walk faster than you, and the story walks faster than they do.",
+                Cast = new[] { Man("Mohan", "Guide", 12f, 2.6f), Man("Kishan", "A neighbour", 13.6f, 3.4f) },
+                Beats = new[]
+                {
+                    Go(9f, 0f, "Go back to Pali with the meat", "In the yard the distance is already a mile."),
+                    Talk("A neighbour", "Listen to the neighbours", "He did not even aim, they say. The bullet found its own way.", ">I aimed for a long time.", "And they fell down one after the other, and rolled to his feet!", ">They did not.", "You are too modest, Sahib."),
                     Talk("Headman", "Talk to the headman", "They say you shot over a whole valley, Sahib. With your eyes closed.", ">It was two hundred yards.", "Do not tell them. Let them eat and be brave for one evening.", "Tomorrow two men will take you to the ravine.")
                 },
                 Ending = "That evening doors stand open that were barred for a week."

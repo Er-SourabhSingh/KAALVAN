@@ -13,6 +13,8 @@ namespace Kaalvan.App
         public int step, fields, cartridges;
         /// <summary>The number of the told mission, when mission is GameMode.Story.</summary>
         public int told = -1;
+        /// <summary>A told mission may go on in another place (SPEC-29).</summary>
+        public int part;
         public float fear;
         public bool headman, woman;
         public float x, z, yaw;
@@ -37,7 +39,7 @@ namespace Kaalvan.App
         private static SaveData _now;
 
         public static SaveData Now => _now ??= Read();
-        public static bool CanContinue => Now.mission == (int)GameMode.Village || Now.mission == (int)GameMode.Hunt || Now.mission == (int)GameMode.Story && Tales.Of(Now.told) != null;
+        public static bool CanContinue => Now.mission == (int)GameMode.Village || Now.mission == (int)GameMode.Hunt || Now.mission == (int)GameMode.Story && Tales.Of(Now.told, Now.part) != null;
 
         private static SaveData Read()
         {
@@ -77,7 +79,7 @@ namespace Kaalvan.App
         public static void Close(int finished)
         {
             Now.mission = -1;
-            Now.step = 0;
+            Now.step = Now.part = 0;
             if (Array.IndexOf(Now.finished, finished) < 0)
             {
                 var more = new int[Now.finished.Length + 1];

@@ -81,6 +81,17 @@ Add one row per execution. Never edit old rows; a retest is a new row.
 | 2026-12-31 | Editor | Development PC | `VillageCheck` | Passed | 0 errors, 0 frames outside the allowed places; story stops when the headman is shot and goes on from Evening | AI |
 | 2026-12-31 | Editor | Development PC | `HuntCheck` | Passed | 0 errors, 1 planned retry, 4 shots | AI |
 | 2026-12-31 | Editor | Development PC | `GorgeCheck` (free walk) | Passed | 0 errors | AI |
+| 2027-01-02 | Editor | Second PC, 4 GB | `StoryCheck` M04 (SPEC-29), three runs | Partial | 0 errors, 0 wrong in each. Line free to all three ghooral (182 to 192 m), one cartridge at a time, three killed at 171 to 192 m, both parts saved and finished. The first pictures led to a narrower view, more smoke and a better lying pose. Aiming is done by the check; R-29.07 (retry) not tried | AI |
+| 2027-01-02 | Editor | Second PC, 4 GB | EditMode tests with M04 | Passed | 135 of 135 | AI |
+| 2027-01-02 | Editor | Second PC, 4 GB | `StoryCheck`, all told missions | Passed | 0 errors, 0 wrong | AI |
+| 2027-01-02 | Editor | Second PC, 4 GB | `HuntCheck` | Passed | 0 errors, 1 planned retry, 4 shots | AI |
+| 2027-01-02 | Editor | Second PC, 4 GB | `RoamCheck` | Passed | 0 errors, 0 wrong answers | AI |
+| 2027-01-02 | Editor | Second PC, 4 GB | `VillageCheck` | Passed | 0 errors, 0 frames outside the allowed places, 0 inside a trunk | AI |
+| 2027-01-02 | Editor | Second PC, 4 GB | `GorgeCheck`, first run | Failed | Timed out after 150 s; the PC needs 68 s only to start. Time limit raised to 900 s | AI |
+| 2027-01-02 | Editor | Second PC, 4 GB | `GorgeCheck`, second run | Passed | 0 errors, 21.0 m walked in 6 s | AI |
+| 2027-01-02 | Editor | Second PC, 4 GB | `AbilityCheck`, first run | Failed | 3 points (climbs, gets in, gets out). The check waited in real seconds at 1 FPS | AI |
+| 2027-01-02 | Editor | Second PC, 4 GB | `AbilityCheck`, second run, waits in game time | Failed | The 3 points are met; it reached its time limit of 20 min before border and saving | AI |
+| 2027-01-02 | Editor | Second PC, 4 GB | `AbilityCheck`, third run, Low quality on PCs under 6 GB | Passed | 0 errors, 0 failed, all points from menu to going on | AI |
 
 ## Performance history
 

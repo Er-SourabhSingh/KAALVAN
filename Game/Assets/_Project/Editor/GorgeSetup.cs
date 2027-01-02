@@ -472,6 +472,7 @@ namespace Kaalvan.Editor
             Set("boulder", AssetDatabase.LoadAssetAtPath<Material>(Materials + "Boulder.mat"));
             Set("boulderMesh", AssetDatabase.LoadAllAssetsAtPath(Haven + "boulder_01/boulder_01_0.fbx").OfType<Mesh>().OrderBy(m => m.name).First());
             Set("rifleModel", AssetDatabase.LoadAssetAtPath<GameObject>(Root + "Art/Equipment/Rifle500.fbx"));
+            Set("martiniModel", AssetDatabase.LoadAssetAtPath<GameObject>(Root + "Art/Equipment/Martini.fbx"));
             Set("shotgunModel", AssetDatabase.LoadAssetAtPath<GameObject>(Root + "Art/Equipment/Shotgun12.fbx"));
             s.FindProperty("menuPicture").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture>(Root + "Art/UI/menu.jpg");
             Set("skin", skin);

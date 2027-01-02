@@ -102,7 +102,7 @@ T-2101 is `Done`. T-2104 is `Done` (owner approved, 2026-12-30). T-2102, T-2103 
 | T-2703 | Headman, store, fire, spring, runner and feeding places on the map | In Review |
 | T-2801 | Told missions: steps, saving, going on to the next mission | In Review |
 | T-2802 | Texts of M00, M01, M02, M04 to M10, M12, M13 | In Review; a Kumaoni reader should check them |
-| T-2803 | Visible signs, own places and full gameplay for the told missions, one by one, M04 first | Backlog |
+| T-2803 | Visible signs, own places and full gameplay for the told missions, one by one, M04 first | In Progress: M04 is built (SPEC-29) and passes the automatic checks on the PC; not yet played by hand or on a phone. Next: shared models of tracks, blood, beads and cloth |
 | T-2704 | A movement for eating and drinking; sleep and night | Backlog |
 
 ## Idea backlog

@@ -4,6 +4,12 @@ Changes to the game and its documents. Versions: `0.<milestone>.<fix>` before re
 
 ## [Unreleased]
 
+### Meat and Trust in full (SPEC-29)
+- 2027-01-02: Mission 4 is played in a real valley. Corbett climbs down to a pine, lies down, and shoots at three ghooral about 200 yards away across the valley.
+- 2027-01-02: New rifle, the old Martini-Henry: one cartridge at a time, and black powder smoke that hides the target after each shot.
+- 2027-01-02: Corbett can lie on his belly at the pine. The sights are much steadier there. Pushing the stick makes him stand up.
+- 2027-01-02: When the eight cartridges are used up, the mission goes on from the pine. A mission can now have parts in different places.
+
 ### The whole story (SPEC-28)
 - 2026-12-31: All fourteen missions can be played, one after the other, from A Promise to The Voice. Twelve of them are a simple first form: walk, look, talk, wait, shoot. Signs are told in words and have no models yet.
 - 2026-12-31: A finished mission leads straight to the next. The game is saved after every step.

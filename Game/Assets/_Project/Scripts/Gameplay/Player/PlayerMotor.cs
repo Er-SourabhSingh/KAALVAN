@@ -52,6 +52,19 @@ namespace Kaalvan.Gameplay.Player
         public Vector3 StandPlace => Tree == null ? transform.position : Tree.Foot + new Vector3(Mathf.Sin(_round), 0f, Mathf.Cos(_round)) * (Tree.RadiusAt(0.6f) + 0.45f);
         public bool Crouching { get; private set; }
 
+        /// <summary>He lies on the ground. Pushing the stick makes him stand up.</summary>
+        public bool Prone { get; private set; }
+
+        public void LieDown(float yaw)
+        {
+            if (Tree != null) return;
+            Prone = true;
+            _horizontal = Vector3.zero;
+            transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        }
+
+        public void StandUp() => Prone = false;
+
         /// <summary>With the gun at the shoulder he moves slowly and faces where he aims.</summary>
         public bool Aiming { get; set; }
         /// <summary>A starving man cannot run.</summary>
@@ -82,6 +95,13 @@ namespace Kaalvan.Gameplay.Player
             if (_config == null || dt <= 0f) return;
 
             if (Tree != null) { Climb(dt); return; }
+            if (Prone)
+            {
+                if (!Aiming && _intent.Move.magnitude > 0.5f) StandUp();
+                _intent.Move = Vector2.zero;
+                _intent.Jump = false;
+                _sinceJumpAsked = 10f;
+            }
             bool grounded = _controller.isGrounded;
             _sinceGrounded = grounded ? 0f : _sinceGrounded + dt;
 
@@ -127,7 +147,7 @@ namespace Kaalvan.Gameplay.Player
             _round = Mathf.Atan2(gap.x, gap.z);
             Tree = tree;
             Climbed = 0.15f;
-            Crouching = Aiming = GoingDown = false;
+            Crouching = Aiming = GoingDown = Prone = false;
             SetHeight(StandHeight);
             _controller.enabled = false;
             _horizontal = Vector3.zero;
@@ -172,6 +192,7 @@ namespace Kaalvan.Gameplay.Player
         public void PutAt(Vector3 point, float yaw)
         {
             Tree = null;
+            Prone = false;
             _controller.enabled = false;
             transform.SetPositionAndRotation(point, Quaternion.Euler(0f, yaw, 0f));
             _controller.enabled = true;

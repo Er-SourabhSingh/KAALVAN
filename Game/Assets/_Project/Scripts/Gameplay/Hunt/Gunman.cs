@@ -17,6 +17,7 @@ namespace Kaalvan.Gameplay.Hunt
     {
         private const float SightHeight = 0.0515f, EyeBehind = 0.25f, WideView = 58f, AimView = 19f;
         private const float RifleShootsHigh = 0.2f; // degrees: it was sighted for sea level (chapter 1)
+        private const float LongView = 4.5f, RestSway = 0.22f; // lying down with the rifle on a rest (SPEC-29)
 
         private static readonly int LeavesOpen = Shader.PropertyToID("_LeavesOpen");
 
@@ -28,7 +29,7 @@ namespace Kaalvan.Gameplay.Hunt
         private FearModel _fear;
         private AudioSource _voice;
         private GunSmoke _smoke;
-        private Transform _rifle, _shotgun, _head;
+        private Transform _rifle, _shotgun, _martini, _head;
         private Hand _right, _left;
         private bool _wasEye;
         private float _raise, _kick, _loading, _pulse;
@@ -45,6 +46,8 @@ namespace Kaalvan.Gameplay.Hunt
 
         public Magazine Magazine { get; private set; }
         public bool HasShotgun { get; private set; }
+        /// <summary>The old single-shot rifle of the ghooral hunt (SPEC-29).</summary>
+        public bool HasMartini { get; private set; }
         public bool Aiming { get; private set; }
         public bool Loading => _loading > 0f;
         /// <summary>0 to 1: hunger and thirst make the hands unsteady.</summary>
@@ -52,8 +55,8 @@ namespace Kaalvan.Gameplay.Hunt
         /// <summary>Lets the automatic check photograph the shooter from outside.</summary>
         public bool SeenFromOutside { get; set; }
         /// <summary>Where the bullet will go now.</summary>
-        public Ray Line => new Ray(_eye.position, _aim * Quaternion.Euler(HasShotgun ? 0f : -RifleShootsHigh, 0f, 0f) * Vector3.forward);
-        public Transform Gun => HasShotgun ? _shotgun : _rifle;
+        public Ray Line => new Ray(_eye.position, _aim * Quaternion.Euler(HasShotgun || HasMartini ? 0f : -RifleShootsHigh, 0f, 0f) * Vector3.forward);
+        public Transform Gun => HasMartini ? _martini : HasShotgun ? _shotgun : _rifle;
         public event Action<Ray> Fired;
         private const float Heard = 260f;
 
@@ -95,9 +98,17 @@ namespace Kaalvan.Gameplay.Hunt
         public void Restart(int cartridges)
         {
             Magazine = new Magazine(cartridges);
-            HasShotgun = false;
+            HasShotgun = HasMartini = false;
             _loading = _kick = _raise = 0f;
             SetAim(false);
+        }
+
+        public void TakeMartini(GameObject model, int cartridges)
+        {
+            _martini = model.transform;
+            Restart(0);
+            HasMartini = true;
+            Magazine = new Magazine(cartridges, 1);
         }
 
         public void TakeShotgun()
@@ -127,7 +138,7 @@ namespace Kaalvan.Gameplay.Hunt
         {
             if (Loading || !Magazine.CanLoad) return;
             SetAim(false);
-            _loading = Mathf.Lerp(3.4f, 5f, _fear.Fear); // fingers shake
+            _loading = HasMartini ? Mathf.Lerp(2.8f, 4f, _fear.Fear) : Mathf.Lerp(3.4f, 5f, _fear.Fear); // fingers shake
             _voice.PlayOneShot(_sounds.gunLoad, 0.7f);
         }
 
@@ -140,7 +151,7 @@ namespace Kaalvan.Gameplay.Hunt
             if (!Magazine.Fire()) { _voice.PlayOneShot(_sounds.gunEmpty, 0.6f); return; }
             Ray line = Line;
             _voice.PlayOneShot(HasShotgun ? _sounds.shotShotgun : _sounds.shotRifle, 1f);
-            _smoke.Puff(Gun.TransformPoint(0f, 0.03f, HasShotgun ? 0.95f : 0.85f), line.direction);
+            _smoke.Puff(Gun.TransformPoint(0f, 0.03f, HasMartini ? 1.0f : HasShotgun ? 0.95f : 0.85f), line.direction, HasMartini);
             _kick = 1f;
             NoiseSystem.Emit(_motor.transform.position, Heard);
             Fired?.Invoke(line);
@@ -160,18 +171,18 @@ namespace Kaalvan.Gameplay.Hunt
         private void LateUpdate()
         {
             if (_body == null) return;
-            _rifle.gameObject.SetActive(!HasShotgun);
-            _shotgun.gameObject.SetActive(HasShotgun);
+            _rifle.gameObject.SetActive(Gun == _rifle);
+            _shotgun.gameObject.SetActive(Gun == _shotgun);
             float raise = Mathf.SmoothStep(0f, 1f, _raise);
             bool eye = _raise > 0.55f && !SeenFromOutside;
             if (eye != _wasEye)
             {
                 _wasEye = eye;
                 _follow.enabled = !eye;
-                _follow.TurnFactor = eye ? 0.3f : 1f;
             }
+            _follow.TurnFactor = !eye ? 1f : _motor.Prone ? 0.07f : 0.3f;
             _head.localScale = eye ? Vector3.one * 0.001f : Vector3.one; // the camera stands where the head is
-            _camera.fieldOfView = Mathf.Lerp(WideView, AimView, Mathf.InverseLerp(0.55f, 1f, raise));
+            _camera.fieldOfView = Mathf.Lerp(WideView, _motor.Prone ? LongView : AimView, Mathf.InverseLerp(0.55f, 1f, raise));
             _camera.nearClipPlane = eye ? 0.03f : 0.1f;
             Shader.SetGlobalFloat(LeavesOpen, eye && _motor.Perched ? 3.2f : 0.35f); // he bends the twigs aside
             Quaternion look = Quaternion.Euler(_follow.Pitch, _follow.Yaw, 0f);
@@ -182,7 +193,7 @@ namespace Kaalvan.Gameplay.Hunt
             }
 
             // Two slow waves and the heart. The shooter can wait for the quiet moment between two beats.
-            float sway = _fear.SwayDegrees * (_motor.CurrentSpeed > 0.3f ? 2f : 1f) * (_motor.Crouching ? 0.75f : 1f) * (1f + 1.6f * Weak), t = Time.time;
+            float sway = _fear.SwayDegrees * Steadiness(_motor.CurrentSpeed > 0.3f, _motor.Crouching, _motor.Prone) * (1f + 1.6f * Weak), t = Time.time;
             float side = (Mathf.PerlinNoise(t * 0.55f, 1.3f) - 0.5f) * 2f * sway, up = (Mathf.PerlinNoise(7.7f, t * 0.62f) - 0.5f) * 2f * sway + _pulse * sway * 0.45f;
             _aim = look * Quaternion.Euler(-up, side, 0f);
 
@@ -197,6 +208,15 @@ namespace Kaalvan.Gameplay.Hunt
                 shoulder = _motor.transform.position + _motor.transform.rotation * new Vector3(0.12f, _motor.Crouching ? 0.75f : 1.12f, 0.22f);
                 raise = 1f;
             }
+            else if (_motor.Prone && !eye)
+            {
+                // On the elbows, the rifle before him.
+                turn = Quaternion.Euler(4f, _motor.transform.eulerAngles.y, 0f);
+                shoulder = _motor.transform.position + _motor.transform.rotation * new Vector3(0.10f, 0.22f, 0.62f);
+                raise = 1f;
+            }
+            if (Loading && _motor.Prone) shoulder = _motor.transform.position + _motor.transform.rotation * new Vector3(0.12f, 0.24f, 0.55f);
+            if (Loading && _motor.Prone) turn = Quaternion.Euler(6f, _motor.transform.eulerAngles.y - 20f, 0f);
             gun.SetPositionAndRotation(Vector3.Lerp(hip.position, shoulder, raise), Quaternion.Slerp(hip.rotation, turn, raise));
             if (raise > 0.02f)
             {
@@ -210,7 +230,11 @@ namespace Kaalvan.Gameplay.Hunt
         }
 
         /// <summary>In the fork of a tree he leans forward, away from the stem: there the eye is higher and further out, or it would look into his own coat.</summary>
-        private Vector3 EyePlace => _motor.Perched ? new Vector3(0.03f, 1.20f, 0.28f) : new Vector3(0.06f, _motor.Crouching ? 1.02f : 1.56f, 0.04f);
+        private Vector3 EyePlace => _motor.Perched ? new Vector3(0.03f, 1.20f, 0.28f) : _motor.Prone ? new Vector3(0.05f, LyingEye, 0.45f) : new Vector3(0.06f, _motor.Crouching ? 1.02f : 1.56f, 0.04f);
+        public const float LyingEye = 0.34f;
+
+        /// <summary>How much of the sway is left. Lying down with a rest is steadiest.</summary>
+        public static float Steadiness(bool walking, bool crouching, bool lying) => lying ? RestSway : (walking ? 2f : 1f) * (crouching ? 0.75f : 1f);
 
         /// <summary>Slung across the back while he climbs.</summary>
         private Pose OnTheBack()

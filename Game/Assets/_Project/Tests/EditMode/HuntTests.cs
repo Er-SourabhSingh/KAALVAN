@@ -43,6 +43,14 @@ namespace Kaalvan.Tests
         [Test]
         public void ThreeCartridgesGiveThreeShots() // R-22.02
         {
+            var single = new Magazine(3, 1); // the Martini-Henry (R-29.02)
+            Assert.AreEqual(1, single.Loaded);
+            Assert.IsTrue(single.Fire());
+            Assert.IsFalse(single.Fire(), "a second shot needs loading");
+            single.Load();
+            Assert.AreEqual(1, single.Loaded);
+            Assert.AreEqual(1, single.Pocket);
+            Assert.Less(Gunman.Steadiness(false, false, true), Gunman.Steadiness(false, true, false) * 0.5f);
             var m = new Magazine(3);
             Assert.AreEqual(2, m.Loaded);
             Assert.IsTrue(m.Fire());

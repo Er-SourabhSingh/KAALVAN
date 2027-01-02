@@ -2,6 +2,23 @@
 
 One entry per working session, newest first: what was done, what was learned, what is next, hours spent.
 
+## 2027-01-02: Meat and Trust in full (SPEC-29)
+
+**Done**
+- M04 in two parts: the long shot over a measured valley, and the return to Pali. Martini-Henry, lying down, smoke, a pine that always stands at the same place.
+- The project was set up on a second PC with 4 GB of memory.
+
+**Learned**
+- On that PC the game runs at 1 FPS in the checks. Unity moves the game on by 0.33 s at most in one frame, so a check that waits in real seconds gives up too early. `AbilityCheck` now counts as the game does.
+- The pictures found what the numbers did not: the ghooral were too small, the smoke drifted aside, and his chest was in the ground.
+
+**Known gaps**
+- Going on from the pine after the last cartridge was not tried. Nobody has played M04 by hand.
+- No APK with M04: the Android NDK is missing on the new PC.
+
+**Next**
+- Phone test, then models of tracks, blood, beads and cloth for M05, M09 and M10.
+
 ## 2026-12-31: Animals, shots, work and life in Pali (SPEC-25, SPEC-26, SPEC-27)
 
 **Done**

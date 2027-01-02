@@ -49,7 +49,7 @@ namespace Kaalvan.App
         [SerializeField] private Material kakar;
         [SerializeField] private SoundSet sounds;
         [SerializeField] private Material water, smoke, steel, wood, bright, boulder;
-        [SerializeField] private GameObject rifleModel, shotgunModel;
+        [SerializeField] private GameObject rifleModel, shotgunModel, martiniModel;
         [SerializeField] private Mesh boulderMesh;
         [SerializeField] private Texture menuPicture;
         [SerializeField] private Camera view;
@@ -83,12 +83,15 @@ namespace Kaalvan.App
         public Teller Story { get; private set; }
         /// <summary>The number of the told mission.</summary>
         public static int Telling { get; set; }
-        private static int _next = -1;
+        /// <summary>Which place of the told mission, when it has more than one.</summary>
+        public static int TellingPart { get; set; }
+        private static int _next = -1, _nextPart;
         private Tale _tale;
         public VillageHerd Herd { get; private set; }
         public VillageLife Life => Doors != null ? Doors.Life : Roam != null ? Roam.Life : Story != null ? Story.Life : null;
         private HuntHud StoryHud => Doors != null ? Doors.Hud : Hunt != null ? Hunt.Hud : Roam != null ? Roam.Hud : Story != null ? Story.Hud : null;
         private bool InPali => Mode == GameMode.Village || Mode == GameMode.Roam || _tale != null && _tale.Area == Area.Pali;
+        private bool InTheValley => _tale != null && _tale.Area == Area.Valley;
         private bool AtTheHunt => Mode == GameMode.Hunt || _tale != null && _tale.Area == Area.Hunt;
         private static GameMode _repeat;
 
@@ -100,9 +103,10 @@ namespace Kaalvan.App
         }
 
         /// <summary>Goes straight to the next mission of the story, or to the menu after the last one.</summary>
-        public static void StartMission(int number)
+        public static void StartMission(int number, int part = 0)
         {
             _next = number < Missions.All.Length ? number : -1;
+            _nextPart = part;
             BackToMenu();
         }
 
@@ -124,19 +128,19 @@ namespace Kaalvan.App
             // An automatic check never touches the player's own saved game.
             if (Mode != GameMode.Menu && SaveGame.Folder == null) SaveGame.Folder = Application.temporaryCachePath;
             if (_repeat != GameMode.Menu) { Mode = _repeat; _goOn = true; _repeat = GameMode.Menu; }
-            if (_next >= 0) { Choose(Missions.All[_next]); _goOn = false; _next = -1; }
+            if (_next >= 0) { Choose(Missions.All[_next], _nextPart); _goOn = false; _next = -1; }
             Obstacles.Clear();
             Targets.Clear();
             AudioListener.volume = GameSettings.Sound;
             GameSettings.Changed += ApplySettings;
             if (Mode == GameMode.Menu) Menu = MainMenu.Show(menuPicture, Offer());
             while (Mode == GameMode.Menu) yield return null;
-            _tale = Mode == GameMode.Story ? Tales.Of(Telling) : null;
+            _tale = Mode == GameMode.Story ? Tales.Of(Telling, TellingPart) : null;
             if (_tale != null && _tale.Night) MakeNight();
             Shader.SetGlobalColor("_SkyAbove", RenderSettings.ambientSkyColor.linear);
             Shader.SetGlobalColor("_SkyAround", RenderSettings.ambientEquatorColor.linear);
             Shader.SetGlobalColor("_SkyBelow", RenderSettings.ambientGroundColor.linear);
-            Vector2Int middle = AtTheHunt ? LastHunt.Middle : InPali ? VillagePlan.Middle : Vector2Int.zero;
+            Vector2Int middle = AtTheHunt ? LastHunt.Middle : InPali ? VillagePlan.Middle : InTheValley ? Valley.Middle : Vector2Int.zero;
             float began = Time.realtimeSinceStartup;
             LoadingScreen screen = LoadingScreen.Show();
             yield return null;
@@ -206,7 +210,7 @@ namespace Kaalvan.App
             {
                 Missions.Mission open = Missions.Of((GameMode)SaveGame.Now.mission);
                 offer.ContinueNote = $"{open.Title}\n{SaveGame.Now.when}";
-                offer.Continue = () => { _goOn = true; Choose(open); };
+                offer.Continue = () => { _goOn = true; Choose(open, SaveGame.Now.part); };
             }
             offer.Chapters = Array.ConvertAll(Missions.All, m => new MenuOffer.Chapter
             {
@@ -217,9 +221,10 @@ namespace Kaalvan.App
             return offer;
         }
 
-        private void Choose(Missions.Mission m)
+        private void Choose(Missions.Mission m, int part = 0)
         {
             Telling = m.Number;
+            TellingPart = part;
             Mode = m.Mode;
         }
 
@@ -229,7 +234,7 @@ namespace Kaalvan.App
             SaveData d = SaveGame.Now;
             if (Story != null)
             {
-                int step = _goOn && d.told == Telling ? d.step : 0;
+                int step = _goOn && d.told == Telling && d.part == TellingPart ? d.step : 0;
                 (Vector3 place, float yaw) = Story.Place(step);
                 _player.PutAt(place, yaw);
                 _follow.Follow(_player.transform, yaw);
@@ -270,6 +275,7 @@ namespace Kaalvan.App
             {
                 if (Story.Over || Story.Failed || d.mission != (int)Mode) return;
                 d.told = Telling;
+                d.part = TellingPart;
                 d.step = Story.Step;
                 SaveGame.Write();
                 return;
@@ -333,6 +339,7 @@ namespace Kaalvan.App
                 return places;
             }
             if (_tale != null && AtTheHunt) return new[] { At("The rock", LastHunt.RockPlace) };
+            if (InTheValley) return new[] { At("The pine", Valley.Pine), At("Grass slope", Valley.Grass) };
             if (Mode == GameMode.Hunt) return new[] { At("Short grass by the stream", LastHunt.Cover), At("Your place above", LastHunt.StartPlace), At("The Tahsildar", LastHunt.ShotgunPlace), At("The rock", LastHunt.RockPlace) };
             Vector3 a = Land.Trail[Land.Trail.Count / 2], b = Land.Trail[Mathf.Min(Land.Trail.Count - 1, Land.Trail.Count / 2 + 90)];
             return new[] { At("Forest path", new Vector2(a.x, a.z)), At("The path goes on", new Vector2(b.x, b.z)) };
@@ -486,7 +493,7 @@ namespace Kaalvan.App
         {
             var gunman = _player.gameObject.AddComponent<Gunman>();
             gunman.Initialise(_person.transform, view, _follow, _player, sounds, _fear, Weapon(rifleModel, "Rifle"), Weapon(shotgunModel, "Shotgun"), smoke);
-            if (!AtTheHunt) AddKakar();
+            if (!AtTheHunt && !InTheValley) AddKakar();
             AddTale(gunman, life);
         }
 
@@ -494,7 +501,13 @@ namespace Kaalvan.App
         {
             Story = gameObject.AddComponent<Teller>();
             Story.Initialise(_tale, Land, view, _player, _input, gunman, life, _forest, _fear, sounds, people);
-            for (int i = 0; i < _tale.Ghooral; i++) Story.AddGame(AddWild("Ghooral", 88f + i * 6f, 22f - i * 5f));
+            if (_tale.Martini) Story.GiveMartini(Weapon(martiniModel, "Martini-Henry"));
+            for (int i = 0; i < _tale.Ghooral; i++)
+            {
+                KakarBrain animal = AddWild("Ghooral", Valley.Feeding(i), Valley.Middle, 0.0015f); // seen from 200 yards
+                animal.ShortFlight = 14f;
+                Story.AddGame(animal);
+            }
         }
 
         /// <summary>Moonlight, made from the light of the day: weak and blue. A first form (SPEC-28).</summary>
@@ -519,10 +532,10 @@ namespace Kaalvan.App
         /// <summary>Barking deer and ghooral round the village (R-26.08).</summary>
         private void AddWild()
         {
-            foreach ((string kind, float u, float v) in FeedingPlaces) Roam.AddWild(AddWild(kind, u, v));
+            foreach ((string kind, float u, float v) in FeedingPlaces) Roam.AddWild(AddWild(kind, VillagePlan.World(u, v), VillagePlan.Middle, 0.008f));
         }
 
-        private KakarBrain AddWild(string kind, float u, float v)
+        private KakarBrain AddWild(string kind, Vector2 at, Vector2 middle, float smallest)
         {
             {
                 bool deer = kind == "Kakar";
@@ -536,15 +549,14 @@ namespace Kaalvan.App
                     body.sharedMaterial = deer ? kakar : k.coats[0];
                     if (body.name.EndsWith("Low")) low = body; else full = body;
                 }
-                animal.AddComponent<LODGroup>().SetLODs(new[] { new LOD(0.2f, new Renderer[] { full }), new LOD(0.008f, new Renderer[] { low }) });
+                animal.AddComponent<LODGroup>().SetLODs(new[] { new LOD(0.2f, new Renderer[] { full }), new LOD(smallest, new Renderer[] { low }) });
                 AnimationClip[] clips = deer ? kakarMoves : new[] { k.moves[1], k.moves[0], k.moves[0], k.moves[0], k.moves[2], k.moves[3], k.moves[4] };
                 clips[1].SampleAnimation(animal, 0f);
                 var life = animal.AddComponent<Quarry>();
                 life.Initialise(kind, BodyMarks.FourLegged(animal.transform), deer ? 0.55f : 0.66f, false);
                 Solid(animal, 0.14f, 0.45f, 0.8f);
                 var brain = animal.AddComponent<KakarBrain>();
-                Vector2 at = VillagePlan.World(u, v);
-                brain.Initialise(kakarConfig, Land, Land.Point(at.x, at.y), Wind, _player.transform, VillagePlan.Middle);
+                brain.Initialise(kakarConfig, Land, Land.Point(at.x, at.y), Wind, _player.transform, middle);
                 brain.Fears(_player, 1f);
                 brain.MayBeShot(life);
                 animal.AddComponent<KakarMoves>().Initialise(brain, clips, Land.Height);

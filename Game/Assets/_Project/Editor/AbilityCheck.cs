@@ -23,6 +23,9 @@ namespace Kaalvan.Editor
         private static FollowCamera _follow;
         private static int _part, _wait, _errors, _failed;
         private static float _until, _began, _ground, _top;
+        // Runs on in a pause, but never faster than the game. On a slow PC one frame can take 1.5 s, and the game then moves on only 0.33 s.
+        private static float _clock;
+        private static int _frame;
         private static readonly Vector2 Oak = new Vector2(-24f, -9.5f);
         private static double _deadline;
         private static Trunk _tree;
@@ -47,7 +50,7 @@ namespace Kaalvan.Editor
         {
             SaveGame.Folder = Path.GetFullPath(Folder);
             GorgeBootstrap.First = GameMode.Menu;
-            _deadline = EditorApplication.timeSinceStartup + 420;
+            _deadline = EditorApplication.timeSinceStartup + 2400;
             Application.logMessageReceived += (text, stack, type) =>
             {
                 if (stack.Contains("UnityEditor.Search")) return;
@@ -68,13 +71,14 @@ namespace Kaalvan.Editor
         private static int _side;
         private static Vector2 Way(int side) => side switch { 0 => Vector2.left, 1 => Vector2.up, 2 => Vector2.right, _ => Vector2.down };
 
-        private static void Next(float seconds = 0f, int frames = 0) { _part++; _until = Time.unscaledTime + seconds; _wait = frames; }
+        private static void Next(float seconds = 0f, int frames = 0) { _part++; _until = _clock + seconds; _wait = frames; }
         private static void Shot(string name) => PlayCheck.Capture(name, Folder);
 
         private static void Tick()
         {
             if (EditorApplication.timeSinceStartup > _deadline) { Finish(2, $"abilities timed out in part {_part}"); return; }
             if (!EditorApplication.isPlaying) return;
+            if (_frame != Time.frameCount) { _frame = Time.frameCount; _clock += Mathf.Min(Time.unscaledDeltaTime, Time.maximumDeltaTime); }
             if (_game == null)
             {
                 _game = UnityEngine.Object.FindAnyObjectByType<GorgeBootstrap>();
@@ -87,7 +91,7 @@ namespace Kaalvan.Editor
                 _input = UnityEngine.Object.FindAnyObjectByType<PlayerInputReader>();
                 _follow = Camera.main.GetComponent<FollowCamera>();
             }
-            if (_wait-- > 0 || Time.unscaledTime < _until) return;
+            if (_wait-- > 0 || _clock < _until) return;
             _wait = 0;
             try { Play(); }
             catch (Exception e) { Debug.LogException(e); Finish(1, "abilities stopped by an exception"); }
@@ -102,7 +106,7 @@ namespace Kaalvan.Editor
                 case 2: Shot("03-settings"); Next(); break;
                 case 3: Expect(!SaveGame.CanContinue, "nothing to continue at first"); GorgeBootstrap.First = GameMode.Village; Reload(); break;
                 case 4: if (_game == _old || !_game.Ready) return; _old = null; Next(); break;
-                case 5: Expect(SaveGame.CanContinue && SaveGame.Now.mission == (int)GameMode.Village, "a new mission is saved at once"); _game.SetLevel(2); _game.Doors.SendMessage("Next"); Next(2.4f); break;
+                case 5: Expect(SaveGame.CanContinue && SaveGame.Now.mission == (int)GameMode.Village, "a new mission is saved at once"); _game.SetLevel(SystemInfo.systemMemorySize < 6000 ? 0 : 2); _game.Doors.SendMessage("Next"); Next(2.4f); break;
 
                 // jump
                 case 6: _ground = _top = Motor.Position.y; Turn(new Vector2(-20f, 0f), 6f); _input.SetStick(Vector2.up); Next(1.2f); break;
@@ -143,7 +147,7 @@ namespace Kaalvan.Editor
                 case 26: Expect(Me.y < 6.2f, "nobody walks through a closed door"); Shot("10-barred"); _input.SetStick(Vector2.zero); _game.Doors.Life.Mood.Set(60f); Put(new Vector2(10.5f, 4.2f)); Turn(new Vector2(10.5f, 9f), 4f); Next(0.6f); break;
                 case 27: _game.UsePlace(); Next(2.6f); break;
                 case 28: Expect(_game.Doors.Life.DoorOpen(0), "the door opens for him"); _input.SetStick(Vector2.up * 0.7f); Next(); break;
-                case 29: if (Me.y < 9.2f) { if (Time.unscaledTime - _until > 7f) { Expect(false, $"he cannot get in, at {Me}"); Next(); } return; } _input.SetStick(Vector2.zero); Expect(true, $"he is in the room at {Me}, floor {Motor.Position.y:0.00}"); Next(0.8f); break;
+                case 29: if (Me.y < 9.2f) { if (_clock - _until > 7f) { Expect(false, $"he cannot get in, at {Me}"); Next(); } return; } _input.SetStick(Vector2.zero); Expect(true, $"he is in the room at {Me}, floor {Motor.Position.y:0.00}"); Next(0.8f); break;
                 case 30: Expect(_game.Doors.Life.InTheRoom > 0, $"{_game.Doors.Life.InTheRoom} of the family in the room"); Shot("11-in-the-room"); _follow.Rotate(new Vector2(120f, 0f)); Next(0.6f); break;
                 case 31: Shot("12-in-the-room"); Turn(new Vector2(10.5f, 0f), 6f); _input.SetStick(Vector2.up * 0.7f); Next(3.2f); break;
                 case 32: Expect(Me.y < 5.4f, $"he walks out again, at {Me}"); _input.SetStick(Vector2.zero); Next(); break;
@@ -184,7 +188,7 @@ namespace Kaalvan.Editor
             // The old scene is still there for a moment.
             UnityEngine.Object.DestroyImmediate(_old.gameObject);
             GorgeBootstrap.BackToMenu();
-            _until = Time.unscaledTime + 1f;
+            _until = _clock + 1f;
         }
 
         private static void Put(Vector2 p)

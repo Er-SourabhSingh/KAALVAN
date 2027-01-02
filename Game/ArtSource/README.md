@@ -17,7 +17,7 @@ Models here are made by scripts, so every change can be repeated. Tool: Blender 
 | `village.py` | Houses, doors, spring, straw, wheat and small things of Pali |
 | `icons.py` | Pictures on the buttons |
 | `tigress_moves.py` | Run, stand, threat, leap, lie, dead for the painted tigress. `check`, `export` |
-| `guns.py` | Double rifle, shotgun, cartridge. `export` |
+| `guns.py` | Double rifle, shotgun, cartridge. `export`. Add `martini` to make only the Martini-Henry |
 | `people.py` | The six village people; afterwards `corbett_bake.py` (1024) and `corbett_moves.py` with their `.blend` files |
 | `props.py` | Drum |
 | `sounds.mjs` | All sounds, from CC0 recordings and calculation. Run with Node; needs ffmpeg |

@@ -23,7 +23,8 @@ namespace Kaalvan.Gameplay.Player
         private float _speed, _crouch, _stride, _rest, _sink, _air;
         private readonly Transform[] _arms = new Transform[6]; // upper arm, lower arm, hand; left, then right
         private readonly float[] _holds = new float[4];
-        private float _grip;
+        private float _grip, _lie;
+        private Transform _spine, _neck, _skull;
 
         private struct Leg
         {
@@ -56,6 +57,9 @@ namespace Kaalvan.Gameplay.Player
             AnimationPlayableOutput.Create(_graph, "Person", animator).SetSourcePlayable(_mixer);
             _graph.Play();
             _hips = Find("pelvis");
+            _spine = Find("spine_02");
+            _neck = Find("neck_01");
+            _skull = Find("head");
             _legs[0] = new Leg { Thigh = Find("thigh_l"), Calf = Find("calf_l"), Foot = Find("foot_l") };
             string[] arms = { "upperarm_l", "lowerarm_l", "hand_l", "upperarm_r", "lowerarm_r", "hand_r" };
             for (int i = 0; i < 6; i++) _arms[i] = Find(arms[i]);
@@ -99,6 +103,7 @@ namespace Kaalvan.Gameplay.Player
             if (_motor == null || _ground == null) return;
             _grip = Mathf.MoveTowards(_grip, _motor.Tree != null && !_motor.Perched ? 1f : 0f, 4f * Time.deltaTime);
             if (_motor.Tree != null) { HoldTree(); return; }
+            if (Lie()) return;
             float dt = Time.deltaTime, root = transform.position.y, lowest = 0f;
             for (int i = 0; i < 2; i++)
             {
@@ -145,6 +150,30 @@ namespace Kaalvan.Gameplay.Player
                 Vector3 round2 = Vector3.Lerp(Vector3.up, side * (left ? 1f : -1f), 0.35f).normalized;
                 c.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(fingers, round2), _grip * 0.8f) * c.rotation;
             }
+        }
+
+        /// <summary>
+        /// Lying on the belly (SPEC-29), calculated from the standing pose: the whole body tips forward along the slope,
+        /// then the chest and the head come up. The arms are set by the gun.
+        /// </summary>
+        private bool Lie()
+        {
+            _lie = Mathf.MoveTowards(_lie, _motor.Prone ? 1f : 0f, Time.deltaTime / 0.8f);
+            if (_lie <= 0f) { transform.localPosition = Vector3.zero; transform.localRotation = Quaternion.identity; return false; }
+            const float feet = 1.2f, front = 0.35f;
+            float part = Mathf.SmoothStep(0f, 1f, _lie);
+            Vector3 root = _motor.transform.position, ahead = _motor.transform.forward;
+            Vector3 back = root - ahead * feet, fore = root + ahead * front;
+            float low = _ground(back.x, back.z), high = _ground(fore.x, fore.z);
+            float slope = Mathf.Atan2(high - low, feet + front) * Mathf.Rad2Deg;
+            transform.localRotation = Quaternion.Euler((85f - slope) * part, 0f, 0f); // the chest a little higher than the feet
+            transform.localPosition = new Vector3(0f, (low - root.y + 0.06f) * part, -feet * part);
+            Vector3 side = _motor.transform.right;
+            _spine.rotation = Quaternion.AngleAxis(-16f * part, side) * _spine.rotation;
+            _neck.rotation = Quaternion.AngleAxis(-40f * part, side) * _neck.rotation;
+            _skull.rotation = Quaternion.AngleAxis(-30f * part, side) * _skull.rotation;
+            _sink = 0f;
+            return true;
         }
 
         private void Place(Leg leg, Vector3 foot, Quaternion turn)
